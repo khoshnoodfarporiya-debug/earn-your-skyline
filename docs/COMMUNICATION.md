@@ -150,14 +150,15 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (26 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.8. The release PR for
+- **`beta` is ahead of `main`** with v0.9.0-beta.9. The release PR for
   v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
   the repo-gaps work; session-log entry "easier to play") is open and waits
   for the owner's "Check and merge"; beta.6 adds the phone and icon
   redesign (session-log entry "the phone and the icons"), beta.7 a
   lighter first screen (session-log entry "a lighter first screen"), and
   beta.8 a richer start-city screen (session-log entry "the start-city
-  screen"). Next agreed: outbreaks on the Physician's map (see the plan).
+  screen"), and beta.9 outbreaks that spread, drawn on the Physician's map
+  (session-log entry "outbreaks on the map").
 - **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
   below is in `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1270,4 +1271,60 @@ Physician's outbreak map second; the owner chose that order.
   `docs/WORKING_PLAN.md` adds real spread to the simulation first.
 - Checked with a headless browser at 375px and 1280px (Lyon, then Mumbai:
   zoom, arc, hero), no horizontal overflow, no console errors. Full gates.
+
+### 28 Nov 2026 — Claude (Claude Code): outbreaks on the map
+
+Branch `feature/outbreak-map`, merged into `beta` and pushed. The owner
+wanted the Physician's map to show where an outbreak is and where it is
+going, in red or similar. Claude pointed out that outbreaks did not move
+between cities, so a "where it is going" would have been invented; the
+owner agreed to add real spread first.
+
+- **The rule** (`lib/game/medical/outbreaks.ts`, "WHERE IT GOES NEXT").
+  `spreadForecast(m, cities)` is pure: for every running outbreak with at
+  least `SPREAD_MIN_WEEKS_LEFT` (2) weeks left, every other city with
+  premises gets a chance of `(0.04 + 0.025 x severity) x reach x
+  contained`, where reach is 1 under 8 map units (next door), 0.45 under
+  25 (the same region), 0.18 beyond (a flight), contained is x0.25, capped
+  at `SPREAD_CAP` (0.3), one entry per pathogen and city (the likelier
+  route wins), likeliest first. Solved pathogens go nowhere.
+- **The week** (`doctor.ts`, "SPREAD"). The forecast is taken before the
+  week's tick, from the state the player was looking at, so the odds on the
+  map are the odds rolled. At most one new city a week, in forecast order;
+  a route only counts if its source is still running after the tick. The
+  new outbreak runs `spreadDuration` (three quarters of the pathogen's
+  length, at least 2 weeks) and records `spreadFrom` (optional on
+  `ActiveOutbreak`, checked by the save validator). The log and the
+  week's ledger say "SPREAD: … Lyon → Madrid".
+- **Balance.** `scripts/balance.ts` before and after, 40 runs per
+  strategy: every design claim still holds; goal rates moved by at most 3
+  points (18% to 15% and 40% to 38% on two strategies, the rest the same),
+  inside the noise band.
+- **Engine checks** ("Outbreak spread" in `scripts/commands.ts`, 14): the
+  network is the cities with premises, nothing without an outbreak, never
+  its own city, nearer beats farther, worse travels more, contained cuts
+  it, a dying outbreak and a solved pathogen do not travel, the cap holds,
+  "1 in 4" wording, it really spreads across seeds, never more than one new
+  city in a week, the source is recorded.
+- **The map** (`NetworkMap.tsx`). An outbreak is a red ring sized by
+  severity (30px to 46px) with one slow ring pulse (`.outbreak-pulse`)
+  until contained, then still and fainter. A city it could reach this week
+  has a dashed amber ring; a dashed amber route flows towards it
+  (`.spread-flow`), brighter the likelier, with the odds on the route
+  ("1 in 11") where the route is at least 110px long on screen (Europe's
+  routes are too short at the default zoom and their labels piled up; zoom
+  in and they appear). Red is only where an outbreak is. The marker's
+  accessible name says it in words ("at risk: Influenza surge could spread
+  here from Lyon, 1 in 11 this week"; "spread from Lyon"). Clusters count
+  at-risk cities too. The legend has "Could spread here this week". Data
+  from `networkNodes` (`atRisk`) and the new `networkSpread` in
+  `lib/ui/visuals.ts`; `routeMidpoint` in `lib/ui/worldmap.ts`.
+- **The Outbreaks tab** (`OutbreakPanel.tsx`): a "Where it could go
+  next" list (Lyon → Milan, the pathogen, "1 in 11"), and "spread here from
+  …" on an outbreak that arrived from elsewhere.
+- **Reduced motion:** no pulse, no flow; rings, dashes and odds remain.
+- **Version 0.9.0-beta.9** with two "What's new" lines.
+- Checked with a headless browser at 375px and 1280px on the midrun save
+  with six cities and two influenza outbreaks: the map, the marker names,
+  the Outbreaks tab. Full gates.
 

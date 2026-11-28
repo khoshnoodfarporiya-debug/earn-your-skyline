@@ -5,6 +5,8 @@ import type {
   MedicalState,
 } from "../game/medical/types";
 import { CITIES } from "../game/medical/cities";
+import { spreadForecast, type SpreadRisk } from "../game/medical/outbreaks";
+import { activeCities } from "../game/medical/sim";
 import { CRITIC_ART } from "./chefArt";
 import { ART_SIZES } from "./purchaseArt.generated";
 
@@ -694,6 +696,9 @@ export interface MapNode {
   sites: number;
   /** The outbreak running here, if one is. Null is the common case. */
   outbreak: ActiveOutbreak | null;
+  /** The likeliest outbreak that could reach this city this week, if any
+      (see spreadForecast). Null when nothing can. */
+  atRisk: SpreadRisk | null;
 }
 
 /**
@@ -704,6 +709,7 @@ export interface MapNode {
  * a licence was bought.
  */
 export function networkNodes(m: MedicalState): MapNode[] {
+  const spread = spreadForecast(m, activeCities(m));
   const sitesPerCity = new Map<CityId, number>();
   for (const f of m.facilities) {
     sitesPerCity.set(f.city, (sitesPerCity.get(f.city) ?? 0) + 1);
@@ -725,6 +731,7 @@ export function networkNodes(m: MedicalState): MapNode[] {
       panel: Math.round(m.panels[c.id] ?? 0),
       sites,
       outbreak: m.outbreaks.find((o) => o.city === c.id) ?? null,
+      atRisk: spread.find((r) => r.to === c.id) ?? null,
     };
   });
 }
@@ -755,4 +762,23 @@ export function networkRoutes(m: MedicalState): MapRoute[] {
       a: { x: home.x, y: home.y },
       b: { x: n.x, y: n.y },
     }));
+}
+
+export interface MapSpread extends SpreadRisk {
+  a: { x: number; y: number };
+  b: { x: number; y: number };
+}
+
+/**
+ * Where each running outbreak could go this week, with board positions, for
+ * the dashed arrows on the Physician's map. The same list the week rolls
+ * against, so an arrow is never a guess.
+ */
+export function networkSpread(m: MedicalState): MapSpread[] {
+  const at = new Map(CITIES.map((c) => [c.id, c.map]));
+  return spreadForecast(m, activeCities(m)).flatMap((r) => {
+    const a = at.get(r.from);
+    const b = at.get(r.to);
+    return a && b ? [{ ...r, a, b }] : [];
+  });
 }

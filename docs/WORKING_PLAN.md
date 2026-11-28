@@ -584,8 +584,11 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
-   - [ ] **Outbreaks on the Physician's map.** Agreed with the owner as the
-     next map piece (28 Nov 2026). Today an outbreak starts in a random city
+   - [x] **Outbreaks on the Physician's map** (branch
+     `feature/outbreak-map`, done 28 Nov 2026; one difference from the plan
+     below: a contained outbreak is drawn still and fainter, rather than
+     grey for a week after it ends, which would need new saved state).
+     Agreed with the owner as the next map piece (28 Nov 2026). Today an outbreak starts in a random city
      the Physician works in and never moves, so there is no "where it is
      going" to show. Plan: add real spread to the simulation (an active
      outbreak may jump to the nearest cities in the network each week;

@@ -70,6 +70,8 @@ import {
   OUTBREAK_BY_ID,
   outbreakPressure,
   severityCeiling,
+  spreadDuration,
+  spreadForecast,
 } from "../medical/outbreaks";
 import { validateMedicalData } from "../medical/validate";
 import { totalOutstanding } from "../finance";
@@ -1492,6 +1494,9 @@ export const doctor: CareerDef = {
     // Tick down what is running, then decide whether something new starts.
     // This happens before the caseload so a new outbreak surges immediately.
     const cityList = activeCities(m);
+    /* Where each running outbreak could reach, read from the state the
+       player was looking at, so the odds on the map are the odds rolled. */
+    const spread = spreadForecast(m, cityList);
     for (const active of m.outbreaks) {
       const def = OUTBREAK_BY_ID.get(active.id);
       if (!def) continue;
@@ -1509,6 +1514,41 @@ export const doctor: CareerDef = {
         note: `${cityOf(gone.city).name} · it ran its course`,
         kind: "info",
       });
+    }
+
+    /*
+     * SPREAD
+     *
+     * At most one new city a week, taken in the forecast's order (likeliest
+     * first). A route only counts if the outbreak it comes from is still
+     * running after this week's tick. See `spreadForecast`.
+     */
+    for (const risk of spread) {
+      const source = m.outbreaks.find((o) => o.id === risk.id && o.city === risk.from);
+      if (!source) continue;
+      if (m.outbreaks.some((o) => o.id === risk.id && o.city === risk.to)) continue;
+      if (!rng.chance(risk.chance)) continue;
+      const def = OUTBREAK_BY_ID.get(risk.id);
+      if (!def) continue;
+      m.outbreaks.push({
+        id: def.id,
+        city: risk.to,
+        weeksLeft: spreadDuration(def),
+        startedWeek: s.week,
+        contained: false,
+        spreadFrom: risk.from,
+      });
+      pushLog(
+        s,
+        `${def.label} has spread from ${cityOf(risk.from).name} to ${cityOf(risk.to).name}.`,
+        "bad",
+      );
+      ledger.push({
+        label: `SPREAD: ${def.label}`,
+        note: `${cityOf(risk.from).name} → ${cityOf(risk.to).name} · see the Outbreaks tab`,
+        kind: "info",
+      });
+      break;
     }
 
     /*

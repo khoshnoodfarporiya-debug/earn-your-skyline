@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.8";
+export const APP_VERSION = "0.9.0-beta.9";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.9",
+    date: "2026-11-28",
+    changes: [
+      "Physician: outbreaks now spread. Each week a running outbreak may reach another city where you have premises, likelier the nearer the city and the worse the pathogen. Containing it cuts the odds to a quarter.",
+      "Physician: the world map shows it. An outbreak is a red ring (bigger when it is worse, pulsing until contained); a city it could reach this week has a dashed amber ring and a dashed route with the real odds, like \"1 in 4\". The Outbreaks tab lists every route in words.",
+    ],
+  },
   {
     version: "0.9.0-beta.8",
     date: "2026-11-28",
