@@ -581,6 +581,20 @@ screen at a time:
    - [x] **A lighter first screen** (branch `feature/compact-landing`): a
      one-line header, short career cards whose detail opens on the first
      tap, and less text on the sign-in screen.
+   - [x] **A richer start-city screen** (branch `feature/city-picker`): the
+     chosen city's photograph as the hero, a map that zooms to it with a
+     beacon and an arc, twinkling cities, a photo on every city card.
+   - [ ] **Outbreaks on the Physician's map.** Agreed with the owner as the
+     next map piece (28 Nov 2026). Today an outbreak starts in a random city
+     the Physician works in and never moves, so there is no "where it is
+     going" to show. Plan: add real spread to the simulation (an active
+     outbreak may jump to the nearest cities in the network each week;
+     containing it lowers the chance), re-run the bot balance, then draw it:
+     red marker with one slow pulse for an active outbreak (bigger for worse
+     severity), an amber dashed ring and dashed arrow with the real chance
+     ("1 in 4 next week") for cities at risk, grey for a week once contained.
+     Never colour alone: a symbol and a word as well. Keep red for where it
+     is, not the whole map.
 
 ## Dropped
 

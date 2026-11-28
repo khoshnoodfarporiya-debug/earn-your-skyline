@@ -826,6 +826,9 @@ test.describe("artwork", () => {
     });
 
     await startRun(page);
+    /* Counted from here: the start-city screen shows every city as a small
+       (56px) thumbnail on purpose. This guards the in-game map. */
+    cityRequests.length = 0;
     await page.getByRole("button", { name: /^world$/i }).click();
     await expect(mapGroup(page)).toBeVisible();
     await page.waitForTimeout(500);
@@ -3865,7 +3868,10 @@ test.describe("choosing where to start", () => {
     );
     expect(nested, "no nested buttons").toBe(0);
 
-    await page.getByRole("button", { name: /Choose another career/ }).click();
+    /* "Careers" at phone width, the full words from `sm` up. */
+    await page
+      .getByRole("button", { name: /^(Careers|Choose another career)$/ })
+      .click();
     await expect(
       page.getByRole("button", { name: /^open\s*chef/i }).first(),
       "backing out returns to the careers, not into a run",

@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.7";
+export const APP_VERSION = "0.9.0-beta.8";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,13 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.8",
+    date: "2026-11-28",
+    changes: [
+      "Choosing where to start is a richer screen: the city you pick appears as a full photograph with what changes there, the map flies to it with a glowing marker and an arc from your last pick, the other cities twinkle, and every city in the list has its own photo.",
+    ],
+  },
   {
     version: "0.9.0-beta.7",
     date: "2026-11-28",

@@ -533,6 +533,47 @@ body {
 .rise {
   animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/*
+ * The start-city map (StartCityPicker). It flies to the chosen city, the
+ * chosen city sends out a slow ring, and the other places twinkle out of
+ * step like lit windows. All of it stops under reduced motion.
+ */
+.city-map-zoom {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.city-map-label {
+  transition:
+    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes city-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.city-twinkle {
+  animation: city-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes city-beacon {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.city-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: city-beacon 2.4s ease-out infinite;
+}
+
 /* A career card opening its detail on the first tap. */
 .card-open {
   animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -807,6 +848,8 @@ details[open] > .fold-body {
 @media (prefers-reduced-motion: reduce) {
   .rise,
   .card-open,
+  .city-twinkle,
+  .city-beacon,
   .fade,
   .stamp-in,
   .phone-in,
@@ -829,6 +872,15 @@ details[open] > .fold-body {
   }
   /* The pulse ring never plays, so it must not sit there mid-scale. */
   .node-pulse {
+    display: none;
+  }
+  /* The start-city map jumps to the city instead of flying, and the
+     beacon ring, which never plays, is not drawn half-grown. */
+  .city-map-zoom,
+  .city-map-label {
+    transition: none;
+  }
+  .city-beacon {
     display: none;
   }
   button:not(:disabled):active {
