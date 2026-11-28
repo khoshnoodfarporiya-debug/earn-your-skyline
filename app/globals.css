@@ -533,6 +533,10 @@ body {
 .rise {
   animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* A career card opening its detail on the first tap. */
+.card-open {
+  animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @keyframes fade {
   from {
@@ -802,6 +806,7 @@ details[open] > .fold-body {
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
+  .card-open,
   .fade,
   .stamp-in,
   .phone-in,
