@@ -150,11 +150,12 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (26 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.6. The release PR for
+- **`beta` is ahead of `main`** with v0.9.0-beta.7. The release PR for
   v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
   the repo-gaps work; session-log entry "easier to play") is open and waits
   for the owner's "Check and merge"; beta.6 adds the phone and icon
-  redesign (session-log entry "the phone and the icons").
+  redesign (session-log entry "the phone and the icons"), and beta.7 a
+  lighter first screen (session-log entry "a lighter first screen").
 - **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
   below is in `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1194,4 +1195,40 @@ logos" better, "more safe" and "more detailed". The release PR for
 - Checked at 375px with a headless browser: both phones' home screens, the
   market with a receipt, the Week boards for the Chef and the Politician,
   the header and the career cards.
+
+### 28 Nov 2026 — Claude (Claude Code): a lighter first screen
+
+Branch `feature/compact-landing`, merged into `beta` and pushed. The owner:
+the headers on the first page are "too big", there is too much information
+when choosing a career, and a player should not land, get confused and lose
+the wish to play. The page has to respect the phone.
+
+- **Career select** (`components/CareerSelect.tsx`). Before, at 375px: a 72px
+  logo with a two-line name, a four-line introduction, a "New here?" box,
+  then seven cards each about 800px tall with every advantage, risk and rule
+  printed, and a developer's note at the bottom. The page was 6,116px tall.
+  Now: one line with a small logo, the name and the Beta button; "Signed in
+  as … · Not you?"; a title, "Pick a career", with one line under it ("New
+  here? Start with the Chef. Tap a card to see more."); and seven short
+  cards (a 16:7 cover with the name and difficulty, and a two-line tagline).
+  The page is 1,750px tall.
+- **Nothing was removed.** The first tap on a card opens its detail in
+  place (what you start with, what can go wrong, the rule) with a "Choose
+  where →" bar; the second tap goes to the start city, as before. The
+  opening uses a short `.card-open` rise, off under reduced motion.
+- **"OPEN" is no longer drawn** on every card (all seven are open, so it
+  said nothing). It stays in the card's accessible name as screen-reader
+  text, so the cards are still "Open Chef …" to assistive tech and to the
+  tests. A closed career still shows "CLOSED".
+- **`BrandLockup size="sm"`**: the mark at 34px and the name on one line.
+  The sign-in screen keeps the larger one.
+- **Sign-in screen** (`AccountGate.tsx`): a one-line subtitle, the
+  paragraph under "Create your account" removed, and the honesty note
+  shortened. It still says the account lives in this browser and nowhere
+  else and not to reuse a real password (see the note at the top of that
+  file; the tests check both).
+- **Version 0.9.0-beta.7** with one "What's new" line.
+- Checked with a headless browser at 375px (sign-in, career select, an
+  opened card) and at 1280px. Full gates: typecheck, lint, checks and the
+  Playwright suite.
 

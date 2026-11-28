@@ -578,6 +578,9 @@ screen at a time:
      `feature/phone-redesign`): the phone's home screen, receipts and the
      second tap on risky purchases, detailed app icons, an icon for every
      activity, career emblems on tiles.
+   - [x] **A lighter first screen** (branch `feature/compact-landing`): a
+     one-line header, short career cards whose detail opens on the first
+     tap, and less text on the sign-in screen.
 
 ## Dropped
 

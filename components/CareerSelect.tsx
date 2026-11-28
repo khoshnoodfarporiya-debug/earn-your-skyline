@@ -5,7 +5,6 @@ import {
   CAREER_PREVIEWS,
   SUGGESTED_FIRST,
   getCareer,
-  suggestedReason,
 } from "@/lib/game/careers";
 import { careerVisual } from "@/lib/ui/visuals";
 import { CareerBadge } from "./Icons";
@@ -17,11 +16,16 @@ import { BrandLockup } from "./BrandLockup";
 /**
  * Career selection.
  *
- * Each career is a card with cover art, the fantasy, what it hands you and
- * what kills you — enough to choose on without opening the game. Selecting a
- * card arms it; a second press, or the Begin button, moves on to *where* you
- * start. That two step exists so the detail is readable before committing on a
- * phone, where the card cannot show everything at once.
+ * Each career is a short card: cover art, its name, how hard it is and one
+ * line on the life. The first tap opens the card's detail (what it hands you,
+ * what can go wrong, its rule); the second moves on to *where* you start.
+ *
+ * The detail used to be on every card at once, under a large title and a
+ * paragraph of introduction: on a phone the screen was over 6,000px tall and a
+ * newcomer met forty bullet points before choosing anything. The owner asked
+ * for smaller headers and less to read on the first screen (Nov 2026), so the
+ * page now opens with a one-line title, "Pick a career", and seven short
+ * cards. Nothing was removed; it waits behind the first tap.
  *
  * Two questions, two screens: which life, then which city. They are separate
  * because they are separate decisions — the city changes what the work is
@@ -63,50 +67,24 @@ export function CareerSelect({
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-6xl flex-col justify-center px-5 py-14 sm:px-8">
+    <main className="mx-auto min-h-screen max-w-6xl px-4 pb-10 pt-5 sm:px-8 sm:pt-10">
+      {/* One line: the name, and the build. The big lockup lives on the
+          front door; by here the player has already met it. */}
       <header className="rise">
-        <div className="flex items-baseline gap-3">
-          <span className="sign text-[12px] text-clinical">
-            A career tycoon
-          </span>
-          <span className="h-px flex-1 bg-rule" />
-          <BetaBadge />
+        <div className="flex items-center justify-between gap-3">
+          <BrandLockup size="sm" />
+          <BetaBadge compact />
         </div>
 
-        {/* The lit-window mark and the name, as the page heading. The name is
-            real text, so the <h1> reads "Earn Your Skyline" to everyone. */}
-        <div className="mt-6">
-          <BrandLockup />
-        </div>
-        <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-soft">
-          Pick a life, not a business. Each career runs on its own rules — its
-          own resources, its own ways of coming apart. Nothing here ends your
-          run except you deciding it is finished.
-        </p>
-
         {/*
-          Who is playing, and the way out.
-          Accounts exist now, and a signed-in game with no way to say "not me"
-          is a trap for anybody sharing a computer — which is the whole reason
-          the accounts are there.
+          Who is playing, and the way out. A signed-in game with no way to
+          say "not me" is a trap for anybody sharing a computer.
         */}
-        {/*
-          The steer. Seven careers, each with their own vocabulary, is a lot to
-          meet at once — and "which one teaches me the game" is a fair question
-          that the screen should simply answer.
-        */}
-        {!hasSave && (
-          <p className="mt-4 max-w-xl rounded-form border border-gold/40 bg-gold-tint px-3.5 py-2.5 text-[13px] leading-relaxed text-ink-soft">
-            <span className="font-medium text-gold">New here?</span> Start with
-            the Chef. {suggestedReason}
-          </p>
-        )}
-
         {playerName && (
-          <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-faint">
+          <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-faint">
             <span>
               Signed in as{" "}
-              <span className="font-medium text-ink">{playerName}</span>
+              <span className="font-medium text-ink-soft">{playerName}</span>
             </span>
             {onSignOut && (
               <>
@@ -114,7 +92,7 @@ export function CareerSelect({
                 <button
                   type="button"
                   onClick={onSignOut}
-                  className="rounded-form px-1 text-clinical underline-offset-2 transition hover:underline"
+                  className="min-h-[32px] rounded-form px-1 text-clinical underline-offset-2 transition hover:underline"
                 >
                   Not you?
                 </button>
@@ -127,13 +105,33 @@ export function CareerSelect({
       {hasSave && (
         <button
           onClick={onContinue}
-          className="btn btn-primary btn-lg rise mt-7 w-fit"
+          className="btn btn-primary btn-lg rise mt-4 w-full sm:w-fit"
         >
           Continue your run
         </button>
       )}
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="rise mt-6">
+        <h2 className="text-[19px] font-semibold leading-tight text-ink">
+          {hasSave ? "Or start a new career" : "Pick a career"}
+        </h2>
+        {/*
+          The steer, in one line. Seven careers is a lot to meet at once, and
+          "which one teaches me the game" is a question the screen answers.
+          The Chef's card carries the same mark.
+        */}
+        <p className="mt-1 text-[13px] leading-snug text-ink-soft">
+          {!hasSave && (
+            <>
+              <span className="font-medium text-gold">New here?</span> Start
+              with the Chef.{" "}
+            </>
+          )}
+          Tap a card to see more.
+        </p>
+      </div>
+
+      <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {CAREER_PREVIEWS.map((c, i) => {
           const selected = armed === c.id;
           const suggested = c.id === SUGGESTED_FIRST;
@@ -168,7 +166,7 @@ export function CareerSelect({
               {/* Cover. Cropped, never stretched, with a scrim under the name. */}
               <ArtFrame
                 visual={careerVisual(c.id)}
-                ratio="aspect-[16/10]"
+                ratio="aspect-[16/7]"
                 scrim="bottom"
                 sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                 /*
@@ -194,16 +192,17 @@ export function CareerSelect({
                     : "grayscale brightness-[0.9]"
                 }`}
               >
-                <div className="absolute inset-x-0 top-0 flex items-start justify-between p-3.5">
-                  <span
-                    className={`rounded-full border px-2 py-0.5 text-[11.5px] tracking-widest ${
-                      c.available
-                        ? "border-clinical/60 bg-[#070E19]/70 text-clinical"
-                        : "border-rule bg-[#070E19]/70 text-ink-faint"
-                    }`}
-                  >
-                    {c.available ? "OPEN" : "CLOSED"}
-                  </span>
+                <div className="absolute inset-x-0 top-0 flex items-start justify-end gap-2 p-2.5">
+                  {/* Every career is open, so "OPEN" on all seven said nothing
+                      to the eye. It stays in the card's name for assistive
+                      tech (and the tests); a closed card still shows it. */}
+                  {c.available ? (
+                    <span className="sr-only">Open</span>
+                  ) : (
+                    <span className="mr-auto rounded-full border border-rule bg-[#070E19]/70 px-2 py-0.5 text-[10.5px] tracking-widest text-ink-faint">
+                      CLOSED
+                    </span>
+                  )}
                   {/* The one card a newcomer should look at first. Marked
                       rather than reordered, so the list stays stable. */}
                   {/*
@@ -218,7 +217,7 @@ export function CareerSelect({
                   {suggested && (
                     <span
                       aria-hidden
-                      className="rounded-full border border-gold/60 bg-[#070E19]/70 px-2 py-0.5 text-[11.5px] tracking-widest text-gold"
+                      className="mr-auto rounded-full border border-gold/60 bg-[#070E19]/70 px-2 py-0.5 text-[10.5px] tracking-widest text-gold"
                     >
                       START HERE
                     </span>
@@ -230,101 +229,90 @@ export function CareerSelect({
                   </span>
                 </div>
 
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-3.5">
-                  <h2 className="display text-2xl leading-none">{c.label}</h2>
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-3 pb-2.5">
+                  <h3 className="display text-[22px] leading-none">{c.label}</h3>
                   <span className="sign shrink-0 text-[11.5px] text-caution">
                     {c.difficulty}
                   </span>
                 </div>
               </ArtFrame>
 
-              <div className="flex flex-1 flex-col bg-card p-4">
-                <p className="text-[14px] leading-relaxed text-ink-soft">
+              <div className="flex flex-col bg-card px-3 py-2.5">
+                <p
+                  className={`text-[13.5px] leading-snug text-ink-soft ${
+                    selected ? "" : "line-clamp-2"
+                  }`}
+                >
                   {c.tagline}
                 </p>
 
-                <dl className="mt-3.5 space-y-2.5">
-                  <div>
-                    <dt className="sign text-[11.5px] text-good">
-                      You start with
-                    </dt>
-                    <dd>
-                      <ul className="mt-1 space-y-1">
-                        {c.advantages.map((a) => (
-                          <li
-                            key={a}
-                            className="flex gap-1.5 text-[13px] leading-snug text-ink"
-                          >
-                            <span aria-hidden className="text-good">
-                              +
-                            </span>
-                            {a}
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
+                {/* The detail, once the player has shown interest. */}
+                {selected && (
+                  <div className="card-open mt-3">
+                    <dl className="space-y-2.5">
+                      <div>
+                        <dt className="sign text-[11px] text-good">
+                          You start with
+                        </dt>
+                        <dd>
+                          <ul className="mt-1 space-y-1">
+                            {c.advantages.map((a) => (
+                              <li
+                                key={a}
+                                className="flex gap-1.5 text-[13px] leading-snug text-ink"
+                              >
+                                <span aria-hidden className="text-good">
+                                  +
+                                </span>
+                                {a}
+                              </li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="sign text-[11px] text-alarm">
+                          What can go wrong
+                        </dt>
+                        <dd>
+                          <ul className="mt-1 space-y-1">
+                            {c.risks.map((r) => (
+                              <li
+                                key={r}
+                                className="flex gap-1.5 text-[13px] leading-snug text-ink"
+                              >
+                                <span aria-hidden className="text-alarm">
+                                  −
+                                </span>
+                                {r}
+                              </li>
+                            ))}
+                          </ul>
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="mt-3 border-t border-rule-soft pt-2.5">
+                      <p className="sign text-[11px] text-ink-faint">The rule</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
+                        {c.distinctRule}
+                      </p>
+                    </div>
+                    <span className="sign mt-3 flex items-center justify-center gap-1.5 rounded-form bg-clinical px-3 py-2.5 text-[12px] text-on-accent">
+                      Choose where →
+                    </span>
                   </div>
-                  <div>
-                    <dt className="sign text-[11.5px] text-alarm">
-                      What can go wrong
-                    </dt>
-                    <dd>
-                      <ul className="mt-1 space-y-1">
-                        {c.risks.map((r) => (
-                          <li
-                            key={r}
-                            className="flex gap-1.5 text-[13px] leading-snug text-ink"
-                          >
-                            <span aria-hidden className="text-alarm">
-                              −
-                            </span>
-                            {r}
-                          </li>
-                        ))}
-                      </ul>
-                    </dd>
-                  </div>
-                </dl>
-
-                <div className="mt-3.5 flex-1 border-t border-rule-soft pt-3">
-                  <p className="sign text-[11.5px] text-ink-faint">The rule</p>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">
-                    {c.distinctRule}
-                  </p>
-                </div>
-
-                <span
-                  className={`sign mt-4 inline-flex items-center gap-1.5 rounded-form px-3 py-2 text-[12px] transition ${
-                    !c.available
-                      ? "bg-paper text-ink-faint"
-                      : selected
-                        ? "bg-clinical text-on-accent"
-                        : "bg-paper text-clinical group-hover:bg-clinical-tint"
-                  }`}
-                >
-                  {!c.available
-                    ? "Not built yet"
-                    : selected
-                      ? "Choose where →"
-                      : "Select"}
-                </span>
+                )}
+                {!c.available && (
+                  <span className="sign mt-2 text-[11px] text-ink-faint">
+                    Not built yet
+                  </span>
+                )}
               </div>
             </button>
           );
         })}
       </div>
 
-      {/*
-        This line used to say that four of the careers above were designs
-        rather than implementations. They were, and then they were built, and
-        the note sat here contradicting seven cards that all say OPEN. What it
-        says now is the thing that is still true and still worth knowing.
-      */}
-      <p className="mt-8 max-w-xl text-xs leading-relaxed text-ink-faint">
-        Seven careers, seven different ways of coming apart. Adding an eighth
-        is one <span className="num">CareerDef</span> — the engine adapts to
-        it without changes anywhere else.
-      </p>
     </main>
   );
 }

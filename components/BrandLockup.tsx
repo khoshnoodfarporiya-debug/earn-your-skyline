@@ -13,9 +13,28 @@ export function BrandLockup({
   size = "lg",
 }: {
   as?: "h1" | "p";
-  size?: "lg" | "md";
+  /** "sm" is one line, for the top of a screen that has work to do. */
+  size?: "lg" | "md" | "sm";
 }) {
-  const mark = size === "lg" ? 72 : 52;
+  const mark = size === "lg" ? 72 : size === "md" ? 52 : 34;
+  if (size === "sm") {
+    return (
+      <Heading className="flex items-center gap-2.5">
+        <Image
+          src="/visuals/brand/logo-mark-256.webp"
+          alt=""
+          width={mark}
+          height={mark}
+          priority
+          className="shrink-0"
+          style={{ borderRadius: mark * 0.22 }}
+        />
+        <span className="display text-[21px] leading-none tracking-tight text-ink">
+          Earn Your <span className="text-gold">Skyline</span>
+        </span>
+      </Heading>
+    );
+  }
   return (
     <Heading className="flex items-center gap-4">
       <Image
