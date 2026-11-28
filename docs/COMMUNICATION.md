@@ -155,7 +155,7 @@ touched. Run the browser tests when you change a screen.
   [ARTWORK_HANDOFF.md](ARTWORK_HANDOFF.md) and session-log entry "the v2
   artwork".
 
-- **`main` = `beta` = v0.9.0-beta.9, released 28 Nov 2026** (PR 12,
+- **v0.9.0-beta.9, released 28 Nov 2026** (PR 12,
   merge commit `767bb91`; session-log entry "release 0.9.0-beta.9").
   It brought: plan it for me, the first-run tour, the commit-bar fix and
   the repo-gaps work (beta.5, session-log entry "easier to play"); the
@@ -163,9 +163,11 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.10: the iPhone fixes
+- **`main` = v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
+  `8ebed69`; session-log entry "release 0.9.0-beta.10"): the iPhone fixes
   (install card, "Move my progress", the tour that never showed; session-log
-  entry "the iPhone fixes"). Not released yet.
+  entry "the iPhone fixes"). `beta` is ahead of it with the v2 artwork
+  (0.9.0-beta.11).
 - **Before that, `main` = v0.9.0-beta.4, released 27 Nov 2026.** Also in
   `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1424,4 +1426,13 @@ lighting style. 22 are better or as good; the owner agreed to use those.
   For mansions, homes and celebrities, ask for daylight and more variety.
 - **Version 0.9.0-beta.11.** Merged into `beta` only after release PR 13
   (beta.10) was merged, so it did not join that release.
+
+### 28 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.10
+
+The owner said "Yes, release it", then "Check and merge". PR 13 (`beta`
+into `main`): verify (15m30s), balance, and Vercel's preview all passed;
+mergeable and clean. Merged with a merge commit, `8ebed69`. Tag
+`v0.9.0-beta.10` pushed. `main` and `beta` synced to `8ebed69`. The v2
+artwork was kept on `feature/art-v2` until then, so it did not join this
+release. Vercel's production deploy of `8ebed69` was started.
 
