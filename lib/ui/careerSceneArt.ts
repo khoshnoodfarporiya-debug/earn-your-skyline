@@ -125,7 +125,9 @@ export const CAREER_SCREEN_ART: Record<
 > = {
   founder: {
     runway: scene("careers", "founder-runway", "center 50%"),
-    product: scene("careers", "founder-product", "center 48%"),
+    /* 42%, not 48%: the v2 scene's standing founder has her head near the
+       top of the 3:1 frame. */
+    product: scene("careers", "founder-product", "center 42%"),
     crew: scene("careers", "founder-team", "center 48%"),
     raising: scene("careers", "founder-raising", "center 48%"),
   },

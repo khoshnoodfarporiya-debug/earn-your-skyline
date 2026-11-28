@@ -183,6 +183,37 @@ const CAREER_ART_FILES = new Set([
   "milestone-victory-politician-v1.png",
   "milestone-victory-architect-v1.png",
   "milestone-victory-engineer-v1.png",
+  /*
+   * Second versions of batches 1 to 3 (ChatGPT, 28 Nov 2026), chosen by
+   * comparing each with its first version at the in-game crop. A listed v2
+   * wins over its v1 and keeps the same WebP name. Two are left out on
+   * purpose, so their v1 stays: event-arch-planning-v2 (the architect is a
+   * small figure far down a corridor, unreadable on a phone) and
+   * event-eng-odd-v2 (the 21:9 crop cuts the top of her head and the
+   * magnifier hides her face).
+   */
+  "politician-postbag-v2.png",
+  "founder-product-v2.png",
+  "event-founder-acquihire-v2.png",
+  "event-founder-cloudbill-v2.png",
+  "event-founder-enterprise-v2.png",
+  "event-founder-bridge-v2.png",
+  "event-pol-whip-v2.png",
+  "event-pol-crisis-v2.png",
+  "event-pol-donor-v2.png",
+  "event-pol-defection-v2.png",
+  "event-arch-value-v2.png",
+  "event-arch-publication-v2.png",
+  "event-arch-spouse-v2.png",
+  "event-eng-cheaper-v2.png",
+  "event-eng-standard-v2.png",
+  "event-eng-rush-v2.png",
+  "milestone-victory-chef-v2.png",
+  "milestone-victory-solicitor-v2.png",
+  "milestone-victory-founder-v2.png",
+  "milestone-victory-politician-v2.png",
+  "milestone-victory-architect-v2.png",
+  "milestone-victory-engineer-v2.png",
 ]);
 
 /** Card width, detail width. Height follows the master's aspect ratio. */

@@ -156,7 +156,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
   - [ ] Mark which of its P1s are fixed (not re-checked when archived)
 - [x] Split the 1,800-line README: a 9 KB front page, and the design
       record moved whole to `docs/DESIGN.md` (27 Nov 2026)
-- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.9`), and tag
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.10`), and tag
       every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
@@ -255,6 +255,12 @@ Suggestions, highest value first:
       overview picture.
 
 ### 6. Artwork
+
+- [x] Place the 24 v2 PNG masters in the checkout and document the [handoff](ARTWORK_HANDOFF.md).
+- [x] Register the v2 filenames, rebuild the WebPs and check the new crops in the game
+      (branch `feature/art-v2`, 28 Nov 2026): 22 of 24 used. Kept at v1:
+      `event-arch-planning` (the architect is a tiny figure on a phone) and
+      `event-eng-odd` (the crop cuts her head; the magnifier hides her face).
 
 - [x] Generate the 24 PNG masters specified in [`VISUALS.md`](VISUALS.md).
 - [x] Convert the masters to WebP, wire the two banners and sixteen event
