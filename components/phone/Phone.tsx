@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { RunState } from "@/lib/game/types";
+import { money } from "@/lib/game/format";
 import {
   phoneOf,
   unreadMessagesIn,
@@ -13,7 +14,9 @@ import {
   LAWYER_APPS,
   PhoneShell,
   type PhoneApp,
+  type PhoneView,
 } from "./PhoneShell";
+import { HomeScreen } from "./HomeScreen";
 import { MarketApp } from "./MarketApp";
 import { AgencyApp } from "./AgencyApp";
 import { ListingsApp } from "./ListingsApp";
@@ -29,6 +32,9 @@ import { NewsApp } from "./NewsApp";
  * trapped, and returns to the button that opened it; Escape always closes,
  * because unlike the weekly review nothing here is a decision the run is
  * blocked on.
+ *
+ * It opens on its home screen (`HomeScreen`): what is waiting for you, and
+ * every app. A screen that "makes the call" opens straight on its app.
  *
  * Opening an app marks it read, which is the only mutation the phone makes
  * outside the composer — and it still goes through the command path.
@@ -51,14 +57,23 @@ export function Phone({
      but a components tree must never crash on a shape it can also be handed
      mid-migration, so the empty fallback stays. */
   const phone = phoneOf(state);
-  const [app, setApp] = useState<PhoneApp>(() => {
-    if (initialApp) return initialApp;
-    return phone && unreadMessagesIn(phone) > 0
-      ? "messages"
-      : phone && unreadNewsIn(phone) > 0
-        ? "news"
-        : "pulse";
-  });
+  const apps =
+    state.careerId === "chef" ? CHEF_APPS : state.careerId === "lawyer" ? LAWYER_APPS : CORE_APPS;
+  const [app, setApp] = useState<PhoneView>(initialApp ?? "home");
+
+  /* A receipt for every change to your cash while the phone is open: what
+     it cost and what is left, so a tap that spent money says so. */
+  const cash = state.r.cash;
+  const lastCash = useRef(cash);
+  const [receipt, setReceipt] = useState<{ delta: number; left: number; at: number } | null>(null);
+  useEffect(() => {
+    const delta = cash - lastCash.current;
+    lastCash.current = cash;
+    if (Math.abs(delta) < 0.5) return;
+    setReceipt({ delta, left: cash, at: Date.now() });
+    const t = window.setTimeout(() => setReceipt(null), 4000);
+    return () => window.clearTimeout(t);
+  }, [cash]);
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = "phone-title";
 
@@ -131,27 +146,51 @@ export function Phone({
         className="phone-in flex h-full w-full flex-col overflow-hidden border-rule bg-paper sm:h-[min(760px,90vh)] sm:w-[400px] sm:rounded-[28px] sm:border-4 sm:shadow-lift"
       >
         <h2 id={headingId} className="sr-only">
-          Phone — Pulse, Messages and News
+          Phone
         </h2>
 
         <div className="min-h-0 flex-1">
           <PhoneShell
             week={state.week}
             app={app}
-            apps={
-              state.careerId === "chef"
-                ? CHEF_APPS
-                : state.careerId === "lawyer"
-                  ? LAWYER_APPS
-                  : CORE_APPS
-            }
+            apps={apps}
             onSelect={setApp}
+            onHome={() => setApp("home")}
             onClose={onClose}
+            notice={
+              <p role="status" aria-live="polite" className="text-center">
+                {receipt && (
+                  <span
+                    key={receipt.at}
+                    className="phone-receipt inline-flex items-center gap-2 rounded-full border border-rule bg-card-high px-3.5 py-1.5 text-[13px] text-ink shadow-lift"
+                  >
+                    <span className={`num font-semibold ${receipt.delta < 0 ? "text-caution" : "text-good"}`}>
+                      {receipt.delta < 0 ? `${money(-receipt.delta)} spent` : `+${money(receipt.delta)}`}
+                    </span>
+                    <span className="text-ink-faint">·</span>
+                    <span className={`num ${receipt.left < 0 ? "text-alarm" : "text-ink-soft"}`}>
+                      {money(receipt.left)} in hand
+                    </span>
+                  </span>
+                )}
+              </p>
+            }
             badges={{
               messages: phone ? unreadMessagesIn(phone) : 0,
               news: phone ? unreadNewsIn(phone) : 0,
             }}
           >
+            {app === "home" && (
+              <HomeScreen
+                state={state}
+                apps={apps}
+                badges={{
+                  messages: phone ? unreadMessagesIn(phone) : 0,
+                  news: phone ? unreadNewsIn(phone) : 0,
+                }}
+                onOpen={setApp}
+              />
+            )}
             {app === "pulse" && <PulseApp state={state} dispatch={dispatch} />}
             {app === "messages" && (
               <MessagesApp state={state} dispatch={dispatch} />

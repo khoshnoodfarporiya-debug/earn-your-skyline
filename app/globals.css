@@ -533,6 +533,51 @@ body {
 .rise {
   animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/*
+ * The start-city map (StartCityPicker). It flies to the chosen city, the
+ * chosen city sends out a slow ring, and the other places twinkle out of
+ * step like lit windows. All of it stops under reduced motion.
+ */
+.city-map-zoom {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.city-map-label {
+  transition:
+    left 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes city-twinkle {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.city-twinkle {
+  animation: city-twinkle 3.2s ease-in-out infinite;
+}
+@keyframes city-beacon {
+  from {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.city-beacon {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: city-beacon 2.4s ease-out infinite;
+}
+
+/* A career card opening its detail on the first tap. */
+.card-open {
+  animation: rise 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
 
 @keyframes fade {
   from {
@@ -581,7 +626,7 @@ body {
  * One small vocabulary, used the same way everywhere (design pack, Nov 2026):
  *
  *   press      1px down, 120ms              .btn:active
- *   arrive     fade and a 5px rise, 180ms   .screen-in  a screen you switch to
+ *   arrive     a 180ms fade                 .screen-in  a screen you switch to
  *   swap       fade and a 4px rise, 180ms   .swap-in    the same place, new content
  *   unfold     fade and a 4px drop, 200ms   Fold's body when it opens
  *   sheet      rise from below, 220ms       .sheet-in   phone sheets and dialogs
@@ -601,8 +646,24 @@ body {
     transform: none;
   }
 }
+/*
+ * A fade only, never a transform. The screen wrapper holds the Week
+ * screen's fixed commit bar, and in Chrome an element with a transform
+ * animation (even one that has finished and is "filling" at none) becomes
+ * the containing block for its fixed descendants: the commit bar was laid
+ * out at the end of the page instead of the bottom of the screen
+ * (0.9.0-beta.4, found by the first-run tour, Nov 2026).
+ */
+@keyframes arrive-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 .screen-in {
-  animation: arrive 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: arrive-fade 180ms ease-out backwards;
 }
 .swap-in {
   animation: arrive 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -674,6 +735,24 @@ details[open] > .fold-body {
   transition: background-color 200ms ease;
 }
 
+/* The tour's spotlight: the page dimmed everywhere but the target. */
+.tour-spot {
+  box-shadow:
+    0 0 0 9999px rgb(4 8 15 / 0.72),
+    0 0 0 2px rgb(var(--accent)),
+    0 0 24px 2px rgb(var(--accent) / 0.35);
+  transition:
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tour-bubble {
+  transition:
+    top 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* The phone slides up from the bottom edge on mobile, like a device waking. */
 @keyframes phone-in {
   from {
@@ -687,6 +766,31 @@ details[open] > .fold-body {
 }
 .phone-in {
   animation: phone-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The phone's receipt: what a tap just spent, and what is left. It rises
+   into place over the dock and is gone in four seconds (see Phone.tsx). */
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.phone-receipt {
+  animation: receipt-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A purchase waiting for its second tap (SpendButton): it would leave less
+   than a week of costs, so the button turns to the caution colour. */
+.spend-armed,
+.spend-armed:hover {
+  border-color: #f59e55 !important;
+  background: #2e2216 !important;
+  color: #f59e55 !important;
 }
 
 /*
@@ -726,6 +830,39 @@ details[open] > .fold-body {
   animation: route-flow 9s linear infinite;
 }
 
+/*
+ * The Physician's outbreak map. A running outbreak sends out one slow red
+ * ring (not a blink: a blink on every city reads as an error, not a threat).
+ * A route it could spread along is dashed amber and flows towards the city
+ * at risk. Both stop under reduced motion; the colours, sizes, dashes and
+ * the odds on the route still say everything.
+ */
+@keyframes outbreak-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.outbreak-pulse {
+  animation: outbreak-pulse 2.6s ease-out infinite;
+}
+@keyframes spread-flow {
+  from {
+    stroke-dashoffset: 18;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.spread-flow {
+  stroke-dasharray: 4 5;
+  animation: spread-flow 1.6s linear infinite;
+}
+
 /* A city that has just been licensed gets one ring, once. */
 @keyframes node-pulse {
   0% {
@@ -743,9 +880,13 @@ details[open] > .fold-body {
 
 @media (prefers-reduced-motion: reduce) {
   .rise,
+  .card-open,
+  .city-twinkle,
+  .city-beacon,
   .fade,
   .stamp-in,
   .phone-in,
+  .phone-receipt,
   .screen-in,
   .swap-in,
   .sheet-in,
@@ -753,8 +894,13 @@ details[open] > .fold-body {
   details[open] > .fold-body,
   .route-draw,
   .route-flow,
+  .spread-flow,
   .node-pulse {
     animation: none;
+  }
+  /* The ring that never plays is not drawn half-grown. */
+  .outbreak-pulse {
+    display: none;
   }
   /* Without the animation the dash pattern would leave the route broken up,
      so both dashed route styles fall back to a solid line. */
@@ -766,11 +912,22 @@ details[open] > .fold-body {
   .node-pulse {
     display: none;
   }
+  /* The start-city map jumps to the city instead of flying, and the
+     beacon ring, which never plays, is not drawn half-grown. */
+  .city-map-zoom,
+  .city-map-label {
+    transition: none;
+  }
+  .city-beacon {
+    display: none;
+  }
   button:not(:disabled):active {
     transform: none;
   }
   .gauge::before,
-  .time-dot {
+  .time-dot,
+  .tour-spot,
+  .tour-bubble {
     transition: none;
   }
   /*

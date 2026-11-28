@@ -17,6 +17,7 @@ import {
   supplierBlocker,
 } from "@/lib/game/careers/kitchen";
 import { AppHeader } from "./AppHeader";
+import { SpendButton } from "./SpendButton";
 
 /**
  * THE MARKET, ON THE PHONE
@@ -171,11 +172,12 @@ export function MarketApp({
                         const tooDear = state.r.cash < price;
                         const off = tooSmall || tooDear;
                         return (
-                          <button
+                          <SpendButton
                             key={pr.id}
-                            type="button"
+                            state={state}
+                            cost={price}
                             disabled={off}
-                            onClick={() =>
+                            onSpend={() =>
                               dispatch("buyProduce", `${sup.id}:${pr.id}`)
                             }
                             className="flex items-center justify-between gap-3 rounded-form border border-rule bg-card/60 px-3 py-2 text-left transition enabled:hover:border-chef enabled:hover:bg-card-high disabled:cursor-not-allowed disabled:opacity-45"
@@ -204,7 +206,7 @@ export function MarketApp({
                             <span className="num shrink-0 text-[13px] text-chef">
                               {money(price)}
                             </span>
-                          </button>
+                          </SpendButton>
                         );
                       },
                     )}

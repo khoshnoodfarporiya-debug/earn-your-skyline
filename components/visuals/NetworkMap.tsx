@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CityId, MedicalState } from "@/lib/game/medical/types";
-import { OUTBREAK_BY_ID } from "@/lib/game/medical/outbreaks";
+import { OUTBREAK_BY_ID, oddsWords } from "@/lib/game/medical/outbreaks";
 import { cityOf } from "@/lib/game/medical/cities";
 import { facilitySlots } from "@/lib/game/medical/sim";
 import { compactCount, money } from "@/lib/game/format";
@@ -10,10 +10,17 @@ import {
   clusterNodes,
   networkNodes,
   networkRoutes,
+  networkSpread,
   type MapCluster,
   type MapNode,
 } from "@/lib/ui/visuals";
-import { MAP_VIEWBOX, centreScroll, routePath, sy } from "@/lib/ui/worldmap";
+import {
+  MAP_VIEWBOX,
+  centreScroll,
+  routeMidpoint,
+  routePath,
+  sy,
+} from "@/lib/ui/worldmap";
 import { LockGlyph, PatientGlyph } from "./MapGlyphs";
 import { MapSurface } from "./map/MapSurface";
 
@@ -83,6 +90,9 @@ export function NetworkMap({
 }) {
   const nodes = useMemo(() => networkNodes(m), [m]);
   const routes = useMemo(() => networkRoutes(m), [m]);
+  /* Where each running outbreak could go this week: the simulation's own
+     forecast, so every dashed arrow and its odds are the real roll. */
+  const spread = useMemo(() => networkSpread(m), [m]);
   const setSelected = onSelect;
 
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -516,6 +526,27 @@ export function NetworkMap({
               })}
             </g>
 
+            {/*
+             * Outbreak spread. A dashed amber line from the outbreak to each
+             * city it could reach this week, flowing towards the city at
+             * risk, brighter the likelier it is. Red stays for where an
+             * outbreak IS; amber is where it might go.
+             */}
+            <g fill="none" className="text-caution">
+              {spread.map((r) => (
+                <path
+                  key={`spread-${r.id}-${r.from}-${r.to}`}
+                  d={routePath(r.a, r.b)}
+                  stroke="currentColor"
+                  strokeWidth={1.6}
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  opacity={Math.min(0.95, 0.45 + r.chance * 2)}
+                  className="spread-flow"
+                />
+              ))}
+            </g>
+
             {/* Leader lines, drawn only where a label was moved sideways.
                 Offsets divided by zoom for the same reason the labels are —
                 see the note on the names below. */}
@@ -582,6 +613,36 @@ export function NetworkMap({
               ))}
             </g>
           </svg>
+
+          {/*
+           * The odds, on the route itself, in words a person uses ("1 in 4").
+           * Hidden from assistive tech because the city's marker says the
+           * same thing in its name, and the Outbreaks tab lists every route.
+           */}
+          {spread.map((r) => {
+            /*
+             * Only where the route is long enough on screen to carry a label.
+             * Europe's routes are a few pixels long at the default zoom, and
+             * their labels piled on top of each other and on the markers;
+             * zooming in brings them back. The odds stay in every marker's
+             * name and in the Outbreaks tab either way.
+             */
+            const onScreenPx =
+              (Math.hypot(r.b.x - r.a.x, sy(r.b.y - r.a.y)) * MIN_MAP_PX * zoom) /
+              MAP_VIEWBOX.w;
+            if (onScreenPx < 110) return null;
+            const at = routeMidpoint(r.a, r.b);
+            return (
+              <span
+                key={`odds-${r.id}-${r.from}-${r.to}`}
+                aria-hidden
+                className="num pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-caution/70 bg-[#1A1408]/90 px-1.5 py-px text-[11px] font-semibold leading-[15px] text-caution shadow-[0_1px_4px_rgba(0,0,0,0.6)]"
+                style={{ left: `${at.left}%`, top: `${at.top}%` }}
+              >
+                {oddsWords(r.chance)}
+              </span>
+            );
+          })}
 
           {clusters.map((c) =>
             c.members.length === 1 ? (
@@ -736,6 +797,7 @@ function ClusterMarker({
 }) {
   const operating = cluster.members.filter((m) => m.state === "operating").length;
   const outbreaks = cluster.members.filter((m) => m.outbreak).length;
+  const atRisk = cluster.members.filter((m) => !m.outbreak && m.atRisk).length;
   const hasHome = cluster.members.some((m) => m.isHome);
 
   const summary = [
@@ -743,6 +805,7 @@ function ClusterMarker({
     operating > 0 ? `${operating} operating` : null,
     hasHome ? "including where you work" : null,
     outbreaks > 0 ? `${outbreaks} with an outbreak` : null,
+    atRisk > 0 ? `${atRisk} an outbreak could reach this week` : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -760,12 +823,23 @@ function ClusterMarker({
          the badge somewhere over Iceland. */
       style={{ left: `${cluster.x}%`, top: `${cluster.y}%` }}
     >
-      {outbreaks > 0 && (
+      {outbreaks > 0 ? (
+        <>
+          <span
+            aria-hidden
+            className="absolute h-9 w-9 rounded-full border-2 border-alarm bg-alarm/15"
+          />
+          <span
+            aria-hidden
+            className="outbreak-pulse absolute h-9 w-9 rounded-full border-2 border-alarm"
+          />
+        </>
+      ) : atRisk > 0 ? (
         <span
           aria-hidden
-          className="absolute h-9 w-9 animate-pulse rounded-full border-2 border-alarm bg-alarm/15 motion-reduce:animate-none"
+          className="absolute h-9 w-9 rounded-full border-2 border-dashed border-caution"
         />
-      )}
+      ) : null}
       <span
         aria-hidden
         className={`relative flex h-7 w-7 items-center justify-center rounded-full border-2 text-[12px] font-semibold shadow-[0_0_12px_rgb(var(--accent)/0.35)] transition-transform group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none ${
@@ -803,6 +877,11 @@ function Marker({
   register: (el: HTMLButtonElement | null) => void;
 }) {
   const outbreak = node.outbreak;
+  const outbreakDef = outbreak ? OUTBREAK_BY_ID.get(outbreak.id) : undefined;
+  /* Worse pathogens draw a bigger ring: 30px at severity 1, 46px at 5. */
+  const ringPx = 26 + (outbreakDef?.severity ?? 1) * 4;
+  /* A city that could catch one this week, and has none of its own yet. */
+  const risk = outbreak ? null : node.atRisk;
 
   /*
    * Five states, and each one means a different thing to the player:
@@ -811,7 +890,11 @@ function Marker({
    *   licensed    teal outline — you may build here
    *   opportunity gold         — locked, but you can afford it today
    *   locked      muted slate  — out of reach for now
-   *   outbreak    red halo, layered over whichever of the above applies
+   *   outbreak    red halo, layered over whichever of the above applies;
+   *               bigger for a worse pathogen, one slow pulse while it is
+   *               not contained, still and fainter once it is
+   *   at risk     amber dashed ring: an outbreak could reach it this week
+   *               (the odds sit on the dashed route that leads here)
    *
    * Gold is the addition. A locked market you can actually buy is the most
    * actionable thing on the board and used to look identical to one costing
@@ -836,7 +919,10 @@ function Marker({
         : `operating, ${node.sites} site${node.sites === 1 ? "" : "s"}, ${node.panel} patients`,
     node.isHome ? "you are here" : null,
     outbreak
-      ? `outbreak: ${OUTBREAK_BY_ID.get(outbreak.id)?.label ?? outbreak.id}, ${outbreak.weeksLeft} weeks to run, ${outbreak.contained ? "contained" : "not contained"}`
+      ? `outbreak: ${outbreakDef?.label ?? outbreak.id}, severity ${outbreakDef?.severity ?? "?"}, ${Math.ceil(outbreak.weeksLeft)} weeks to run, ${outbreak.contained ? "contained" : "not contained"}${outbreak.spreadFrom ? `, spread from ${cityOf(outbreak.spreadFrom).name}` : ""}`
+      : null,
+    risk
+      ? `at risk: ${OUTBREAK_BY_ID.get(risk.id)?.label ?? risk.id} could spread here from ${cityOf(risk.from).name}, ${oddsWords(risk.chance)} this week`
       : null,
   ]
     .filter(Boolean)
@@ -854,16 +940,36 @@ function Marker({
     >
       {/* Status ring: a quiet halo that separates a working site from a bare
           licence at a glance, without another colour. */}
-      {node.state === "operating" && !outbreak && (
+      {node.state === "operating" && !outbreak && !risk && (
         <span
           aria-hidden
           className="absolute h-6 w-6 rounded-full border border-clinical/35"
         />
       )}
       {outbreak && (
+        <>
+          <span
+            aria-hidden
+            className={`absolute rounded-full border-2 ${
+              outbreak.contained
+                ? "border-alarm/55 bg-alarm/10"
+                : "border-alarm bg-alarm/20 shadow-[0_0_18px_rgba(239,68,68,0.45)]"
+            }`}
+            style={{ width: ringPx, height: ringPx }}
+          />
+          {!outbreak.contained && (
+            <span
+              aria-hidden
+              className="outbreak-pulse absolute rounded-full border-2 border-alarm"
+              style={{ width: ringPx, height: ringPx }}
+            />
+          )}
+        </>
+      )}
+      {risk && (
         <span
           aria-hidden
-          className="absolute h-8 w-8 animate-pulse rounded-full border-2 border-alarm bg-alarm/20 motion-reduce:animate-none"
+          className="absolute h-8 w-8 rounded-full border-2 border-dashed border-caution bg-caution/10"
         />
       )}
       {fresh && (
@@ -978,6 +1084,10 @@ function Legend() {
       text: "You are here",
     },
     { cls: "h-3.5 w-3.5 border-2 border-alarm bg-alarm/20", text: "Outbreak" },
+    {
+      cls: "h-3.5 w-3.5 border-2 border-dashed border-caution",
+      text: "Could spread here this week",
+    },
   ];
   return (
     <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule bg-card px-4 py-2 sm:px-5">

@@ -270,3 +270,27 @@ export function routePath(
   const cy = (ay + by) / 2 + (dx / len) * bow;
   return `M${ax.toFixed(2)},${ay.toFixed(2)} Q${cx.toFixed(2)},${cy.toFixed(2)} ${bx.toFixed(2)},${by.toFixed(2)}`;
 }
+
+/**
+ * The middle of `routePath`'s arc, as percentages of the board, for a label
+ * that sits on the route (the outbreak map's odds). Same control point, so it
+ * lands on the drawn curve, not on the straight line under it.
+ */
+export function routeMidpoint(
+  a: { x: number; y: number },
+  b: { x: number; y: number },
+): { left: number; top: number } {
+  const ax = a.x;
+  const ay = sy(a.y);
+  const bx = b.x;
+  const by = sy(b.y);
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = Math.hypot(dx, dy) || 1;
+  const bow = Math.min(len * 0.16, 6);
+  const cx = (ax + bx) / 2 - (dy / len) * bow;
+  const cy = (ay + by) / 2 + (dx / len) * bow;
+  const mx = (ax + 2 * cx + bx) / 4;
+  const my = (ay + 2 * cy + by) / 4;
+  return { left: mx, top: (my / MAP_VIEWBOX.h) * 100 };
+}

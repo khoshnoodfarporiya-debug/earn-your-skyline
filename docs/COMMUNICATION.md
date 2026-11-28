@@ -150,12 +150,20 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (26 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.4, not yet released: the
-  mentor intro, the motion and polish pass, and one screen header for every
-  career (session-log entries "the mentors", "motion and polish" and "one
-  screen header").
-- **`main` = v0.9.0-beta.3, released 26 Nov 2026.** Everything
+- **`beta` is ahead of `main`** with v0.9.0-beta.9. The release PR for
+  v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
+  the repo-gaps work; session-log entry "easier to play") is open and waits
+  for the owner's "Check and merge"; beta.6 adds the phone and icon
+  redesign (session-log entry "the phone and the icons"), beta.7 a
+  lighter first screen (session-log entry "a lighter first screen"), and
+  beta.8 a richer start-city screen (session-log entry "the start-city
+  screen"), and beta.9 outbreaks that spread, drawn on the Physician's map
+  (session-log entry "outbreaks on the map").
+- **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
   below is in `main`:
+  - the mentor intro, the motion and polish pass, one screen header for
+    every career, and the CI image-wait fix (session-log entries "the
+    mentors" to "release 0.9.0-beta.4")
   - the new Week screen (session-log entry "the Week screen, built") and
     the phone-news repeat fix (release 0.9.0-beta.3)
   - the redesign's design system: Fraunces and Inter, one button system,
@@ -1044,4 +1052,279 @@ release (PR 11), so it was not merged.
   `test.slow()`, so 60 seconds fits their budget.
 - Checked: the four tests on phone and desktop with the image cache
   deleted first, 8 of 8 passed.
+
+### 27 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.4
+
+The owner said "Release to main", then "Check and merge" once CI had run.
+
+- **[PR 11](https://github.com/khoshnoodfarporiya-debug/earn-your-skyline/pull/11)**
+  merged 27 Nov 2026 with a merge commit (`c2a498b`), after all four checks
+  passed on the second CI run: `verify` (13m46s), `balance`, Vercel and
+  Vercel Preview Comments.
+- The first run failed four image tests on a cold cache. That was fixed
+  before merging (session-log entry "CI image wait"), not merged over.
+- It carries the mentors, motion and the polish fixes, and one screen
+  header for every career; the version was already 0.9.0-beta.4 on `beta`.
+- Local `main` and `beta` were fast-forwarded to the merge commit. The
+  production deploy of `c2a498b` was building at the time of this note.
+- This note is on `beta` and reaches `main` with the next release.
+
+### 27 Nov 2026 — Claude (Claude Code): repo gaps from the project review
+
+Branch `chore/repo-gaps`, merged into `beta` and pushed; the tags are on
+`origin`. The owner shared a project review (a Claude doc, outside the repo)
+and said "Fix the repo gaps".
+
+- **Release tags.** The review said releases were tagged; none were. Each
+  release merge on `main` now has an annotated tag: `v0.9.0-beta.1` (PR 8,
+  `06a7d1a`), `beta.2` (PR 9, `c1f0c37`), `beta.3` (PR 10, `68ca730`),
+  `beta.4` (PR 11, `c2a498b`). **From now on, tag the merge commit of
+  every release** (`git tag -a v<version> <merge commit>`, then
+  `git push origin v<version>`).
+- **The README** was 96 KB. It is now a 9 KB front page (tour, screenshots,
+  how it works, getting started, layout, docs, where it stands, licence).
+  The design record, everything from "The design" down, moved whole and
+  unedited to `docs/DESIGN.md`, with its two relative links fixed and a note
+  that its figures date from when each section was written. Two code
+  comments that cited "the README" for balance figures now cite
+  `docs/DESIGN.md`.
+- **The old audit** (`CLAUDE_FULL_GAME_AUDIT_AND_ROADMAP.md`, August 2026,
+  naming the old `career-tycoon` path) moved to
+  `docs/archive/2026-08-full-game-audit.md` with a note that it is a
+  snapshot whose instructions are not current. Its P1s were not re-checked.
+- **A playtest kit,** `docs/PLAYTEST.md`, for the review's biggest gap: no
+  outside player yet. Set-up, a script to read, what to watch for, seven
+  after-play questions and a notes sheet. The filled-in sheets stay out of
+  the repository.
+- Not done here: the review's other points are about Deep-Pulse-V2, a
+  different repository.
+
+### 28 Nov 2026 — Claude (Claude Code): easier to play
+
+Branch `feature/easy-planning`, merged into `beta` and pushed. The owner
+said planning a week took too many taps ("some players are just not gonna
+do it"), and asked for the game to show a new player where to go instead of
+writing it all down. They chose "Plan it for me" and "planning and the tour
+first"; the phone and icon redesign is next.
+
+- **Plan it for me** (`lib/ui/recommend.ts`). Four plans per career: Steady
+  week, Push for money (the Politician's is "Campaign hard"), Invest in
+  growth, Rest up. The weights come from the balance harness's bots, so
+  Steady is a week shown to work. The recommendation: rest at burnout 65 and
+  over, money when cash covers under three weeks of fixed costs, otherwise
+  Steady, each with one sentence saying why. The Chef's plans never book a
+  service into an empty larder; they say to buy produce instead.
+- **The week arrives planned** (`Game.tsx`): the recommended plan is filled
+  in once per week, on arrival. While the player has not changed it, it
+  follows the run (a Chef who buys a crate gets services); once they change
+  it, it is theirs. A stored `career-tycoon:autoplan:v1` of "0" turns it off.
+- **The Week screen** (`components/overview/PlanPicker.tsx`) leads with the
+  plan: its name, a Recommended badge, the blocks in one line, the reason,
+  then the plans as one-tap choices (and Repeat last week). The steppers
+  are behind "Change it yourself", remembered open or closed
+  (`career-tycoon:planner-open:v1`). The phone's plan sheet uses the same card.
+  The old `QuickPlan` buttons are gone; its helpers stay.
+- **The first-run tour** (`components/onboarding/GuidedTour.tsx`) replaces
+  the mentor's three text cards. The screen dims except one thing, with the
+  mentor's portrait and one line beside it: the career's rule; your money;
+  the plan; the other plans; the commit button (that step waits for the
+  commit); then the career's work tab. Skip at any step, or Escape. The
+  page stays live under it. Filed under the mentor's id in the taught list,
+  so it runs once per career per player. Targets are `data-tour`
+  attributes. The week's lesson card waits until the tour is over.
+- **A bug the tour found, and it was live in 0.9.0-beta.4:** the
+  screen-change animation used a transform, and in Chrome that made the
+  screen's wrapper the containing block for the Week screen's fixed commit
+  bar. On a phone the bar sat at the end of the page instead of the bottom
+  of the screen. The screen change is now a pure fade (`.screen-in` in
+  `globals.css`), and a test checks the bar is on screen.
+- **Tests:** `beforeEach` seeds the autoplan off and the planner open, so
+  older tests keep their empty week; new tests cover the tour, skipping it,
+  the planned week and the commit bar. `dismissReview` skips the tour
+  bubble, which is a dialog too. The quick-plan tests use the new plan
+  names.
+- **Version 0.9.0-beta.5** with three "What's new" lines.
+- Checked at 375px with a headless browser, every step of the tour through a
+  committed week, and the plans for all seven careers printed from the
+  engine.
+
+### 28 Nov 2026 — Claude (Claude Code): the phone and the icons
+
+Branch `feature/phone-redesign`, merged into `beta` and pushed. The second
+half of the owner's "easier to play" brief: make the phone and "all the
+logos" better, "more safe" and "more detailed". The release PR for
+0.9.0-beta.5 was opened first, as the owner chose.
+
+- **The phone's home screen** (`components/phone/HomeScreen.tsx`). The phone
+  opened straight into whichever app had unread items; now it opens on a
+  home screen. At the top, "Waiting for you": messages (the first one
+  waiting for an answer, with the sender's face), unread news, this week's
+  post if it is still to make (`canPostIn` in `lib/ui/phoneAccess.ts`, the
+  same rules as each composer), and for the Chef a short larder and a live
+  agency shortlist. Each is one tap into its app. Under it, every app as a
+  58px icon with one line on what it is for. There is no dock on the home
+  screen; inside an app the dock is back and the status bar has a Home
+  button. A screen that opens the phone on an app (the larder ringing the
+  market) still goes straight there.
+- **Accessible names stay the app's name.** The tiles and the dock name each
+  button for its app alone ("Messages"), with the purpose and unread count
+  as a description, so `/^messages$/` in the tests finds one button.
+  The "Waiting for you" cards are named "Open Messages: 1 new message".
+- **Receipts** (`Phone.tsx`). Any change to cash while the phone is open
+  shows a pill over the dock for four seconds: "$896 spent · $6,600 in
+  hand". It is a `role="status"` region.
+- **The second tap** (`components/phone/SpendButton.tsx`). Every purchase on
+  the phone (produce, an agency search, a hire, a solicitor, counsel) goes
+  through it. It is one tap unless the purchase would leave less cash than
+  one week of fixed costs (`weeklyBurnFor`); then the first tap turns the
+  button caution-coloured with "Tap again to spend $X" and a line saying
+  what would be left. It stands down after five seconds or on blur. The four
+  careers with no spending apps are unaffected (no burn figure, no guard).
+- **App icons** (`AppIcon.tsx`): a light falling from the top left, a shade
+  towards the bottom, the mark's own shadow, and at 44px and over the mark
+  is larger with a second layer of detail (the pulse is live, a reply behind
+  the message, the page's fold, the leaf's vein, the toque's pleats, the
+  court's flag, a tick on the register). The 30px dock keeps the plain marks.
+- **An icon for every activity** (`components/Icons.tsx`). Only the
+  Physician's five had one; the other thirty-odd showed a plain circle.
+  Every activity of every career has its own now, all two-tone (an outline
+  plus a soft wash of the same colour). A new engine check fails if a
+  career gains an activity without one.
+- **Career emblems on tiles** (`CareerBadge`): in the header and on the
+  career cards, the emblem sits on a tile of its own colour.
+- **Tests:** two new ones (the home screen; the second tap, with cash set to
+  $1,000 in the save), and the portrait tests open Pulse first.
+- **Version 0.9.0-beta.6** with three "What's new" lines.
+- Checked at 375px with a headless browser: both phones' home screens, the
+  market with a receipt, the Week boards for the Chef and the Politician,
+  the header and the career cards.
+
+### 28 Nov 2026 — Claude (Claude Code): a lighter first screen
+
+Branch `feature/compact-landing`, merged into `beta` and pushed. The owner:
+the headers on the first page are "too big", there is too much information
+when choosing a career, and a player should not land, get confused and lose
+the wish to play. The page has to respect the phone.
+
+- **Career select** (`components/CareerSelect.tsx`). Before, at 375px: a 72px
+  logo with a two-line name, a four-line introduction, a "New here?" box,
+  then seven cards each about 800px tall with every advantage, risk and rule
+  printed, and a developer's note at the bottom. The page was 6,116px tall.
+  Now: one line with a small logo, the name and the Beta button; "Signed in
+  as … · Not you?"; a title, "Pick a career", with one line under it ("New
+  here? Start with the Chef. Tap a card to see more."); and seven short
+  cards (a 16:7 cover with the name and difficulty, and a two-line tagline).
+  The page is 1,750px tall.
+- **Nothing was removed.** The first tap on a card opens its detail in
+  place (what you start with, what can go wrong, the rule) with a "Choose
+  where →" bar; the second tap goes to the start city, as before. The
+  opening uses a short `.card-open` rise, off under reduced motion.
+- **"OPEN" is no longer drawn** on every card (all seven are open, so it
+  said nothing). It stays in the card's accessible name as screen-reader
+  text, so the cards are still "Open Chef …" to assistive tech and to the
+  tests. A closed career still shows "CLOSED".
+- **`BrandLockup size="sm"`**: the mark at 34px and the name on one line.
+  The sign-in screen keeps the larger one.
+- **Sign-in screen** (`AccountGate.tsx`): a one-line subtitle, the
+  paragraph under "Create your account" removed, and the honesty note
+  shortened. It still says the account lives in this browser and nowhere
+  else and not to reuse a real password (see the note at the top of that
+  file; the tests check both).
+- **Version 0.9.0-beta.7** with one "What's new" line.
+- Checked with a headless browser at 375px (sign-in, career select, an
+  opened card) and at 1280px. Full gates: typecheck, lint, checks and the
+  Playwright suite.
+
+### 28 Nov 2026 — Claude (Claude Code): the start-city screen
+
+Branch `feature/city-picker`, merged into `beta` and pushed. The owner: the
+map when choosing where to start is "not that detailed", "the photos are
+just not in there", and it should be "more authentic", "more premium" and
+more lively. Claude suggested the start-city screen first and the
+Physician's outbreak map second; the owner chose that order.
+
+- **The chosen city is the hero** (`components/StartCityPicker.tsx`): its
+  photograph (`cityVisual(position)`, the 14 photos already in
+  `public/visuals/cities` but never shown here), name, country, a difficulty
+  pill, the one-line blurb and "What changes here". It swaps in with
+  `.swap-in` on each pick.
+- **The map flies to it.** The board is wrapped in a CSS zoom (x1.7, panned
+  so the city is centred but no edge shows; `.city-map-zoom`, 600ms). The
+  chosen city has a soft glow, a slow beacon ring (`.city-beacon`) and a
+  name tag that sits outside the zoom so it stays its own size. An arc is
+  drawn from the city looked at before (`route-draw`, `pathLength` 120).
+  The other places twinkle out of step (`.city-twinkle`). A vignette keeps
+  the eye on the middle. `MapSurface` itself is unchanged, so the
+  Physician's map is untouched.
+- **The list**: each city is a compact row with a 56px photo (loaded small
+  and lazily, so fourteen full-size images never land at once), name,
+  country, difficulty and a one-line blurb. Picking one on a phone scrolls
+  the map and the hero back into view.
+- **The buttons fit on a phone**: "Begin in …" and "← Careers" on one line
+  (the full "Choose another career" from `sm` up). The keyboard test
+  accepts either name.
+- **Reduced motion**: no zoom flight, no twinkle, no beacon, no arc draw.
+- **Version 0.9.0-beta.8** with one "What's new" line.
+- **Outbreak map: not built, planned.** Today outbreaks do not spread
+  between cities (`doctor.ts` rolls one in a random city each week), so a
+  "where it is going" forecast would be invented. The plan in
+  `docs/WORKING_PLAN.md` adds real spread to the simulation first.
+- Checked with a headless browser at 375px and 1280px (Lyon, then Mumbai:
+  zoom, arc, hero), no horizontal overflow, no console errors. Full gates.
+
+### 28 Nov 2026 — Claude (Claude Code): outbreaks on the map
+
+Branch `feature/outbreak-map`, merged into `beta` and pushed. The owner
+wanted the Physician's map to show where an outbreak is and where it is
+going, in red or similar. Claude pointed out that outbreaks did not move
+between cities, so a "where it is going" would have been invented; the
+owner agreed to add real spread first.
+
+- **The rule** (`lib/game/medical/outbreaks.ts`, "WHERE IT GOES NEXT").
+  `spreadForecast(m, cities)` is pure: for every running outbreak with at
+  least `SPREAD_MIN_WEEKS_LEFT` (2) weeks left, every other city with
+  premises gets a chance of `(0.04 + 0.025 x severity) x reach x
+  contained`, where reach is 1 under 8 map units (next door), 0.45 under
+  25 (the same region), 0.18 beyond (a flight), contained is x0.25, capped
+  at `SPREAD_CAP` (0.3), one entry per pathogen and city (the likelier
+  route wins), likeliest first. Solved pathogens go nowhere.
+- **The week** (`doctor.ts`, "SPREAD"). The forecast is taken before the
+  week's tick, from the state the player was looking at, so the odds on the
+  map are the odds rolled. At most one new city a week, in forecast order;
+  a route only counts if its source is still running after the tick. The
+  new outbreak runs `spreadDuration` (three quarters of the pathogen's
+  length, at least 2 weeks) and records `spreadFrom` (optional on
+  `ActiveOutbreak`, checked by the save validator). The log and the
+  week's ledger say "SPREAD: … Lyon → Madrid".
+- **Balance.** `scripts/balance.ts` before and after, 40 runs per
+  strategy: every design claim still holds; goal rates moved by at most 3
+  points (18% to 15% and 40% to 38% on two strategies, the rest the same),
+  inside the noise band.
+- **Engine checks** ("Outbreak spread" in `scripts/commands.ts`, 14): the
+  network is the cities with premises, nothing without an outbreak, never
+  its own city, nearer beats farther, worse travels more, contained cuts
+  it, a dying outbreak and a solved pathogen do not travel, the cap holds,
+  "1 in 4" wording, it really spreads across seeds, never more than one new
+  city in a week, the source is recorded.
+- **The map** (`NetworkMap.tsx`). An outbreak is a red ring sized by
+  severity (30px to 46px) with one slow ring pulse (`.outbreak-pulse`)
+  until contained, then still and fainter. A city it could reach this week
+  has a dashed amber ring; a dashed amber route flows towards it
+  (`.spread-flow`), brighter the likelier, with the odds on the route
+  ("1 in 11") where the route is at least 110px long on screen (Europe's
+  routes are too short at the default zoom and their labels piled up; zoom
+  in and they appear). Red is only where an outbreak is. The marker's
+  accessible name says it in words ("at risk: Influenza surge could spread
+  here from Lyon, 1 in 11 this week"; "spread from Lyon"). Clusters count
+  at-risk cities too. The legend has "Could spread here this week". Data
+  from `networkNodes` (`atRisk`) and the new `networkSpread` in
+  `lib/ui/visuals.ts`; `routeMidpoint` in `lib/ui/worldmap.ts`.
+- **The Outbreaks tab** (`OutbreakPanel.tsx`): a "Where it could go
+  next" list (Lyon → Milan, the pathogen, "1 in 11"), and "spread here from
+  …" on an outbreak that arrived from elsewhere.
+- **Reduced motion:** no pulse, no flow; rings, dashes and odds remain.
+- **Version 0.9.0-beta.9** with two "What's new" lines.
+- Checked with a headless browser at 375px and 1280px on the midrun save
+  with six cities and two influenza outbreaks: the map, the marker names,
+  the Outbreaks tab. Full gates.
 

@@ -117,9 +117,8 @@ export function AccountGate({
           <div className="flex justify-center text-left">
             <BrandLockup size="md" />
           </div>
-          <p className="mt-4 text-sm leading-relaxed text-ink-soft">
-            Seven careers, each with a different way of going wrong. Take a
-            name and pick one.
+          <p className="mt-3 text-[13.5px] leading-snug text-ink-soft">
+            Seven careers. Pick a name, then pick a life.
           </p>
         </header>
 
@@ -226,10 +225,6 @@ export function AccountGate({
               <h2 className="text-sm font-semibold text-ink">
                 Create your account
               </h2>
-              <p className="mt-1 text-xs leading-relaxed text-ink-faint">
-                Your runs are saved under this name so more than one person can
-                play on this computer without treading on each other.
-              </p>
 
               <label className="mt-4 block">
                 <span className="sign text-[10.5px] text-ink-faint">Name</span>
@@ -298,10 +293,9 @@ export function AccountGate({
           of the file before shortening it.
         */}
         <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink-faint">
-          This account lives in this browser and nowhere else — there is no
-          server and nothing is sent anywhere. The passcode keeps a housemate
-          out of your save; it is not protecting anything valuable, so please
-          do not reuse a password from somewhere that matters.
+          This account lives in this browser and nowhere else; nothing is
+          sent anywhere. The passcode only keeps a housemate out of your save,
+          so do not reuse a password from somewhere that matters.
         </p>
       </div>
     </main>

@@ -120,7 +120,8 @@ export function validateMedicalData(data: unknown): boolean {
         inCatalogue(o.city, CITY_BY_ID) &&
         numbers(o, ["weeksLeft"]) &&
         isInt(o.startedWeek) &&
-        typeof o.contained === "boolean",
+        typeof o.contained === "boolean" &&
+        (o.spreadFrom === undefined || inCatalogue(o.spreadFrom, CITY_BY_ID)),
     )
   ) {
     return false;

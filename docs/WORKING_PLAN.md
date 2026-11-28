@@ -145,10 +145,19 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
 ### 2. Human playtest
 - [ ] Play one full run of each career to week 52, with notes on boring or confusing weeks
 - [ ] Get 3–5 outside players for a first session, and record where they get stuck
+  - [x] The kit: `docs/PLAYTEST.md` (set-up, what to say, what to watch, the
+        after-play questions and a notes sheet), 27 Nov 2026
+  - [ ] The sessions themselves: the owner's to run
 
 ### 3. Repo hygiene
-- [ ] Move `CLAUDE_FULL_GAME_AUDIT_AND_ROADMAP.md` into `docs/` and mark the fixed P1s (it still names the old `career-tycoon` path)
-- [ ] Split the 1,800-line README into a short README plus `docs/design/*.md`
+- [x] Move `CLAUDE_FULL_GAME_AUDIT_AND_ROADMAP.md` into `docs/`: now
+      `docs/archive/2026-08-full-game-audit.md`, with a note that it is a
+      snapshot (27 Nov 2026)
+  - [ ] Mark which of its P1s are fixed (not re-checked when archived)
+- [x] Split the 1,800-line README: a 9 KB front page, and the design
+      record moved whole to `docs/DESIGN.md` (27 Nov 2026)
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.4`), and tag
+      every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
 - [ ] Self-host fonts so an offline build works
@@ -556,6 +565,39 @@ screen at a time:
      pictures sit under the title, captioned, like the other careers'.
    - [ ] The Life system (friends, dating, family, home). A new part of the
      game with its own save data: plan it on its own first.
+7. **Easier to play** (owner's brief, 28 Nov 2026: planning a week was too
+   many taps, and the game should show a new player where to go rather than
+   explain in text). Order agreed: planning and the tour, then the phone and
+   the icons.
+   - [x] **Plan it for me** (branch `feature/easy-planning`): each week arrives
+     with a recommended plan and a reason; four plans per career in one tap;
+     the steppers behind "Change it yourself".
+   - [x] **The first-run tour:** the mentor points at the money, the plan,
+     the other plans, the commit button and the career's screens.
+   - [x] **Redesign the phone and the icons,** for all seven careers (branch
+     `feature/phone-redesign`): the phone's home screen, receipts and the
+     second tap on risky purchases, detailed app icons, an icon for every
+     activity, career emblems on tiles.
+   - [x] **A lighter first screen** (branch `feature/compact-landing`): a
+     one-line header, short career cards whose detail opens on the first
+     tap, and less text on the sign-in screen.
+   - [x] **A richer start-city screen** (branch `feature/city-picker`): the
+     chosen city's photograph as the hero, a map that zooms to it with a
+     beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **Outbreaks on the Physician's map** (branch
+     `feature/outbreak-map`, done 28 Nov 2026; one difference from the plan
+     below: a contained outbreak is drawn still and fainter, rather than
+     grey for a week after it ends, which would need new saved state).
+     Agreed with the owner as the next map piece (28 Nov 2026). Today an outbreak starts in a random city
+     the Physician works in and never moves, so there is no "where it is
+     going" to show. Plan: add real spread to the simulation (an active
+     outbreak may jump to the nearest cities in the network each week;
+     containing it lowers the chance), re-run the bot balance, then draw it:
+     red marker with one slow pulse for an active outbreak (bigger for worse
+     severity), an amber dashed ring and dashed arrow with the real chance
+     ("1 in 4 next week") for cities at risk, grey for a week once contained.
+     Never colour alone: a symbol and a word as well. Keep red for where it
+     is, not the whole map.
 
 ## Dropped
 

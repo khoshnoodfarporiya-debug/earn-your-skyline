@@ -14,6 +14,7 @@ import {
 } from "@/lib/game/careers/casework";
 import { practice } from "@/lib/game/careers/lawyer";
 import { AppHeader } from "./AppHeader";
+import { SpendButton } from "./SpendButton";
 
 /**
  * THE ROLL, ON THE PHONE
@@ -113,14 +114,15 @@ export function RollApp({
               </div>
 
               <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <button
-                  type="button"
+                <SpendButton
+                  state={state}
+                  cost={hireCost}
                   disabled={tooDear || noRoom}
-                  onClick={() => dispatch("hireLegal", r.id)}
+                  onSpend={() => dispatch("hireLegal", r.id)}
                   className="btn btn-secondary"
                 >
                   Take them on · {money(hireCost)}
-                </button>
+                </SpendButton>
                 {noRoom ? (
                   <span className="text-[12px] text-ink-faint">
                     {chambersOf(p).label} seats {chambersSeats(p)} and is full.

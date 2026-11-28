@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.4";
+export const APP_VERSION = "0.9.0-beta.9";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,46 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.9",
+    date: "2026-11-28",
+    changes: [
+      "Physician: outbreaks now spread. Each week a running outbreak may reach another city where you have premises, likelier the nearer the city and the worse the pathogen. Containing it cuts the odds to a quarter.",
+      "Physician: the world map shows it. An outbreak is a red ring (bigger when it is worse, pulsing until contained); a city it could reach this week has a dashed amber ring and a dashed route with the real odds, like \"1 in 4\". The Outbreaks tab lists every route in words.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.8",
+    date: "2026-11-28",
+    changes: [
+      "Choosing where to start is a richer screen: the city you pick appears as a full photograph with what changes there, the map flies to it with a glowing marker and an arc from your last pick, the other cities twinkle, and every city in the list has its own photo.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.7",
+    date: "2026-11-28",
+    changes: [
+      "A lighter first screen: a one-line title, \"Pick a career\", and seven short cards. Tap a card to see what it gives you and what can go wrong; tap again to choose where to start. On a phone the page is less than a third as long.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.6",
+    date: "2026-11-28",
+    changes: [
+      "Your phone opens on a home screen: everything waiting for you at the top (a message to answer, news, this week's post, an empty larder), each one tap from the right app, and every app with a line on what it is for.",
+      "Safer spending on the phone: after anything you buy or hire, the phone shows what it cost and what you have left. A purchase that would leave less than one week of your costs asks for a second tap first.",
+      "New icons: every activity in every career has its own picture now (before, most showed a plain circle), the phone's app icons are more detailed, and each career's emblem sits on its own tile.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.5",
+    date: "2026-11-28",
+    changes: [
+      "Your week is planned for you: every week arrives with a recommended plan and one line on why. Press Commit, pick another plan in one tap, or change it block by block.",
+      "On your first week, your mentor shows you around: they point at your money, your plan and the Commit button, one step at a time. You can skip it.",
+      "Fixed: on a phone, the Commit button on the Week screen could end up at the bottom of the page instead of the bottom of the screen.",
+    ],
+  },
   {
     version: "0.9.0-beta.4",
     date: "2026-11-27",
