@@ -1434,5 +1434,5 @@ into `main`): verify (15m30s), balance, and Vercel's preview all passed;
 mergeable and clean. Merged with a merge commit, `8ebed69`. Tag
 `v0.9.0-beta.10` pushed. `main` and `beta` synced to `8ebed69`. The v2
 artwork was kept on `feature/art-v2` until then, so it did not join this
-release. Vercel's production deploy of `8ebed69` was started.
+release. Vercel's production deploy of `8ebed69` is READY.
 
