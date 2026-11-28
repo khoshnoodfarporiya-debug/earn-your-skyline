@@ -9,10 +9,13 @@ import { SPECIALTY_BY_ID, colourFor } from "@/lib/game/medical/data";
 import {
   OUTBREAKS,
   OUTBREAK_BY_ID,
+  oddsWords,
   outbreakPressure,
   pressureBand,
   severityCeiling,
+  spreadForecast,
 } from "@/lib/game/medical/outbreaks";
+import { activeCities } from "@/lib/game/medical/sim";
 import { money } from "@/lib/game/format";
 import { OUTBREAK_VISUAL } from "@/lib/ui/visuals";
 import { ArtFrame } from "../visuals/ArtFrame";
@@ -195,6 +198,8 @@ export function OutbreakPanel({
                   </div>
                   <p className="num text-[11.5px] text-ink-faint">
                     {def.pathogen}
+                    {active.spreadFrom &&
+                      ` · spread here from ${cityOf(active.spreadFrom).name}`}
                   </p>
                   <p className="mt-2 text-[14px] leading-relaxed text-ink-soft">
                     {def.blurb}
@@ -301,6 +306,8 @@ export function OutbreakPanel({
         )}
       </section>
 
+      <SpreadList m={m} />
+
       {/* --------------------------------------------------------- research */}
       <section className="form">
         <div className="form-head px-5 py-2.5">
@@ -341,5 +348,70 @@ export function OutbreakPanel({
         </div>
       </section>
     </div>
+  );
+}
+
+/**
+ * WHERE IT COULD GO NEXT
+ *
+ * The same forecast the map draws as dashed amber routes, in words, with the
+ * odds the week will actually roll. Containing an outbreak cuts its odds to a
+ * quarter, which is the reason to contain early rather than ride it out.
+ */
+function SpreadList({ m }: { m: ReturnType<typeof med> }) {
+  const routes = spreadForecast(m, activeCities(m));
+  if (m.outbreaks.length === 0) return null;
+  return (
+    <section className="form" aria-labelledby="spread-title">
+      <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
+        <h3 id="spread-title" className="sign text-[11.5px] text-ink-soft">
+          Where it could go next
+        </h3>
+        <span className="num text-[12px] text-ink-soft">this week</span>
+      </div>
+      {routes.length === 0 ? (
+        <p className="px-5 py-3 text-[13px] leading-snug text-ink-soft">
+          Nowhere this week. An outbreak spreads only to other cities where you
+          have premises, and not once it is about to burn out.
+        </p>
+      ) : (
+        <>
+          <ul className="divide-y divide-rule-soft">
+            {routes.map((r) => {
+              const def = OUTBREAK_BY_ID.get(r.id);
+              const contained = m.outbreaks.some(
+                (o) => o.id === r.id && o.city === r.from && o.contained,
+              );
+              return (
+                <li
+                  key={`${r.id}-${r.from}-${r.to}`}
+                  className="flex items-center justify-between gap-3 px-5 py-2.5"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[13.5px] text-ink">
+                      {cityOf(r.from).name}{" "}
+                      <span aria-hidden className="text-caution">→</span>
+                      <span className="sr-only">to</span>{" "}
+                      {cityOf(r.to).name}
+                    </span>
+                    <span className="block text-[12px] text-ink-faint">
+                      {def?.label ?? r.id}
+                      {contained ? " · contained, so a quarter as likely" : ""}
+                    </span>
+                  </span>
+                  <span className="num shrink-0 rounded-full border border-caution/60 px-2 py-0.5 text-[12px] font-semibold text-caution">
+                    {oddsWords(r.chance)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="border-t border-rule-soft px-5 py-2.5 text-[12px] leading-snug text-ink-faint">
+            At most one new city a week. Nearer cities and worse pathogens are
+            likelier; containing an outbreak cuts its odds to a quarter.
+          </p>
+        </>
+      )}
+    </section>
   );
 }

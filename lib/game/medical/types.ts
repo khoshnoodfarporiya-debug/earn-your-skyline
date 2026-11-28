@@ -289,6 +289,9 @@ export interface ActiveOutbreak {
   weeksLeft: number;
   startedWeek: number;
   contained: boolean;
+  /** The city it spread from, if it arrived from another of your cities
+      rather than starting here. Optional: older saves have none. */
+  spreadFrom?: CityId;
 }
 
 /** Per-city read-out for the network table. */

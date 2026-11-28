@@ -267,6 +267,10 @@ import {
   outbreakSurge,
   pressureBand,
   severityCeiling,
+  spreadForecast,
+  oddsWords,
+  SPREAD_CAP,
+  SPREAD_MIN_WEEKS_LEFT,
 } from "../lib/game/medical/outbreaks";
 import {
   MAX_FEED,
@@ -3126,6 +3130,97 @@ const panelIn = (s: RunState, city: string) => med(s).panels[city] ?? 0;
     startWeeks.length >= 2 && startWeeks.some((w) => w > 20),
     `started in weeks ${startWeeks.join(", ") || "none"}`,
   );
+}
+
+// --- outbreak spread -------------------------------------------------------
+/*
+ * An outbreak can reach another city you work in. The map prints the chance,
+ * so these hold the forecast honest: nearer and worse spreads more, contained
+ * spreads less, a dying outbreak does not travel, and the week really does
+ * spread it (one city at most) using the forecast's own list.
+ */
+{
+  console.log("\nOutbreak spread\n" + "─".repeat(52));
+
+  let net = startRun(doctor, 501);
+  net.r.cash = 6_000_000;
+  for (const city of ["milan", "newyork"]) {
+    net = run(net, "enterCity", city);
+    net = run(net, "buyFacility", `clinic:${city}`);
+  }
+  const cities = activeCities(med(net));
+  check(
+    "the spread network is the cities with premises",
+    ["lyon", "milan", "newyork"].every((c) => cities.includes(c as never)),
+    cities.join(", "),
+  );
+
+  const severe = OUTBREAKS.reduce((a, b) => (b.severity > a.severity ? b : a));
+  const mild = OUTBREAKS.reduce((a, b) => (b.severity < a.severity ? b : a));
+  const withOne = (id: string, contained = false, weeksLeft = 6) => {
+    const s = structuredClone(net);
+    med(s).outbreaks = [{ id, city: "lyon", weeksLeft, startedWeek: 1, contained }];
+    return s;
+  };
+
+  check(
+    "nothing to forecast without an outbreak",
+    spreadForecast(med(net), cities).length === 0,
+  );
+  const f = spreadForecast(med(withOne(severe.id)), cities);
+  const toMilan = f.find((r) => r.to === "milan")?.chance ?? 0;
+  const toNy = f.find((r) => r.to === "newyork")?.chance ?? 0;
+  check(
+    "it can reach every other city you work in, never its own",
+    f.length === 2 && f.every((r) => r.from === "lyon" && r.to !== "lyon"),
+  );
+  check("next door is likelier than a flight away", toMilan > toNy && toNy > 0, `${toMilan} vs ${toNy}`);
+  check("likeliest first", f[0].to === "milan");
+  check(
+    "a worse pathogen travels more",
+    toMilan >
+      (spreadForecast(med(withOne(mild.id)), cities).find((r) => r.to === "milan")?.chance ?? 1),
+  );
+  check(
+    "containing it cuts the spread",
+    (spreadForecast(med(withOne(severe.id, true)), cities)[0]?.chance ?? 1) < toMilan,
+  );
+  check(
+    "an outbreak about to burn out does not travel",
+    spreadForecast(med(withOne(severe.id, false, SPREAD_MIN_WEEKS_LEFT - 1)), cities).length === 0,
+  );
+  check("no single route is ever above the cap", f.every((r) => r.chance <= SPREAD_CAP));
+  check("odds read as a person says them", oddsWords(0.25) === "1 in 4" && oddsWords(0.5) === "1 in 2");
+  const solvedRun = withOne(severe.id);
+  med(solvedRun).solved.push(severe.id);
+  check(
+    "a solved pathogen goes nowhere",
+    spreadForecast(med(solvedRun), cities).length === 0,
+  );
+
+  /* And it happens: across a handful of seeds a severe outbreak in Lyon
+     reaches another city, never more than one new city in a week, and the
+     arrival says where it came from. */
+  let spreads = 0;
+  let worstWeek = 0;
+  let labelled = true;
+  for (let seed = 1; seed <= 12; seed++) {
+    let s = withOne(severe.id, false, 12);
+    s.seed = seed * 7919;
+    for (let w = 0; w < 6; w++) {
+      const before = med(s).outbreaks.filter((o) => o.spreadFrom).length;
+      s = advanceWeek(doctor, s, { clinic: 3, manage: 2 }).state;
+      s.r.cash = Math.max(s.r.cash, 900_000);
+      const arrived = med(s).outbreaks.filter((o) => o.spreadFrom);
+      worstWeek = Math.max(worstWeek, arrived.length - before);
+      for (const o of arrived) if (!cities.includes(o.spreadFrom!)) labelled = false;
+      if (s.outcome) break;
+    }
+    if (med(s).outbreaks.some((o) => o.spreadFrom === "lyon")) spreads++;
+  }
+  check("a severe outbreak does spread in real play", spreads >= 2, `${spreads} of 12 seeds`);
+  check("never more than one new city in a week", worstWeek <= 1, `${worstWeek}`);
+  check("a spread outbreak names a city you work in as its source", labelled);
 }
 
 // --- the cast on the phone -------------------------------------------------

@@ -1,4 +1,5 @@
 import type { CityId, MedicalState, OutbreakDef, SpecialtyId } from "./types";
+import { CITY_POSITIONS } from "@/lib/ui/worldmap.generated";
 
 /**
  * OUTBREAKS
@@ -227,6 +228,104 @@ export function outbreakSurge(
   }
   return mult;
 }
+
+/* ------------------------------------------------------------- spreading */
+
+/**
+ * WHERE IT GOES NEXT
+ *
+ * An outbreak used to sit in the city it started in until it ended. The
+ * owner wanted the Physician's map to show where an outbreak is and where it
+ * is going (Nov 2026), and a forecast is only worth drawing if the
+ * simulation actually does it. So an outbreak now spreads: each week, a
+ * running outbreak may reach another city you operate in, more likely the
+ * closer that city is and the worse the pathogen, and much less likely once
+ * you have contained it. At most one city is reached in a week.
+ *
+ * `spreadForecast` is pure and is the very list the week rolls against, so
+ * the chance printed on the map is the chance the simulation uses, not a
+ * decoration. Only cities with premises can catch it, because an outbreak
+ * in a city you do not work in changes nothing for you.
+ */
+export interface SpreadRisk {
+  /** The pathogen. */
+  id: string;
+  from: CityId;
+  to: CityId;
+  /** 0..1, the chance it reaches `to` when this week resolves. */
+  chance: number;
+}
+
+/** An outbreak about to burn out does not travel. */
+export const SPREAD_MIN_WEEKS_LEFT = 2;
+/** Containment: isolation wards and screening cut the spread to a quarter. */
+export const SPREAD_CONTAINED = 0.25;
+/** Never higher than this for one city, however bad and however near. */
+export const SPREAD_CAP = 0.3;
+
+/** Distance on the board (map units), which is close enough to geography. */
+export function cityDistance(a: CityId, b: CityId): number {
+  const pa = CITY_POSITIONS[a];
+  const pb = CITY_POSITIONS[b];
+  if (!pa || !pb) return Infinity;
+  return Math.hypot(pa.x - pb.x, pa.y - pb.y);
+}
+
+/** Next door, the same region, or a flight away. */
+export function spreadReach(distance: number): number {
+  if (distance < 8) return 1;
+  if (distance < 25) return 0.45;
+  return 0.18;
+}
+
+export function spreadChance(
+  def: OutbreakDef,
+  contained: boolean,
+  distance: number,
+): number {
+  const base = 0.04 + 0.025 * def.severity;
+  const raw = base * spreadReach(distance) * (contained ? SPREAD_CONTAINED : 1);
+  return Math.min(SPREAD_CAP, Math.round(raw * 100) / 100);
+}
+
+/**
+ * Every city a running outbreak could reach this week, likeliest first. One
+ * entry per pathogen and city: when two outbreaks of the same thing could
+ * reach the same place, the likelier route is the one shown and rolled.
+ */
+export function spreadForecast(m: MedicalState, cities: CityId[]): SpreadRisk[] {
+  const best = new Map<string, SpreadRisk>();
+  for (const active of m.outbreaks) {
+    if (active.weeksLeft < SPREAD_MIN_WEEKS_LEFT) continue;
+    const def = OUTBREAK_BY_ID.get(active.id);
+    if (!def || m.solved.includes(def.id)) continue;
+    for (const to of cities) {
+      if (to === active.city) continue;
+      if (m.outbreaks.some((o) => o.id === active.id && o.city === to)) continue;
+      const chance = spreadChance(def, active.contained, cityDistance(active.city, to));
+      if (chance <= 0) continue;
+      const key = `${active.id}:${to}`;
+      const had = best.get(key);
+      if (!had || chance > had.chance) {
+        best.set(key, { id: active.id, from: active.city, to, chance });
+      }
+    }
+  }
+  return [...best.values()].sort(
+    (a, b) => b.chance - a.chance || a.to.localeCompare(b.to) || a.id.localeCompare(b.id),
+  );
+}
+
+/** "1 in 4", the way a person says a chance. */
+export function oddsWords(chance: number): string {
+  if (chance <= 0) return "no chance";
+  const n = Math.max(2, Math.round(1 / chance));
+  return `1 in ${n}`;
+}
+
+/** How long an outbreak runs in a city it spread to: a little shorter. */
+export const spreadDuration = (def: OutbreakDef) =>
+  Math.max(SPREAD_MIN_WEEKS_LEFT, Math.ceil(def.duration * 0.75));
 
 export const activeIn = (m: MedicalState, city: CityId) =>
   m.outbreaks.filter((o) => o.city === city);
