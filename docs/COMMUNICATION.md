@@ -150,12 +150,14 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (26 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.7. The release PR for
+- **`beta` is ahead of `main`** with v0.9.0-beta.8. The release PR for
   v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
   the repo-gaps work; session-log entry "easier to play") is open and waits
   for the owner's "Check and merge"; beta.6 adds the phone and icon
-  redesign (session-log entry "the phone and the icons"), and beta.7 a
-  lighter first screen (session-log entry "a lighter first screen").
+  redesign (session-log entry "the phone and the icons"), beta.7 a
+  lighter first screen (session-log entry "a lighter first screen"), and
+  beta.8 a richer start-city screen (session-log entry "the start-city
+  screen"). Next agreed: outbreaks on the Physician's map (see the plan).
 - **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
   below is in `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1231,4 +1233,41 @@ the wish to play. The page has to respect the phone.
 - Checked with a headless browser at 375px (sign-in, career select, an
   opened card) and at 1280px. Full gates: typecheck, lint, checks and the
   Playwright suite.
+
+### 28 Nov 2026 — Claude (Claude Code): the start-city screen
+
+Branch `feature/city-picker`, merged into `beta` and pushed. The owner: the
+map when choosing where to start is "not that detailed", "the photos are
+just not in there", and it should be "more authentic", "more premium" and
+more lively. Claude suggested the start-city screen first and the
+Physician's outbreak map second; the owner chose that order.
+
+- **The chosen city is the hero** (`components/StartCityPicker.tsx`): its
+  photograph (`cityVisual(position)`, the 14 photos already in
+  `public/visuals/cities` but never shown here), name, country, a difficulty
+  pill, the one-line blurb and "What changes here". It swaps in with
+  `.swap-in` on each pick.
+- **The map flies to it.** The board is wrapped in a CSS zoom (x1.7, panned
+  so the city is centred but no edge shows; `.city-map-zoom`, 600ms). The
+  chosen city has a soft glow, a slow beacon ring (`.city-beacon`) and a
+  name tag that sits outside the zoom so it stays its own size. An arc is
+  drawn from the city looked at before (`route-draw`, `pathLength` 120).
+  The other places twinkle out of step (`.city-twinkle`). A vignette keeps
+  the eye on the middle. `MapSurface` itself is unchanged, so the
+  Physician's map is untouched.
+- **The list**: each city is a compact row with a 56px photo (loaded small
+  and lazily, so fourteen full-size images never land at once), name,
+  country, difficulty and a one-line blurb. Picking one on a phone scrolls
+  the map and the hero back into view.
+- **The buttons fit on a phone**: "Begin in …" and "← Careers" on one line
+  (the full "Choose another career" from `sm` up). The keyboard test
+  accepts either name.
+- **Reduced motion**: no zoom flight, no twinkle, no beacon, no arc draw.
+- **Version 0.9.0-beta.8** with one "What's new" line.
+- **Outbreak map: not built, planned.** Today outbreaks do not spread
+  between cities (`doctor.ts` rolls one in a random city each week), so a
+  "where it is going" forecast would be invented. The plan in
+  `docs/WORKING_PLAN.md` adds real spread to the simulation first.
+- Checked with a headless browser at 375px and 1280px (Lyon, then Mumbai:
+  zoom, arc, hero), no horizontal overflow, no console errors. Full gates.
 
