@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.5";
+export const APP_VERSION = "0.9.0-beta.6";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.6",
+    date: "2026-11-28",
+    changes: [
+      "Your phone opens on a home screen: everything waiting for you at the top (a message to answer, news, this week's post, an empty larder), each one tap from the right app, and every app with a line on what it is for.",
+      "Safer spending on the phone: after anything you buy or hire, the phone shows what it cost and what you have left. A purchase that would leave less than one week of your costs asks for a second tap first.",
+      "New icons: every activity in every career has its own picture now (before, most showed a plain circle), the phone's app icons are more detailed, and each career's emblem sits on its own tile.",
+    ],
+  },
   {
     version: "0.9.0-beta.5",
     date: "2026-11-28",

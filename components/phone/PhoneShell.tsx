@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { AppIcon, appAccent } from "./AppIcon";
 
 export type PhoneApp =
@@ -11,6 +11,9 @@ export type PhoneApp =
   | "agency"
   | "listings"
   | "roll";
+
+/** Where the handset is: its home screen, or one app. */
+export type PhoneView = PhoneApp | "home";
 
 export interface PhoneAppDef {
   id: PhoneApp;
@@ -102,6 +105,10 @@ function Battery() {
 /**
  * The device itself: a status bar, a scrolling app area, and a dock.
  *
+ * On the home screen there is no dock: the home screen is the full set of
+ * apps, bigger. Inside an app the dock is there to jump across, and the
+ * status bar carries a Home button back.
+ *
  * It reads as a phone without imitating any real one — same navy, same rules
  * and mono numerals as the rest of the command centre, just at handset scale
  * and with its own bezel.
@@ -111,20 +118,28 @@ export function PhoneShell({
   app,
   apps,
   onSelect,
+  onHome,
   onClose,
   badges,
+  notice,
   children,
 }: {
   week: number;
-  app: PhoneApp;
+  app: PhoneView;
   /** The dock for this career. Defaults to the shared three. */
   apps?: PhoneAppDef[];
   onSelect: (app: PhoneApp) => void;
+  onHome: () => void;
   onClose: () => void;
+  /** A short receipt over the dock, after something is bought or hired. */
+  notice?: ReactNode;
   badges: Partial<Record<PhoneApp, number>>;
   children: ReactNode;
 }) {
   const dock = apps ?? CORE_APPS;
+  const uid = useId();
+  const home = app === "home";
+  const here = home ? "Home" : (dock.find((a) => a.id === app)?.label ?? "");
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-paper">
@@ -138,9 +153,27 @@ export function PhoneShell({
        * control lives in it rather than in a bar of its own.
        */}
       <div className="relative flex shrink-0 items-center gap-2 bg-void/60 px-4 py-2 text-ink-soft">
-        <span className="num text-[12px] tracking-wide text-ink">WK {week}</span>
-        <span className="sign flex-1 text-center text-[11px] text-clinical/85">
-          Pulse OS
+        {home ? (
+          <span className="num min-w-[64px] text-[12px] tracking-wide text-ink">WK {week}</span>
+        ) : (
+          <button
+            type="button"
+            onClick={onHome}
+            className="-ml-1.5 flex h-8 min-w-[64px] items-center gap-1.5 rounded-full px-2 text-[12.5px] font-semibold text-ink-soft transition hover:bg-card-high hover:text-clinical"
+          >
+            <svg width={13} height={13} viewBox="0 0 13 13" aria-hidden>
+              <g fill="currentColor">
+                <rect x={0.5} y={0.5} width={5} height={5} rx={1.4} />
+                <rect x={7.5} y={0.5} width={5} height={5} rx={1.4} />
+                <rect x={0.5} y={7.5} width={5} height={5} rx={1.4} />
+                <rect x={7.5} y={7.5} width={5} height={5} rx={1.4} />
+              </g>
+            </svg>
+            Home
+          </button>
+        )}
+        <span aria-hidden className="sign flex-1 truncate text-center text-[11px] text-clinical/85">
+          {here}
         </span>
         <span className="flex items-center gap-1.5">
           <Bars />
@@ -173,7 +206,14 @@ export function PhoneShell({
         {children}
       </div>
 
+      {notice && (
+        <div className="pointer-events-none relative h-0">
+          <div className="absolute inset-x-3 bottom-2 flex justify-center">{notice}</div>
+        </div>
+      )}
+
       {/* ------------------------------------------------------------ dock */}
+      {!home && (
       <nav
         aria-label="Phone apps"
         className="relative shrink-0 border-t border-rule/60 bg-gradient-to-b from-card to-card-high"
@@ -189,6 +229,7 @@ export function PhoneShell({
                 <button
                   onClick={() => onSelect(a.id)}
                   aria-current={active ? "page" : undefined}
+                  aria-describedby={count > 0 ? `${uid}-${a.id}` : undefined}
                   className="group flex w-full flex-col items-center gap-1 rounded-form px-0.5 pb-1 pt-1 transition"
                 >
                   <span className="relative block">
@@ -208,7 +249,7 @@ export function PhoneShell({
                       className="relative block group-hover:opacity-100"
                     />
                     {count > 0 && (
-                      <span className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-[#2A0808]">
+                      <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-[#2A0808]">
                         {count > 9 ? "9+" : count}
                       </span>
                     )}
@@ -222,7 +263,7 @@ export function PhoneShell({
                     </span>
                   </span>
                   {count > 0 && (
-                    <span className="sr-only">
+                    <span id={`${uid}-${a.id}`} className="sr-only">
                       {`${count} unread in ${a.label}`}
                     </span>
                   )}
@@ -238,6 +279,7 @@ export function PhoneShell({
           className="mx-auto mb-1.5 block h-[3.5px] w-24 rounded-full bg-ink-faint/35"
         />
       </nav>
+      )}
     </div>
   );
 }

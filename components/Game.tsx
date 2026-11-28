@@ -35,7 +35,7 @@ import { titleFor } from "@/lib/game/medical/progression";
 import { deriveAlerts } from "@/lib/ui/alerts";
 import { nextStep } from "@/lib/ui/guidance";
 import { sectionOf, type ScreenId, type SectionId } from "@/lib/ui/navigation";
-import { CareerIcon } from "./Icons";
+import { CareerBadge } from "./Icons";
 import { MedIcon } from "./visuals/MedIcon";
 import { PrimaryNav } from "./nav/PrimaryNav";
 import { SectionNav } from "./nav/SectionNav";
@@ -502,7 +502,7 @@ export function Game({
           className="flex min-h-[44px] min-w-0 items-center gap-2.5 rounded-form px-1 text-left transition hover:opacity-75"
         >
           <span className="text-clinical">
-            <CareerIcon name={career.icon} className="h-7 w-7" />
+            <CareerBadge name={career.icon} size="sm" />
           </span>
           <span className="min-w-0">
             <span className="display block truncate text-[15px] leading-tight">

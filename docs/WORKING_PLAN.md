@@ -574,7 +574,10 @@ screen at a time:
      the steppers behind "Change it yourself".
    - [x] **The first-run tour:** the mentor points at the money, the plan,
      the other plans, the commit button and the career's screens.
-   - [ ] **Redesign the phone and the icons,** for all seven careers.
+   - [x] **Redesign the phone and the icons,** for all seven careers (branch
+     `feature/phone-redesign`): the phone's home screen, receipts and the
+     second tap on risky purchases, detailed app icons, an icon for every
+     activity, career emblems on tiles.
 
 ## Dropped
 

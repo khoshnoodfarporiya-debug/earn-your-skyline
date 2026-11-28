@@ -17608,6 +17608,20 @@ console.log("\nThe phone's news does not repeat itself\n" + "──────�
   );
 }
 
+/* ------------------------------------------- every activity has a picture */
+{
+  /* Read from the source rather than imported: the icons are JSX, and this
+     script runs without React. An activity with no picture falls back to a
+     plain circle, which is what thirty-odd of them showed until Nov 2026. */
+  const src = readFileSync("components/Icons.tsx", "utf8");
+  const body = src.slice(src.indexOf("const ACTION_PATHS"), src.indexOf("export const ACTION_ICON_IDS"));
+  const drawn = new Set([...body.matchAll(/^ {2}([a-z]+): \(/gm)].map((m) => m[1]));
+  const missing = CAREERS.flatMap((c) =>
+    c.actions.filter((a) => !drawn.has(a.id)).map((a) => `${c.id}.${a.id}`),
+  );
+  check("every activity of every career has its own icon", missing.length === 0, missing.join(", "));
+}
+
 console.log(
   `\n${failures === 0 ? "all checks passed" : `${failures} FAILED`}\n`,
 );

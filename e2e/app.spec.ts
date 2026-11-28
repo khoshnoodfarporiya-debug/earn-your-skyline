@@ -3652,6 +3652,8 @@ test.describe("character portraits", () => {
     const problems = watchConsole(page);
     await resume(page);
     await page.getByRole("button", { name: /open phone/i }).click();
+    /* The phone opens on its home screen; the feed is in Pulse. */
+    await page.getByRole("dialog").getByRole("button", { name: /^Pulse$/ }).click();
     await portraitsSettled(page, '[role="dialog"]');
 
     /*
@@ -3739,6 +3741,7 @@ test.describe("character portraits", () => {
     await nav(page, /Career/, /^people$/i);
     await portraitsSettled(page);
     await page.getByRole("button", { name: /open phone/i }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Pulse$/ }).click();
     await portraitsSettled(page, '[role="dialog"]');
 
     expect(pngs, "masters stay in art-source").toEqual([]);
@@ -5567,6 +5570,75 @@ test.describe("the chef", () => {
     ).toBeVisible();
 
     await expectNoPageOverflow(page);
+  });
+
+  /**
+   * The phone opens on its home screen: what is waiting for you, each a tap
+   * into the right app, then every app with a line on what it is for. Home
+   * is one tap back from any app.
+   */
+  test("the phone opens on a home screen that says what is waiting", async ({ page }) => {
+    const problems = watchConsole(page);
+    await startChef(page);
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await expect(phone).toContainText("Waiting for you");
+    /* An empty larder is the Chef's first problem, and the phone says so. */
+    await expect(phone).toContainText(/The larder is \d+ covers short/);
+    /* No dock on the home screen: the apps are the screen. */
+    await expect(phone.getByRole("navigation", { name: "Phone apps" })).toHaveCount(0);
+    await expect(phone.getByRole("button", { name: /^Agency$/ })).toBeVisible();
+
+    await phone.getByRole("button", { name: /^Open Market:/ }).click();
+    await expect(phone.getByText(/Your suppliers/).first()).toBeVisible();
+    await expect(phone.getByRole("navigation", { name: "Phone apps" })).toBeVisible();
+    await phone.getByRole("button", { name: /^Home$/ }).click();
+    await expect(phone).toContainText("Waiting for you");
+
+    await expectNoPageOverflow(page);
+    expect(problems).toEqual([]);
+  });
+
+  /**
+   * Spending on the phone is one tap, with a receipt, unless it would leave
+   * less than a week of costs: then the same button asks for a second tap.
+   */
+  test("a purchase that would leave less than a week of costs asks twice", async ({ page }) => {
+    const problems = watchConsole(page);
+    await startChef(page);
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await phone.getByRole("button", { name: /^Market$/ }).click();
+
+    const crate = phone.getByRole("button", { name: /Standard crate/ }).first();
+    await crate.click();
+    await expect(phone.getByRole("status").filter({ hasText: /spent/ })).toContainText(/in hand/);
+
+    /* Down to $1,000: a crate now would leave less than the kitchen's
+       $300 a week of costs. */
+    await page.keyboard.press("Escape");
+    await page.evaluate((key) => {
+      const run = JSON.parse(window.localStorage.getItem(key)!);
+      run.r.cash = 1000;
+      window.localStorage.setItem(key, JSON.stringify(run));
+    }, SAVE_KEY);
+    await page.reload();
+    await page.getByRole("button", { name: /continue your run/i }).click();
+    await page.getByRole("button", { name: /open phone/i }).click();
+    await phone.getByRole("button", { name: /^Market$/ }).click();
+    const inHand = phone.getByText("In hand", { exact: true }).locator("..");
+    await expect(inHand).toContainText("$1,000");
+
+    await phone.getByRole("button", { name: /Standard crate/ }).first().click();
+    const armed = phone.locator("[data-armed]");
+    await expect(armed, "the risky purchase waits for a second tap").toHaveCount(1);
+    await expect(phone).toContainText(/less than one week of your costs/);
+    await expect(inHand, "nothing spent on the first tap").toContainText("$1,000");
+    await armed.click();
+    await expect(armed).toHaveCount(0);
+    await expect(inHand).not.toContainText("$1,000");
+
+    expect(problems).toEqual([]);
   });
 
   test("the agency finds people you can look at first", async ({ page }) => {

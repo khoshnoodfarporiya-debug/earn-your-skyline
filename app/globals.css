@@ -723,6 +723,31 @@ details[open] > .fold-body {
   animation: phone-in 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* The phone's receipt: what a tap just spent, and what is left. It rises
+   into place over the dock and is gone in four seconds (see Phone.tsx). */
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.phone-receipt {
+  animation: receipt-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* A purchase waiting for its second tap (SpendButton): it would leave less
+   than a week of costs, so the button turns to the caution colour. */
+.spend-armed,
+.spend-armed:hover {
+  border-color: #f59e55 !important;
+  background: #2e2216 !important;
+  color: #f59e55 !important;
+}
+
 /*
  * A newly opened route draws itself from the home city outwards, once. The
  * dash length is generous because the paths are short in user units and the
@@ -780,6 +805,7 @@ details[open] > .fold-body {
   .fade,
   .stamp-in,
   .phone-in,
+  .phone-receipt,
   .screen-in,
   .swap-in,
   .sheet-in,

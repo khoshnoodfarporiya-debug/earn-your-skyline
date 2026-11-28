@@ -215,6 +215,71 @@ function Mark({ app, ink, tile }: { app: PhoneApp; ink: string; tile: string }) 
 }
 
 /**
+ * THE SECOND LAYER OF DETAIL
+ *
+ * Drawn only at home-screen size (44px and up), where there is room for it:
+ * a second bubble behind the message, the fold of the paper, the vein of the
+ * leaf, the pleats of the toque, the court's flag, a tick on the register.
+ * In the dock (30px) they would close up into smudges, which is the lesson
+ * the marks above were drawn from, so the dock keeps the plain silhouette.
+ */
+function Detail({ app, ink, tile }: { app: PhoneApp; ink: string; tile: string }) {
+  switch (app) {
+    case "pulse":
+      /* The broadcast is live: a dot on its outer ring. */
+      return <circle cx={19.6} cy={4.4} r={1.6} fill="#FFFFFF" opacity={0.9} />;
+    case "messages":
+      /* An answer coming back, behind the first bubble. */
+      return (
+        <path
+          fill={ink}
+          opacity={0.38}
+          d="M19.6 2.2h1.6A2.4 2.4 0 0123.6 4.6v4.2A2.4 2.4 0 0121.2 11.2h-.2V6.4a3 3 0 00-3-3h-.6a2.4 2.4 0 012.2-1.2z"
+        />
+      );
+    case "news":
+      /* The corner of the page, turned. */
+      return <path fill={tile} opacity={0.8} d="M21.4 4.4v3.8l-3.8-3.8z" />;
+    case "market":
+      /* The leaf's vein, and the shine on the fruit. */
+      return (
+        <g>
+          <path d="M12.9 7.4l3.2-3.6" stroke={tile} strokeWidth={0.8} strokeLinecap="round" />
+          <circle cx={7.9} cy={5.3} r={0.7} fill="#FFFFFF" opacity={0.7} />
+        </g>
+      );
+    case "agency":
+      /* The toque's pleats. */
+      return (
+        <g fill={tile} opacity={0.7}>
+          <rect x={10.1} y={7.6} width={0.9} height={5.4} rx={0.45} />
+          <rect x={13} y={7.6} width={0.9} height={5.4} rx={0.45} />
+        </g>
+      );
+    case "listings":
+      /* The flag over the court. */
+      return (
+        <g>
+          <rect x={11.55} y={-0.6} width={0.9} height={3.6} fill={ink} />
+          <path d="M12.45 -0.6h3.4l-1 1 1 1h-3.4z" fill={ink} />
+        </g>
+      );
+    case "roll":
+      /* The entry is ticked: this one is on the roll. */
+      return (
+        <path
+          d="M17.4 4.6l1.5 1.5 3-3.3"
+          fill="none"
+          stroke={ink}
+          strokeWidth={1.5}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      );
+  }
+}
+
+/**
  * One app icon.
  *
  * `muted` is the dock's resting state: the tile keeps its shape and hue but
@@ -233,9 +298,13 @@ export function AppIcon({
   muted?: boolean;
   className?: string;
 }) {
-  const uid = useId().replace(/:/g, "");
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const skin = SKIN[app];
   const gid = `ic-${uid}`;
+  const hid = `ih-${uid}`;
+  const sid = `is-${uid}`;
+  /* Room for the second layer of detail (see `Detail`). */
+  const detailed = size >= 44;
 
   return (
     <svg
@@ -256,10 +325,22 @@ export function AppIcon({
           <stop offset="0%" stopColor={skin.from} />
           <stop offset="100%" stopColor={skin.to} />
         </linearGradient>
+        <linearGradient id={sid} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="55%" stopColor="#000000" stopOpacity={0} />
+          <stop offset="100%" stopColor="#000000" stopOpacity={0.16} />
+        </linearGradient>
+        {/* light falling on the tile from the top left */}
+        <radialGradient id={hid} cx="0.28" cy="0.18" r="0.9">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={0.32} />
+          <stop offset="55%" stopColor="#FFFFFF" stopOpacity={0} />
+        </radialGradient>
       </defs>
 
       {/* the tile */}
       <rect x={0} y={0} width={48} height={48} rx={13} fill={`url(#${gid})`} />
+      <rect x={0} y={0} width={48} height={48} rx={13} fill={`url(#${hid})`} />
+      {/* a shade towards the bottom edge, so the tile has weight */}
+      <rect x={0} y={0} width={48} height={48} rx={13} fill={`url(#${sid})`} />
       {/* the gloss every physical icon has along its top edge */}
       <path
         d="M0 13A13 13 0 0113 0h22a13 13 0 0113 13v6C36 12 12 12 0 19z"
@@ -279,8 +360,13 @@ export function AppIcon({
         strokeWidth={1.2}
       />
 
-      <g transform="translate(12 12)">
+      {/* the mark's own shadow, a pixel down, so it sits on the tile */}
+      <g transform={detailed ? "translate(10 10.9) scale(1.1667)" : "translate(12 12.8)"} opacity={0.18}>
+        <Mark app={app} ink="#000000" tile="#000000" />
+      </g>
+      <g transform={detailed ? "translate(10 10) scale(1.1667)" : "translate(12 12)"}>
         <Mark app={app} ink={skin.ink} tile={skin.from} />
+        {detailed && <Detail app={app} ink={skin.ink} tile={skin.from} />}
       </g>
     </svg>
   );
