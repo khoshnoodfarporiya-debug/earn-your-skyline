@@ -17,6 +17,7 @@ import {
 import { briefDiscount } from "@/lib/game/careers/lawyerCast";
 import { practice } from "@/lib/game/careers/lawyer";
 import { AppHeader } from "./AppHeader";
+import { SpendButton } from "./SpendButton";
 
 /**
  * THE CAUSE LIST, ON THE PHONE
@@ -152,16 +153,17 @@ export function ListingsApp({
                             key={tier.id}
                             className="flex flex-wrap items-center gap-x-2.5 gap-y-1"
                           >
-                            <button
-                              type="button"
+                            <SpendButton
+                              state={state}
+                              cost={fee}
                               disabled={tooDear}
-                              onClick={() =>
+                              onSpend={() =>
                                 dispatch("briefCounsel", `${c.id}:${tier.id}`)
                               }
                               className="btn btn-secondary"
                             >
                               {tier.label} · {money(fee)}
-                            </button>
+                            </SpendButton>
                             <span className="text-[12px] text-ink-faint">
                               {tooDear
                                 ? `Costs ${money(fee)} and you have ${money(state.r.cash)}.`

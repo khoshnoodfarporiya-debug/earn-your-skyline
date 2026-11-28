@@ -8,7 +8,7 @@ import {
   suggestedReason,
 } from "@/lib/game/careers";
 import { careerVisual } from "@/lib/ui/visuals";
-import { CareerIcon } from "./Icons";
+import { CareerBadge } from "./Icons";
 import { ArtFrame } from "./visuals/ArtFrame";
 import { StartCityPicker } from "./StartCityPicker";
 import { BetaBadge } from "./BetaBadge";
@@ -226,7 +226,7 @@ export function CareerSelect({
                   <span
                     className={c.available ? "text-clinical" : "text-ink-faint"}
                   >
-                    <CareerIcon name={c.icon} />
+                    <CareerBadge name={c.icon} size="sm" onArt />
                   </span>
                 </div>
 

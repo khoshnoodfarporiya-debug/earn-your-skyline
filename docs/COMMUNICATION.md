@@ -150,9 +150,11 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (26 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.5, not yet released:
-  plan it for me, the first-run tour, and the commit-bar fix (session-log
-  entry "easier to play"). Also on `beta` only: the repo-gaps work.
+- **`beta` is ahead of `main`** with v0.9.0-beta.6. The release PR for
+  v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
+  the repo-gaps work; session-log entry "easier to play") is open and waits
+  for the owner's "Check and merge"; beta.6 adds the phone and icon
+  redesign (session-log entry "the phone and the icons").
 - **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
   below is in `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1141,3 +1143,55 @@ first"; the phone and icon redesign is next.
 - Checked at 375px with a headless browser, every step of the tour through a
   committed week, and the plans for all seven careers printed from the
   engine.
+
+### 28 Nov 2026 — Claude (Claude Code): the phone and the icons
+
+Branch `feature/phone-redesign`, merged into `beta` and pushed. The second
+half of the owner's "easier to play" brief: make the phone and "all the
+logos" better, "more safe" and "more detailed". The release PR for
+0.9.0-beta.5 was opened first, as the owner chose.
+
+- **The phone's home screen** (`components/phone/HomeScreen.tsx`). The phone
+  opened straight into whichever app had unread items; now it opens on a
+  home screen. At the top, "Waiting for you": messages (the first one
+  waiting for an answer, with the sender's face), unread news, this week's
+  post if it is still to make (`canPostIn` in `lib/ui/phoneAccess.ts`, the
+  same rules as each composer), and for the Chef a short larder and a live
+  agency shortlist. Each is one tap into its app. Under it, every app as a
+  58px icon with one line on what it is for. There is no dock on the home
+  screen; inside an app the dock is back and the status bar has a Home
+  button. A screen that opens the phone on an app (the larder ringing the
+  market) still goes straight there.
+- **Accessible names stay the app's name.** The tiles and the dock name each
+  button for its app alone ("Messages"), with the purpose and unread count
+  as a description, so `/^messages$/` in the tests finds one button.
+  The "Waiting for you" cards are named "Open Messages: 1 new message".
+- **Receipts** (`Phone.tsx`). Any change to cash while the phone is open
+  shows a pill over the dock for four seconds: "$896 spent · $6,600 in
+  hand". It is a `role="status"` region.
+- **The second tap** (`components/phone/SpendButton.tsx`). Every purchase on
+  the phone (produce, an agency search, a hire, a solicitor, counsel) goes
+  through it. It is one tap unless the purchase would leave less cash than
+  one week of fixed costs (`weeklyBurnFor`); then the first tap turns the
+  button caution-coloured with "Tap again to spend $X" and a line saying
+  what would be left. It stands down after five seconds or on blur. The four
+  careers with no spending apps are unaffected (no burn figure, no guard).
+- **App icons** (`AppIcon.tsx`): a light falling from the top left, a shade
+  towards the bottom, the mark's own shadow, and at 44px and over the mark
+  is larger with a second layer of detail (the pulse is live, a reply behind
+  the message, the page's fold, the leaf's vein, the toque's pleats, the
+  court's flag, a tick on the register). The 30px dock keeps the plain marks.
+- **An icon for every activity** (`components/Icons.tsx`). Only the
+  Physician's five had one; the other thirty-odd showed a plain circle.
+  Every activity of every career has its own now, all two-tone (an outline
+  plus a soft wash of the same colour). A new engine check fails if a
+  career gains an activity without one.
+- **Career emblems on tiles** (`CareerBadge`): in the header and on the
+  career cards, the emblem sits on a tile of its own colour.
+- **Tests:** two new ones (the home screen; the second tap, with cash set to
+  $1,000 in the save), and the portrait tests open Pulse first.
+- **Version 0.9.0-beta.6** with three "What's new" lines.
+- Checked at 375px with a headless browser: both phones' home screens, the
+  market with a receipt, the Week boards for the Chef and the Politician,
+  the header and the career cards.
+

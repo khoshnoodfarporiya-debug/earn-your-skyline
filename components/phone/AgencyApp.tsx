@@ -16,6 +16,7 @@ import {
 } from "@/lib/game/careers/kitchen";
 import { TRAIT_BY_ID } from "@/lib/game/careers/brigade";
 import { AppHeader } from "./AppHeader";
+import { SpendButton } from "./SpendButton";
 
 /**
  * THE STAFFING AGENCY, ON THE PHONE
@@ -178,14 +179,15 @@ export function AgencyApp({
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <button
-                    type="button"
+                  <SpendButton
+                    state={state}
+                    cost={placement}
                     disabled={tooDear}
-                    onClick={() => dispatch("hireCandidate", c.id)}
+                    onSpend={() => dispatch("hireCandidate", c.id)}
                     className="btn btn-secondary"
                   >
                     Take them on · {money(placement)}
-                  </button>
+                  </SpendButton>
                   {tooDear && (
                     <span className="text-[12px] text-ink-faint">
                       You have {money(state.r.cash)}.
@@ -256,14 +258,15 @@ function BriefList({
             </p>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <button
-                type="button"
+              <SpendButton
+                state={state}
+                cost={search}
                 disabled={tooDear}
-                onClick={() => dispatch("briefAgency", r.id)}
+                onSpend={() => dispatch("briefAgency", r.id)}
                 className="btn btn-secondary"
               >
                 {again ? "Brief again" : "Find me one"} · {money(search)}
-              </button>
+              </SpendButton>
               <span className="text-[12px] text-ink-faint">
                 {tooDear
                   ? `You have ${money(state.r.cash)}.`

@@ -4,6 +4,9 @@ import { med } from "../game/careers/doctor";
 import { kitchen } from "../game/careers/chef";
 import { practice } from "../game/careers/lawyer";
 import { packFor, packedPhoneOf } from "../game/phone/packs";
+import { canPostThisWeek } from "../game/medical/phone";
+import { canPostChefWeek } from "../game/careers/chefPhone";
+import { canPostLawyerWeek } from "../game/careers/lawyerPhone";
 
 /**
  * ONE DOOR TO EVERY CAREER'S PHONE
@@ -116,3 +119,20 @@ export function roleLabel(careerId: string, role: string): string {
         : DEFAULT_ROLES;
   return table[role] ?? DEFAULT_ROLES[role] ?? role;
 }
+
+/**
+ * Whether this week's post is still to be made, by the same rule each
+ * career's composer uses. The phone's home screen says so, so the player
+ * does not have to open Pulse to find out.
+ */
+export function canPostIn(state: RunState): boolean {
+  if (state.careerId === "doctor") return canPostThisWeek(med(state), state.week);
+  if (state.careerId === "chef") return canPostChefWeek(kitchen(state), state.week);
+  if (state.careerId === "lawyer") return canPostLawyerWeek(practice(state), state.week);
+  const p = phoneOf(state);
+  return p !== null && (p.lastPostWeek ?? 0) < state.week;
+}
+
+/** Messages that are waiting on an answer from you. */
+export const awaitingReplyIn = (p: PhoneState) =>
+  p.messages.filter((x) => x.choices && x.choices.length > 0 && x.answered === undefined);
