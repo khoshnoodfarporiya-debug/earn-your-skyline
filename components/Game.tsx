@@ -306,6 +306,12 @@ export function Game({
     setTourStep(null);
     teach(mentorId);
   };
+  /* "Show me around again": the same tour, from the top, on this week. */
+  const replayTour = () => {
+    tourWeek.current = state.week;
+    setScreen("overview");
+    setTourStep(0);
+  };
   const workSection = sectionsFor(state.careerId)[1];
   const tourSteps: TourStep[] = mentor
     ? [
@@ -647,6 +653,7 @@ export function Game({
             onNavigate={setScreen}
             onDismissStep={(id) => setDismissed((d) => [...d, id])}
             onPayLoan={() => dispatch("payLoan", "")}
+            onShowAround={mentor ? replayTour : undefined}
           />
         )}
 

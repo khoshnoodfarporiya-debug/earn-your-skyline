@@ -156,7 +156,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
   - [ ] Mark which of its P1s are fixed (not re-checked when archived)
 - [x] Split the 1,800-line README: a 9 KB front page, and the design
       record moved whole to `docs/DESIGN.md` (27 Nov 2026)
-- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.4`), and tag
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.9`), and tag
       every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
@@ -584,6 +584,10 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **Phone fixes from the owner's iPhone** (branch
+     `feature/phone-fixes`, done 28 Nov 2026): how to install on an iPhone,
+     "Move my progress", and the first-run tour that never appeared for
+     players who had met the old mentor cards.
    - [x] **Outbreaks on the Physician's map** (branch
      `feature/outbreak-map`, done 28 Nov 2026; one difference from the plan
      below: a contained outbreak is drawn still and fainter, rather than

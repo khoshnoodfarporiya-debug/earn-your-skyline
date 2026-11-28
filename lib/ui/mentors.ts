@@ -97,5 +97,14 @@ export function mentorFor(careerId: string): Mentor | null {
   return MENTORS[careerId] ?? null;
 }
 
-/** The id the mentor's card is filed under in the taught list (`loadTaught`). */
-export const mentorLessonId = (careerId: string) => `mentor:${careerId}`;
+/**
+ * The id the first-run tour is filed under in the taught list (`loadTaught`).
+ *
+ * `tour:`, not the old `mentor:`. Up to 0.9.0-beta.4 the mentor was three
+ * text cards filed under `mentor:<career>`; the six-step tour (beta.5) reused
+ * that id, so every player who had read the old cards was marked as having
+ * taken a tour they never saw (found on the owner's iPhone, 28 Nov 2026). A
+ * new id shows the tour once to those players too. A stale `mentor:` entry is
+ * harmless: nothing reads it any more.
+ */
+export const mentorLessonId = (careerId: string) => `tour:${careerId}`;
