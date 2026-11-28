@@ -148,19 +148,18 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (26 Nov 2026)
+## 6. Where the work stands (28 Nov 2026)
 
-- **`beta` is ahead of `main`** with v0.9.0-beta.9. The release PR for
-  v0.9.0-beta.5 (plan it for me, the first-run tour, the commit-bar fix,
-  the repo-gaps work; session-log entry "easier to play") is open and waits
-  for the owner's "Check and merge"; beta.6 adds the phone and icon
-  redesign (session-log entry "the phone and the icons"), beta.7 a
-  lighter first screen (session-log entry "a lighter first screen"), and
-  beta.8 a richer start-city screen (session-log entry "the start-city
-  screen"), and beta.9 outbreaks that spread, drawn on the Physician's map
-  (session-log entry "outbreaks on the map").
-- **`main` = v0.9.0-beta.4, released 27 Nov 2026.** Everything
-  below is in `main`:
+- **`main` = `beta` = v0.9.0-beta.9, released 28 Nov 2026** (PR 12,
+  merge commit `767bb91`; session-log entry "release 0.9.0-beta.9").
+  It brought: plan it for me, the first-run tour, the commit-bar fix and
+  the repo-gaps work (beta.5, session-log entry "easier to play"); the
+  phone and icon redesign (beta.6, "the phone and the icons"); a lighter
+  first screen (beta.7, "a lighter first screen"); a richer start-city
+  screen (beta.8, "the start-city screen"); and outbreaks that spread,
+  drawn on the Physician's map (beta.9, "outbreaks on the map").
+- **Before that, `main` = v0.9.0-beta.4, released 27 Nov 2026.** Also in
+  `main`:
   - the mentor intro, the motion and polish pass, one screen header for
     every career, and the CI image-wait fix (session-log entries "the
     mentors" to "release 0.9.0-beta.4")
@@ -1327,4 +1326,15 @@ owner agreed to add real spread first.
 - Checked with a headless browser at 375px and 1280px on the midrun save
   with six cities and two influenza outbreaks: the map, the marker names,
   the Outbreaks tab. Full gates.
+
+### 28 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.9
+
+The owner said "Check and merge". PR 12 (`beta` into `main`) had its
+title and description rewritten first to cover beta.5 to beta.9. CI: 4
+checks passing, mergeable and clean. Merged with a merge commit,
+`767bb91`. Tags pushed: `v0.9.0-beta.9` on the merge commit, and
+`v0.9.0-beta.5` to `v0.9.0-beta.8` on the `beta` merge commits where each
+version landed (`9486f67`, `1d930fb`, `10a9570`, `32809fb`), since those
+versions reached `main` together. `main` and `beta` are both at
+`767bb91`. Vercel's production deploy of `767bb91` is READY.
 
