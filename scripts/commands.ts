@@ -720,6 +720,14 @@ import {
 } from "../lib/game/careers/ventures";
 import { customerReactions } from "../lib/game/careers/chefPhone";
 import type { RunState } from "../lib/game/types";
+import {
+  TransferError,
+  applyProgress,
+  collectKeys,
+  decodeProgress,
+  encodeProgress,
+  hasProgress,
+} from "../lib/game/transfer";
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = "") {
@@ -17717,7 +17725,110 @@ console.log("\nThe phone's news does not repeat itself\n" + "──────�
   check("every activity of every career has its own icon", missing.length === 0, missing.join(", "));
 }
 
-console.log(
-  `\n${failures === 0 ? "all checks passed" : `${failures} FAILED`}\n`,
-);
-process.exit(failures === 0 ? 0 : 1);
+/* ------------------------------------------------ move my progress */
+/* A browser's storage, in memory, for the checks below. `failAfter` makes
+   it refuse that one write, as a full or private-mode browser does. */
+class MemStorage implements Storage {
+  private m = new Map<string, string>();
+  writes = 0;
+  constructor(private failAt = 0) {}
+  get length() {
+    return this.m.size;
+  }
+  key(i: number) {
+    return [...this.m.keys()][i] ?? null;
+  }
+  getItem(k: string) {
+    return this.m.get(k) ?? null;
+  }
+  setItem(k: string, v: string) {
+    if (++this.writes === this.failAt) throw new Error("QuotaExceededError");
+    this.m.set(k, v);
+  }
+  removeItem(k: string) {
+    this.m.delete(k);
+  }
+  clear() {
+    this.m.clear();
+  }
+  [name: string]: unknown;
+}
+
+async function transferChecks() {
+  console.log("\nMove my progress\n" + "─".repeat(52));
+  const midrun = readFileSync("e2e/fixtures/midrun.json", "utf8");
+  const here = new MemStorage();
+  here.setItem("career-tycoon:players:v1", JSON.stringify([{ id: "a", name: "Sam", createdAt: 0, lastSeenAt: 0 }]));
+  here.setItem("career-tycoon:activePlayer:v1", "a");
+  here.setItem("career-tycoon:p.a:save:v11", midrun);
+  here.setItem("career-tycoon:p.a:taught:v1", JSON.stringify(["tour:chef", "café ✓"]));
+  here.setItem("someone-else", "not ours");
+  const keys = collectKeys(here);
+  check("the code carries the game's keys and nothing else", Object.keys(keys).length === 4 && !("someone-else" in keys));
+  check("an empty browser has no progress to replace", !hasProgress(new MemStorage()));
+  check("a browser with players has progress to replace", hasProgress(here));
+
+  const code = await encodeProgress(keys);
+  check("the code is gzipped where the browser can", code.startsWith("EYS1z:"), code.slice(0, 8));
+  check(
+    "the code is shorter than the save it carries",
+    code.length < JSON.stringify(keys).length,
+    `${code.length} vs ${JSON.stringify(keys).length}`,
+  );
+  const back = await decodeProgress(code);
+  check("a code comes back exactly, accents and all", JSON.stringify(back) === JSON.stringify(keys));
+  const wrapped = code.replace(/(.{60})/g, "$1\n ");
+  check("a code wrapped by a messaging app still opens", JSON.stringify(await decodeProgress(wrapped)) === JSON.stringify(keys));
+
+  const refused = async (text: string, match: RegExp) => {
+    try {
+      await decodeProgress(text);
+      return "accepted";
+    } catch (e) {
+      return e instanceof TransferError && match.test(e.message) ? "ok" : String(e);
+    }
+  };
+  const plain = (o: unknown) => "EYS1:" + Buffer.from(JSON.stringify(o)).toString("base64");
+  const r1 = await refused(code.slice(0, code.length - 40), /isn't complete/);
+  check("a cut-off code is refused, saying it is incomplete", r1 === "ok", r1);
+  const r2 = await refused("hello there", /isn't a code from this game/);
+  check("text that is not a code is refused", r2 === "ok", r2);
+  const r3 = await refused(plain({ game: "earn-your-skyline", v: 1, keys: { ...keys, "evil": "x" } }), /isn't from this game/);
+  check("a code with a key that is not the game's is refused", r3 === "ok", r3);
+  const r4 = await refused(plain({ game: "earn-your-skyline", v: 1, keys: { "career-tycoon:autoplan:v1": "0" } }), /no players/);
+  check("a code with no players in it is refused", r4 === "ok", r4);
+  const r5 = await refused(plain({ game: "earn-your-skyline", v: 1, keys }), /./);
+  check("the plain (unzipped) form is read too", r5 === "accepted", r5);
+
+  const there = new MemStorage();
+  there.setItem("career-tycoon:players:v1", "[]");
+  there.setItem("career-tycoon:p.old:save:v11", "{}");
+  there.setItem("someone-else", "theirs");
+  applyProgress(there, back);
+  const after = collectKeys(there);
+  check(
+    "bringing a code replaces the game's keys and leaves others alone",
+    JSON.stringify(after) === JSON.stringify(keys) && there.getItem("someone-else") === "theirs",
+  );
+
+  const full = new MemStorage(5);
+  full.setItem("career-tycoon:players:v1", "old");
+  full.setItem("career-tycoon:p.old:save:v11", "old save");
+  let threw = false;
+  try {
+    applyProgress(full, back);
+  } catch (e) {
+    threw = e instanceof TransferError;
+  }
+  check(
+    "a browser that refuses the write keeps what it had",
+    threw && full.getItem("career-tycoon:p.old:save:v11") === "old save" && full.getItem("career-tycoon:players:v1") === "old",
+  );
+}
+
+transferChecks().then(() => {
+  console.log(
+    `\n${failures === 0 ? "all checks passed" : `${failures} FAILED`}\n`,
+  );
+  process.exit(failures === 0 ? 0 : 1);
+});

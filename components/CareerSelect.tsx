@@ -12,6 +12,8 @@ import { ArtFrame } from "./visuals/ArtFrame";
 import { StartCityPicker } from "./StartCityPicker";
 import { BetaBadge } from "./BetaBadge";
 import { BrandLockup } from "./BrandLockup";
+import { InstallHint } from "./onboarding/InstallHint";
+import { MoveProgress } from "./MoveProgress";
 
 /**
  * Career selection.
@@ -101,6 +103,8 @@ export function CareerSelect({
           </p>
         )}
       </header>
+
+      <InstallHint className="rise mt-4" />
 
       {hasSave && (
         <button
@@ -313,6 +317,10 @@ export function CareerSelect({
         })}
       </div>
 
+      {/* Another device, or the game on the Home Screen: see MoveProgress. */}
+      <div className="mt-6 flex justify-center">
+        <MoveProgress />
+      </div>
     </main>
   );
 }

@@ -11,6 +11,8 @@ import {
   type Player,
 } from "@/lib/game/account";
 import { BrandLockup } from "./BrandLockup";
+import { InstallHint } from "./onboarding/InstallHint";
+import { MoveProgress } from "./MoveProgress";
 
 /**
  * THE FRONT DOOR
@@ -121,6 +123,10 @@ export function AccountGate({
             Seven careers. Pick a name, then pick a life.
           </p>
         </header>
+
+        {/* Before the account, on purpose: an iPhone player who installs
+            the game first never has progress stranded in Safari. */}
+        <InstallHint className="mt-5" />
 
         <div className="mt-6 rounded-lg border border-rule bg-card p-5">
           {/* --------------------------------------------------- unlocking */}
@@ -297,6 +303,9 @@ export function AccountGate({
           sent anywhere. The passcode only keeps a housemate out of your save,
           so do not reuse a password from somewhere that matters.
         </p>
+        <div className="mt-2 flex justify-center">
+          <MoveProgress label="Playing on another device? Bring your progress" />
+        </div>
       </div>
     </main>
   );
