@@ -65,6 +65,7 @@ export function Overview({
   onNavigate,
   onDismissStep,
   onPayLoan,
+  onShowAround,
 }: {
   career: CareerDef;
   state: RunState;
@@ -81,6 +82,8 @@ export function Overview({
   onNavigate: (screen: ScreenId) => void;
   onDismissStep: (id: string) => void;
   onPayLoan: () => void;
+  /** Start the mentor's first-run tour again, from its first step. */
+  onShowAround?: () => void;
 }) {
   const objective = career.objective(state);
   const score = career.scoreboard(state);
@@ -276,6 +279,13 @@ export function Overview({
                     ))}
                   </ol>
                 </div>
+                {/* The tour runs once by itself; this brings it back for
+                    a player who skipped it, missed it, or wants it again. */}
+                {onShowAround && (
+                  <button onClick={onShowAround} className="btn btn-secondary mt-3">
+                    Show me around again
+                  </button>
+                )}
               </Fold>
             )}
           </section>

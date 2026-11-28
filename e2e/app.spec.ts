@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
           taughtKey,
           JSON.stringify(
             ["doctor", "chef", "lawyer", "founder", "politician", "architect", "engineer"].map(
-              (c) => `mentor:${c}`,
+              (c) => `tour:${c}`,
             ),
           ),
         );
@@ -6878,6 +6878,42 @@ test.describe("guidance in every career", () => {
     await expect(page.locator(".tour-bubble")).toHaveCount(0);
   });
 
+  /*
+   * Found on the owner's iPhone (28 Nov 2026): the old three-card mentor
+   * (up to beta.4) was filed under `mentor:<career>`, and the tour reused
+   * that id, so a player who had read the cards never saw the tour. The tour
+   * has its own id now.
+   */
+  test("a player who met the old mentor cards still gets the tour", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate((key) => {
+      window.localStorage.clear();
+      window.localStorage.setItem(key, JSON.stringify(["mentor:chef"]));
+    }, `career-tycoon:p.${TEST_PLAYER_ID}:taught:v1`);
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await expect(page.locator(".tour-bubble")).toContainText("1 of 6");
+  });
+
+  test("the tour can be started again from the mentor's advice", async ({ page }) => {
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    /* Taken already (see beforeEach): nothing starts by itself. */
+    await expect(page.locator(".tour-bubble")).toHaveCount(0);
+    await openFold(page, /^Advice from Luc Moreau/);
+    await page.getByRole("button", { name: /^Show me around again$/ }).click();
+    const bubble = page.locator(".tour-bubble");
+    await expect(bubble).toContainText("1 of 6");
+    await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
+    await expect(bubble).toHaveCount(0);
+  });
+
   /**
    * PLAN IT FOR ME. A real player's week arrives planned with the
    * recommendation, so one press of Commit plays it. Clearing it gives an
@@ -7573,6 +7609,86 @@ test.describe("the solicitor's retainers", () => {
       page.getByText(/walked away from a client/i).first(),
     ).toBeVisible();
 
+    expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * THE IPHONE. An iPhone never offers to install a website, and its Home
+ * Screen game keeps progress apart from Safari's (owner's report, 28 Nov
+ * 2026). The card says how to install, and the code moves the progress.
+ */
+test.describe("installing on an iPhone", () => {
+  const IPHONE_SAFARI =
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
+  const asDevice = (page: Page, ua: string) =>
+    page.addInitScript((agent) => {
+      Object.defineProperty(window.navigator, "userAgent", { get: () => agent });
+    }, ua);
+
+  test("an iPhone in Safari is told how to add the game to the Home Screen", async ({ page }) => {
+    await asDevice(page, IPHONE_SAFARI);
+    await page.goto("/");
+    const card = page.getByRole("region", { name: "Play it like an app" });
+    await expect(card).toContainText("Add to Home Screen");
+    await expect(card).toContainText(/apart from Safari/);
+    await card.getByRole("button", { name: /^Not now$/ }).click();
+    await expect(card).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Play it like an app" })).toHaveCount(0);
+  });
+
+  test("inside another app's browser, it says to open Safari first", async ({ page }) => {
+    await asDevice(page, IPHONE_SAFARI.replace("Safari/604.1", "Instagram 300.0.0"));
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "Play it like an app" })).toContainText(
+      "Open in Safari",
+    );
+  });
+
+  test("a computer is not shown the card", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: /Pick a career/ })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Play it like an app" })).toHaveCount(0);
+  });
+
+  test("a run moves to another browser with the progress code", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    /* The week arrives planned, so Commit plays it. */
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await commitButton(page).click();
+    await dismissReview(page);
+    await page.getByRole("button", { name: /Back to career select/ }).click();
+
+    await page.getByRole("button", { name: /^Move my progress$/ }).click();
+    const sheet = page.getByRole("dialog", { name: "Move my progress" });
+    await sheet.getByRole("button", { name: /^Make my code$/ }).click();
+    const code = await sheet.getByRole("textbox", { name: "Your progress code" }).inputValue();
+    expect(code).toMatch(/^EYS1z?:/);
+
+    /* Another browser: nothing saved but the signed-in player. */
+    await page.evaluate(() => window.localStorage.clear());
+    await page.reload();
+    await expect(page.getByRole("button", { name: /continue your run/i })).toHaveCount(0);
+
+    await page.getByRole("button", { name: /^Move my progress$/ }).click();
+    const here = page.getByRole("dialog", { name: "Move my progress" });
+    const box = here.getByRole("textbox", { name: "Paste a progress code" });
+    await box.fill("not a code");
+    await here.getByRole("button", { name: /^Bring it here$/ }).click();
+    await expect(here.getByRole("alert")).toContainText("isn't a code from this game");
+    await box.fill(code);
+    await here.getByRole("button", { name: /^Bring it here$/ }).click();
+    /* The player list is here already, so it asks before replacing it. */
+    await here.getByRole("button", { name: /^Replace what's here$/ }).click();
+    await page.getByRole("button", { name: /continue your run/i }).click();
+    await expect(page.getByText(/Week 2/).first()).toBeVisible();
     expect(problems).toEqual([]);
   });
 });

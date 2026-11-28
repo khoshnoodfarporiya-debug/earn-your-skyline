@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.9";
+export const APP_VERSION = "0.9.0-beta.10";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.10",
+    date: "2026-11-28",
+    changes: [
+      "On an iPhone, the first screen now shows how to put the game on your Home Screen (Safari's Share button, then Add to Home Screen), and says to open Safari first if you came from another app.",
+      "Move my progress: copy a code here and paste it in the Home Screen game, another phone or another browser to carry on where you left off. An iPhone keeps the Home Screen game's progress apart from Safari's, so this is how to bring it with you.",
+      "Fixed: the first-week tour never appeared for anyone who had met their mentor in an older version. It now shows once, and \"Show me around again\" under your mentor's advice replays it any time.",
+    ],
+  },
   {
     version: "0.9.0-beta.9",
     date: "2026-11-28",

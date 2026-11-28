@@ -158,6 +158,9 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
+- **`beta` is ahead of `main`** with v0.9.0-beta.10: the iPhone fixes
+  (install card, "Move my progress", the tour that never showed; session-log
+  entry "the iPhone fixes"). Not released yet.
 - **Before that, `main` = v0.9.0-beta.4, released 27 Nov 2026.** Also in
   `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1337,4 +1340,53 @@ checks passing, mergeable and clean. Merged with a merge commit,
 version landed (`9486f67`, `1d930fb`, `10a9570`, `32809fb`), since those
 versions reached `main` together. `main` and `beta` are both at
 `767bb91`. Vercel's production deploy of `767bb91` is READY.
+
+### 28 Nov 2026 — Claude (Claude Code): the iPhone fixes
+
+Branch `feature/phone-fixes`, merged into `beta` and pushed. The owner
+tried the game on an iPhone: it would not install, and the first-run tour
+never appeared (it did on a computer).
+
+- **The tour.** Cause: up to beta.4 the mentor was three text cards, filed
+  in the taught list as `mentor:<career>`; the beta.5 tour reused that id,
+  so anyone who had read the cards was marked as having taken a tour they
+  never saw. The owner's phone had; the computer's browser had not. The
+  tour now has its own id, `tour:<career>` (`mentorLessonId` in
+  `lib/ui/mentors.ts`), so it shows once more to those players; a stale
+  `mentor:` entry is read by nothing. Also new: "Show me around again" in
+  the "Advice from …" fold on the Week screen (`onShowAround` on
+  `Overview`, `replayTour` in `Game.tsx`). The e2e `beforeEach` now seeds
+  `tour:` ids. Any screenshot script that seeded `mentor:` ids to hide the
+  tour must seed `tour:` ids now.
+- **Installing.** The manifest and `appleWebApp` were right; an iPhone
+  simply never offers to install a website. Only Safari's Share → Add to
+  Home Screen does, and not at all inside another app's browser
+  (Instagram, WhatsApp, the Google app). New `components/onboarding/
+  InstallHint.tsx`: on an iPhone or iPad not already running the installed
+  game, a "Play it like an app" card with the three steps, or "open this in
+  Safari first" inside another app. Shown on the front door (before the
+  account, so progress never starts in Safari) and on the career screen;
+  "Not now" closes it for good (`career-tycoon:install-hint:v1`). Decided
+  after mount, so no hydration mismatch.
+- **Move my progress.** An iPhone keeps the Home Screen game's storage
+  apart from Safari's, so installing after playing opened an empty game.
+  New `lib/game/transfer.ts`: every `career-tycoon` key, gzipped
+  (`CompressionStream`; a plain fallback), base64, behind `EYS1z:`/`EYS1:`.
+  Pasting checks the code (complete, this game's keys only, has players)
+  and replaces this browser's keys all or nothing (put back if a write
+  fails). Saves are copied raw and checked by the game's own validators
+  when loaded, as the crash backup does. New `components/MoveProgress.tsx`
+  (a native dialog: make and copy a code, paste one; replacing existing
+  progress takes a second tap). Reached from the install card, the bottom
+  of the career screen and the bottom of the front door. Nothing is sent
+  anywhere; the code travels by the player's clipboard.
+- **Checks.** 14 engine checks ("Move my progress" in
+  `scripts/commands.ts`, which now ends in an async block). 6 browser tests:
+  old-card players get the tour, the tour replays, the card on an iPhone
+  and its "Not now", the in-app-browser wording, no card on a computer, and
+  a run carried to a cleared browser by its code.
+- **Not tested on a real iPhone.** Checked with an iPhone user agent at
+  375px in a headless browser. The owner should try it on the phone: the
+  card, Add to Home Screen, then Move my progress into the installed game.
+- **Version 0.9.0-beta.10** with three "What's new" lines.
 

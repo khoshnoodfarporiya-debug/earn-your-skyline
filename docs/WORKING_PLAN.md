@@ -584,6 +584,10 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **Phone fixes from the owner's iPhone** (branch
+     `feature/phone-fixes`, done 28 Nov 2026): how to install on an iPhone,
+     "Move my progress", and the first-run tour that never appeared for
+     players who had met the old mentor cards.
    - [x] **Outbreaks on the Physician's map** (branch
      `feature/outbreak-map`, done 28 Nov 2026; one difference from the plan
      below: a contained outbreak is drawn still and fainter, rather than
