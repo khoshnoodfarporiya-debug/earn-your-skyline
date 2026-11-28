@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.10";
+export const APP_VERSION = "0.9.0-beta.11";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,13 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.11",
+    date: "2026-11-28",
+    changes: [
+      "New artwork: 22 redrawn scenes for the Founder, Politician, Architect and Engineer (events and screen banners) and the victory scenes of six careers, with clearer faces and stories that read at a glance.",
+    ],
+  },
   {
     version: "0.9.0-beta.10",
     date: "2026-11-28",

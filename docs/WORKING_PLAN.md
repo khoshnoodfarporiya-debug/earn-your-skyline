@@ -256,6 +256,12 @@ Suggestions, highest value first:
 
 ### 6. Artwork
 
+- [x] Place the 24 v2 PNG masters in the checkout and document the [handoff](ARTWORK_HANDOFF.md).
+- [x] Register the v2 filenames, rebuild the WebPs and check the new crops in the game
+      (branch `feature/art-v2`, 28 Nov 2026): 22 of 24 used. Kept at v1:
+      `event-arch-planning` (the architect is a tiny figure on a phone) and
+      `event-eng-odd` (the crop cuts her head; the magnifier hides her face).
+
 - [x] Generate the 24 PNG masters specified in [`VISUALS.md`](VISUALS.md).
 - [x] Convert the masters to WebP, wire the two banners and sixteen event
       images, and check their crops in the game (branch `art/newer-career-scenes`)

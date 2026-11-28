@@ -150,6 +150,11 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (28 Nov 2026)
 
+- **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
+  v2 masters from Codex's handoff are in the game; two kept at v1. See
+  [ARTWORK_HANDOFF.md](ARTWORK_HANDOFF.md) and session-log entry "the v2
+  artwork".
+
 - **`main` = `beta` = v0.9.0-beta.9, released 28 Nov 2026** (PR 12,
   merge commit `767bb91`; session-log entry "release 0.9.0-beta.9").
   It brought: plan it for me, the first-run tour, the commit-bar fix and
@@ -1389,4 +1394,34 @@ never appeared (it did on a computer).
   375px in a headless browser. The owner should try it on the phone: the
   card, Add to Home Screen, then Move my progress into the installed game.
 - **Version 0.9.0-beta.10** with three "What's new" lines.
+
+### 28 Nov 2026 — Codex: v2 artwork handoff
+- Placed 24 v2 PNG masters in the local beta checkout and verified each copy against its source hash.
+- The images were reviewed at 3:1 and 21:9 in the artwork gallery. The game build and browser checks are pending integration.
+- [ARTWORK_HANDOFF.md](ARTWORK_HANDOFF.md) describes the build allow-list and existing visual lookups.
+
+### 28 Nov 2026 — Claude (Claude Code): the v2 artwork
+
+The owner had ChatGPT/Codex redraw 24 scenes (handoff entry above) and asked
+whether they were good. Claude compared each v2 with its v1 at the in-game
+crop (3:1 banners, 21:9 events and victories) and zoomed into hands, faces
+and text at full size: no broken hands, no garbled text, one consistent
+lighting style. 22 are better or as good; the owner agreed to use those.
+
+- **Kept at v1:** `event-arch-planning` (the v2 architect is a tiny figure
+  down a corridor; the v1 close-up reads on a phone) and `event-eng-odd`
+  (the v2 21:9 crop cuts her head and the magnifier hides her face).
+- **Wired in:** the 22 names added to `CAREER_ART_FILES` in
+  `scripts/build-purchase-art.ts` (a listed v2 wins over its v1 and keeps
+  the WebP name), `npm run build:art`: 44 WebPs changed, nothing else.
+- **Crops:** every final WebP rendered at 343px (a 375px phone) at the
+  game's focus. The Founder product banner moved from `center 48%` to
+  `center 42%` (`lib/ui/careerSceneArt.ts`) so the standing founder's head
+  stays in.
+- **Words:** eight event descriptions for screen readers rewritten to
+  match the new scenes (`lib/ui/visuals.ts`).
+- **Opinion for next time:** the whole set is the same dark evening light.
+  For mansions, homes and celebrities, ask for daylight and more variety.
+- **Version 0.9.0-beta.11.** Merged into `beta` only after release PR 13
+  (beta.10) was merged, so it did not join that release.
 
