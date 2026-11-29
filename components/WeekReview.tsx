@@ -1,6 +1,7 @@
 "use client";
 
 import { weekVerdict } from "@/lib/ui/whatChanged";
+import { lifeOf } from "@/lib/game/life";
 import { useEffect, useRef } from "react";
 import type { GameEventDef, LedgerLine, RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -127,6 +128,15 @@ export function WeekReview({
           <p className="text-[15px] font-semibold leading-snug text-ink">
             {weekVerdict(ledger)}
           </p>
+          {(() => {
+            /* Your name, when it moved this week (lib/game/life.ts). */
+            const moved = lifeOf(state).log[0];
+            return moved && moved.week === week ? (
+              <p className={`mt-1 text-[13.5px] ${moved.delta > 0 ? "text-good" : "text-alarm"}`}>
+                Your name {moved.delta > 0 ? "rose" : "fell"} {Math.abs(moved.delta)}: {moved.why}
+              </p>
+            ) : null;
+          })()}
           {practice && (
             <p className="mt-1 text-[13px] text-gold">
               Practice week: none of this counts. Your real week 1 is waiting.

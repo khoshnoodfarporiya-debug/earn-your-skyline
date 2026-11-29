@@ -160,7 +160,9 @@ touched. Run the browser tests when you change a screen.
   batch"). Done so far: the practice week (branch `feature/practice-week`,
   session-log entry "a practice week"); Settings, with a light theme and
   the language system (branch `feature/settings`, session-log entry
-  "settings: a light theme and languages"). Not released yet.
+  "settings: a light theme and languages"); your name and your people
+  (branch `feature/life-layer`, session-log entry "your name and your
+  people"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1763,4 +1765,46 @@ and the game should be global.
   script against a stand-in page, detection, fallback, every language has
   the English keys); browser tests "the look can be switched to light and
   stays light" and "System follows the device's light or dark setting".
+
+### 29 Nov 2026 — Claude (Claude Code): your name and your people
+
+Branch `feature/life-layer`, the third piece of the beta.17 batch. The
+owner: relationships and "a reputation to hold", the same in every career;
+asked whether they carry over between careers: "No, per career".
+
+- **What existed:** the Physician has a six-part reputation
+  (`lib/game/reputation.ts`), the Physician and the Solicitor a cast with
+  warmth, trust and respect (`lib/game/people.ts`), and every career a work
+  standing in `s.r.reputation` (Reviews, Standing, Profile, Professional
+  credibility), `s.r.burnout` and a `rest` activity. None of that changed.
+- **The new layer:** `lib/game/life.ts`, `RunState.life` (optional).
+  - **Your name** (0-100) moves a fifth of the way to a target each week:
+    75% work standing, 25% how close your people are, minus 10 at burnout
+    85 or more. Each move is logged with its reason (`life.log`, 12 kept).
+    Titles: Admired 80+, Well regarded 65+, Known 45+, Talked about 30+,
+    Whispered about.
+  - **Your people:** your family (72 at the start, −1 a week without rest)
+    and an old friend (64, −2 a week), named from the seed without drawing
+    from it. Every rest block is +4 each. Below 30 they say so once in the
+    log. Average 70+ eases burnout by 1 a week; under 30 adds 1.
+  - Called by the engine after `driftPeople`, with no random draws (an
+    engine check proves the week's dice are unchanged). An old save has no
+    `life`; it starts on its next week, and the screens read `lifeOf`, which
+    never writes. `validLife` checks it on load.
+- **On screen:** `components/overview/LifeCard.tsx`, a fold on the Week
+  screen of every career (open from 1024px) with your name, its last
+  reason, and your people's closeness; and a line in the week's results
+  when your name moved ("Your name rose 2: Your work is being talked
+  about.").
+- **Balance:** `scripts/cities.ts 12` before and after: all balance
+  contracts hold.
+- **Not done yet:** what a good or bad name *opens* (homes, invitations)
+  belongs to the Life tab piece; who says what to you belongs to the
+  conversations piece. The Physician's existing Life tab (lifestyle that
+  eases burnout) is the natural base for the shared Life tab.
+- **Tests:** engine checks "Your name and your people" (16); browser test
+  "every career shows your name and your people". The e2e helper
+  `openFold` now checks and retries: a fold marked `openOnDesktop` opens
+  itself just after load, and a click in the same moment closed it again
+  (one failure seen on "plain labels over jargon").
 

@@ -601,9 +601,10 @@ screen at a time:
        Our own small module, not next-intl; see [TRANSLATION.md](TRANSLATION.md).
        Next for languages: move the text into `lib/i18n/messages/en.ts`
        screen by screen.
-     - [ ] **The Life layer:** reputation and relationships shared by every
-       career, with a save migration. Open question for the owner: do they
-       carry over when a player switches career? (Recommended: yes.)
+     - [x] **Your name and your people** (branch `feature/life-layer`):
+       the same reputation and relationships in every career, kept per run
+       (owner's answer, 29 Nov 2026: "No, per career": nothing carries over
+       to another career). `lib/game/life.ts`.
      - [ ] **Clearer conversations:** reply buttons that show what each
        reply affects, and a card per person (mood, trust, what they want).
      - [ ] **The Life tab:** a homes ladder (rented room to estate), cars,
