@@ -78,9 +78,9 @@ export function BetaBadge({
               </p>
               {CHANGELOG.map((entry) => (
                 <section key={entry.version} className="mt-4">
-                  <h3 className="sign text-[11.5px] text-ink-faint">
-                    {entry.version} · {entry.date}
-                  </h3>
+                  {/* The version only: the owner asked for no dates here
+                      (29 Nov 2026). The dates stay in lib/version.ts. */}
+                  <h3 className="sign text-[11.5px] text-ink-faint">{entry.version}</h3>
                   <ul className="mt-1.5 list-disc space-y-1.5 pl-5 text-[13.5px] leading-snug text-ink-soft">
                     {entry.changes.map((c) => (
                       <li key={c}>{c}</li>

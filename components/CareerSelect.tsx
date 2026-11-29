@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   CAREER_PREVIEWS,
   SUGGESTED_FIRST,
   getCareer,
+  previewCareersOn,
 } from "@/lib/game/careers";
 import { careerVisual } from "@/lib/ui/visuals";
 import { ArtFrame } from "./visuals/ArtFrame";
@@ -52,6 +53,11 @@ export function CareerSelect({
   onSignOut?: () => void;
 }) {
   const [armed, setArmed] = useState<string | null>(null);
+  /* "Coming soon" careers open only behind the preview switch. Read after
+     mount, so the server's HTML (always locked) and the first client frame
+     agree. */
+  const [preview, setPreview] = useState(false);
+  useEffect(() => setPreview(previewCareersOn()), []);
   /* The career whose start city is being chosen, if we are on that step. */
   const [placing, setPlacing] = useState<string | null>(null);
 
@@ -136,16 +142,18 @@ export function CareerSelect({
 
       <div className="mt-4 grid items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {CAREER_PREVIEWS.map((c, i) => {
-          const selected = armed === c.id;
+          const soon = !!c.comingSoon && !preview;
+          const open = c.available && !soon;
+          const selected = open && armed === c.id;
           const suggested = c.id === SUGGESTED_FIRST;
           return (
             <button
               key={c.id}
               type="button"
-              disabled={!c.available}
-              aria-pressed={c.available ? selected : undefined}
+              disabled={!open}
+              aria-pressed={open ? selected : undefined}
               onClick={() => {
-                if (!c.available) return;
+                if (!open) return;
                 /* Armed already: on to where. A career with nowhere to choose
                    between starts immediately, which is what a career with one
                    place has always done. */
@@ -159,7 +167,7 @@ export function CareerSelect({
               }}
               style={{ animationDelay: `${i * 70}ms` }}
               className={`rise group flex flex-col overflow-hidden rounded-form border bg-card text-left outline-none transition-[border-color,box-shadow,transform] duration-200 motion-reduce:transition-none ${
-                c.available
+                open
                   ? selected
                     ? "-translate-y-0.5 border-clinical shadow-[0_0_0_1px_rgb(var(--accent)/0.5),0_10px_30px_-12px_rgb(var(--accent)/0.45)]"
                     : "border-rule hover:-translate-y-0.5 hover:border-clinical/70 focus-visible:border-clinical focus-visible:shadow-[0_0_0_2px_rgb(var(--accent)/0.55)]"
@@ -176,7 +184,7 @@ export function CareerSelect({
               <div className="flex items-center gap-3 p-2.5">
                 {/* "Open" stays first in the card's name for assistive tech
                     (and the tests); a closed card says so on its face. */}
-                {c.available ? <span className="sr-only">Open</span> : null}
+                {open ? <span className="sr-only">Open</span> : null}
                 <div className="relative w-[76px] shrink-0 overflow-hidden rounded-form sm:w-[84px]">
                   <ArtFrame
                     visual={careerVisual(c.id)}
@@ -187,7 +195,7 @@ export function CareerSelect({
                        else competes for bandwidth on this screen. */
                     priority
                     imageClassName={`brightness-[1.18] contrast-[1.05] transition-transform duration-500 motion-reduce:transition-none ${
-                      c.available ? "group-hover:scale-[1.06]" : "grayscale brightness-[0.9]"
+                      open ? "group-hover:scale-[1.06]" : "grayscale brightness-[0.9]"
                     }`}
                   />
                 </div>
@@ -207,6 +215,11 @@ export function CareerSelect({
                         START HERE
                       </span>
                     )}
+                    {soon && (
+                      <span className="rounded-full border border-gold/40 px-1.5 py-px text-[9.5px] tracking-widest text-gold/90">
+                        COMING SOON
+                      </span>
+                    )}
                     {!c.available && (
                       <span className="rounded-full border border-rule px-1.5 py-px text-[9.5px] tracking-widest text-ink-faint">
                         CLOSED
@@ -220,7 +233,7 @@ export function CareerSelect({
                 <span
                   aria-hidden
                   className={`shrink-0 text-[18px] transition-transform motion-reduce:transition-none ${
-                    selected ? "rotate-90 text-clinical" : "text-ink-faint"
+                    selected ? "rotate-90 text-clinical" : open ? "text-ink-faint" : "opacity-0"
                   }`}
                 >
                   ›

@@ -41,6 +41,12 @@ test.beforeEach(async ({ page }) => {
       /* The week arrives planned for a real player (`lib/ui/recommend.ts`);
          these tests were written against an empty week and the steppers in
          view, so they start that way. The defaults are tested on their own. */
+      /* Every career open: five are "Coming soon" for players (owner, 29 Nov
+         2026) but stay fully tested behind the preview switch. Only when the
+         key is absent, so a test can turn it off. */
+      if (window.localStorage.getItem("career-tycoon:preview-careers:v1") === null) {
+        window.localStorage.setItem("career-tycoon:preview-careers:v1", "1");
+      }
       if (window.localStorage.getItem("career-tycoon:autoplan:v1") === null) {
         window.localStorage.setItem("career-tycoon:autoplan:v1", "0");
       }
@@ -7815,5 +7821,22 @@ test.describe("choosing a career", () => {
     await chef.click();
     await expect(page.getByRole("button", { name: /^Begin in / }).first()).toBeVisible();
     expect(problems).toEqual([]);
+  });
+  /*
+   * Owner, 29 Nov 2026: only the Physician and the Chef are finished; the
+   * other five are "Coming soon" for players until they are. Their saved runs
+   * still continue, and the preview switch opens them (the tests use it).
+   */
+  test("unfinished careers are coming soon for a player", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:preview-careers:v1", "0"));
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^open\s*physician/i }).first()).toBeEnabled();
+    await expect(page.getByRole("button", { name: /^open\s*chef/i }).first()).toBeEnabled();
+    for (const name of ["Solicitor", "Founder", "Politician", "Architect", "Engineer"]) {
+      const card = page.getByRole("button", { name: new RegExp(`^${name}`) }).first();
+      await expect(card).toBeDisabled();
+      await expect(card).toContainText(/Coming soon/i);
+    }
   });
 });
