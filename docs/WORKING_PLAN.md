@@ -590,6 +590,14 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **Unfinished careers locked as "Coming soon"** (branch
+     `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
+     Architect, Engineer. Each opens again when it reaches the Physician's
+     standard: remove `comingSoon` from its entry in
+     `lib/game/careers/index.ts`. The Solicitor is first.
+   - [ ] **Money and AI** (owner, 29 Nov 2026): ads, a "remove ads" upgrade
+     and AI characters. Guide and order in [MONEY_AND_AI.md](MONEY_AND_AI.md);
+     nothing built yet. Owner's steps first: AdSense, Stripe, an Anthropic key.
    - [x] **A longer, real tutorial** (branch `feature/tutorial`, 29 Nov
      2026). Next in the owner's order: the game-like redesign.
    - [x] **A shorter career choice** (branch `feature/career-choice`,

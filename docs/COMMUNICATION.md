@@ -168,7 +168,10 @@ touched. Run the browser tests when you change a screen.
   loading screen and the new "Ascent" logo (session-log entry "a loading
   screen and the new logo"); v0.9.0-beta.14, a shorter career choice
   (session-log entry "a shorter career choice"); and v0.9.0-beta.15, a
-  longer tutorial (session-log entry "a real tutorial"). Not released yet.
+  longer tutorial (session-log entry "a real tutorial"); and v0.9.0-beta.16,
+  five careers locked as "Coming soon" (session-log entry "coming soon").
+  Not released yet. The ads, subscription and AI guide is
+  [MONEY_AND_AI.md](MONEY_AND_AI.md).
 - **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
   `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
   compact shop's tests").
@@ -1613,4 +1616,34 @@ tutorial should say what to do and what to focus on.
   steps, checks the goal, the week, the rule, the focus and Back; the others
   accept any step count.
 - **Version 0.9.0-beta.15.**
+
+### 29 Nov 2026 — Claude (Claude Code): coming soon, and the money and AI guide
+
+Branch `feature/lock-careers`. The owner: only the Physician and the Chef
+are finished; "block out every character that isn't complete". And: explain
+how to make money from ads, a "remove ads" subscription, and how to make the
+AI characters work, step by step.
+
+- **The lock.** `comingSoon: true` on the Solicitor, Founder, Politician,
+  Architect and Engineer in `CAREER_PREVIEWS` (`lib/game/careers/index.ts`).
+  `CareerSelect` shows them greyed with a COMING SOON tag, disabled, and
+  without "Open" in their name. Nothing else changed: the careers' code,
+  art and tests stay, and a saved run in one still continues (Continue does
+  not go through the cards). The switch `career-tycoon:preview-careers:v1` =
+  "1" in a browser's storage opens them (`previewCareersOn`); the e2e
+  `beforeEach` sets it unless a test has, so every career stays tested. To
+  release a career when it is finished, delete its `comingSoon` line. The
+  front door's subtitle no longer says "Seven careers".
+- **Test:** "unfinished careers are coming soon for a player".
+- **The guide:** `docs/MONEY_AND_AI.md`. Ads: Google AdSense H5 Games Ads
+  (rewarded ads, a break ad every 4th week at most, no banners), consent,
+  children, `ads.txt`. "Remove ads" / a subscription needs server accounts
+  first (saves live in the browser today, so "paid" could be faked), then
+  Stripe with a webhook. AI: the game decides, the AI only writes the words;
+  the key in Vercel only; a server route with Anthropic's TypeScript SDK;
+  per-player limits, fallbacks, safety, caching; costs for Claude Opus 5.5
+  and Claude Haiku 5.5 at Nov 2026 prices (the model is the owner's call).
+  Owner's steps (AdSense, Stripe, an Anthropic key and spending limit) are
+  marked; nothing is built yet.
+- **Version 0.9.0-beta.16.**
 

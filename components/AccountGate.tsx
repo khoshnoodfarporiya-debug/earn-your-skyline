@@ -120,7 +120,7 @@ export function AccountGate({
             <BrandLockup size="md" />
           </div>
           <p className="mt-3 text-[13.5px] leading-snug text-ink-soft">
-            Seven careers. Pick a name, then pick a life.
+            A career sim, one week at a time. Pick a name, then pick a life.
           </p>
         </header>
 
