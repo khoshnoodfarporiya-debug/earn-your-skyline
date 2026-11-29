@@ -230,7 +230,7 @@ export function HomeScreen({
                     {count > 0 && (
                       <span
                         aria-hidden
-                        className="absolute -right-1.5 -top-1.5 flex h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-paper bg-alarm px-1 text-[11.5px] font-bold leading-none text-[#2A0808]"
+                        className="absolute -right-1.5 -top-1.5 flex h-[20px] min-w-[20px] items-center justify-center rounded-full border-2 border-paper bg-alarm px-1 text-[11.5px] font-bold leading-none text-on-alarm"
                       >
                         {count > 9 ? "9+" : count}
                       </span>

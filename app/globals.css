@@ -3,6 +3,78 @@
 @tailwind utilities;
 
 /*
+ * THE THEMES (owner, 29 Nov 2026: "some people prefer it more white, some
+ * more dark"). Every colour is a token carried as RGB components, so
+ * Tailwind can put opacity on it (`bg-card/80`). Dark is the default and
+ * the brand; light is warm paper rather than cold white, with the same gold.
+ * `data-theme` on <html> picks one: set before the first paint by the
+ * script in app/layout.tsx from the player's choice (System, Light, Dark;
+ * lib/ui/theme.ts).
+ *
+ * `.keep-dark` keeps a piece dark inside the light theme: the maps and the
+ * night-time scenes, which are drawn for a dark ground. Like a screen set
+ * into the page.
+ */
+:root,
+.keep-dark {
+  --c-void: 8 17 31;
+  --c-paper: 13 25 42;
+  --c-card: 18 33 55;
+  --c-card-high: 24 42 67;
+  --c-rule: 38 58 85;
+  --c-rule-soft: 27 42 64;
+  --c-ink: 244 247 251;
+  --c-ink-soft: 167 180 200;
+  --c-ink-faint: 113 130 155;
+  --c-on-accent: 20 17 12;
+  --c-on-alarm: 42 8 8;
+  --c-gold: 244 184 96;
+  --c-gold-tint: 46 36 21;
+  --c-chef: 208 138 74;
+  --c-chef-tint: 42 27 16;
+  --c-good: 67 199 139;
+  --c-good-tint: 16 44 34;
+  --c-caution: 245 158 85;
+  --c-caution-tint: 46 34 22;
+  --c-alarm: 239 100 97;
+  --c-alarm-tint: 46 23 25;
+  --c-info: 98 168 245;
+  --c-info-tint: 18 38 61;
+  --c-halo: 0 0 0;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --c-void: 245 241 233;
+  --c-paper: 236 231 221;
+  --c-card: 255 253 249;
+  --c-card-high: 247 243 235;
+  --c-rule: 214 205 189;
+  --c-rule-soft: 230 223 210;
+  --c-ink: 28 33 44;
+  --c-ink-soft: 70 78 94;
+  --c-ink-faint: 98 106 120;
+  --c-on-accent: 255 255 255;
+  --c-on-alarm: 255 255 255;
+  --c-gold: 138 92 20;
+  --c-gold-tint: 248 236 212;
+  --c-chef: 150 88 36;
+  --c-chef-tint: 247 230 213;
+  --c-good: 24 118 77;
+  --c-good-tint: 220 242 231;
+  --c-caution: 160 80 12;
+  --c-caution-tint: 251 234 216;
+  --c-alarm: 186 44 41;
+  --c-alarm-tint: 251 226 225;
+  --c-info: 28 90 166;
+  --c-info-tint: 221 235 251;
+  --c-halo: 255 253 249;
+  color-scheme: light;
+}
+.keep-dark {
+  color: rgb(var(--c-ink));
+}
+
+/*
  * THE SURFACE SYSTEM
  *
  * Depth comes from elevation, not from outlines. The old treatment drew a
@@ -20,17 +92,17 @@ body {
 }
 
 body {
-  background-color: #08111f;
+  background-color: rgb(var(--c-void));
   background-image:
     /* One warm lamplight glow from above, so the top of the screen has somewhere to
        come from. Deliberately weak — the old version tinted the whole page
        teal, which made every accent fight the background. */
     radial-gradient(130% 78% at 50% -22%, rgba(244, 184, 96, 0.06), transparent 60%),
     /* Depth at the bottom edge. */
-    radial-gradient(120% 90% at 50% 46%, transparent 52%, rgba(0, 0, 0, 0.5));
+    radial-gradient(120% 90% at 50% 46%, transparent 52%, rgb(0 0 0 / var(--vignette, 0.5)));
   background-size: 100% 100%, 100% 100%;
   background-attachment: fixed;
-  color: #f4f7fb;
+  color: rgb(var(--c-ink));
   font-family: var(--font-body), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   /*
@@ -216,46 +288,46 @@ body {
 }
 .btn-primary {
   background: rgb(var(--accent));
-  color: #14110c;
+  color: rgb(var(--c-on-accent));
   box-shadow: 0 8px 24px -14px rgb(var(--accent) / 0.75);
 }
 .btn-primary:hover:not(:disabled) {
   background: rgb(var(--accent-hover));
 }
 .btn-primary:disabled {
-  background: #0d192a;
-  color: #71829b;
+  background: rgb(var(--c-paper));
+  color: rgb(var(--c-ink-faint));
   box-shadow: none;
-  border-color: #263a55;
+  border-color: rgb(var(--c-rule));
 }
 .btn-secondary {
-  background: #182a43;
-  border-color: #263a55;
-  color: #f4f7fb;
+  background: rgb(var(--c-card-high));
+  border-color: rgb(var(--c-rule));
+  color: rgb(var(--c-ink));
 }
 .btn-secondary:hover:not(:disabled) {
   border-color: rgb(var(--accent) / 0.7);
   color: rgb(var(--accent-hover));
 }
 .btn-secondary:disabled {
-  color: #71829b;
+  color: rgb(var(--c-ink-faint));
 }
 .btn-quiet {
   /* A faint ground, so "Got it" and "Skip" still read as buttons rather
      than as loose text beside the real one. */
-  background: rgb(255 255 255 / 0.035);
-  color: #c3cddb;
+  background: rgb(var(--c-ink) / 0.045);
+  color: rgb(var(--c-ink-soft));
 }
 .btn-quiet:hover:not(:disabled) {
-  background: #182a43;
-  color: #f4f7fb;
+  background: rgb(var(--c-card-high));
+  color: rgb(var(--c-ink));
 }
 .btn-quiet:disabled {
-  color: #4d5d75;
+  color: rgb(var(--c-ink-faint));
 }
 .btn-danger:hover:not(:disabled) {
-  color: #ef6461;
-  border-color: rgb(239 100 97 / 0.6);
+  color: rgb(var(--c-alarm));
+  border-color: rgb(var(--c-alarm) / 0.6);
 }
 
 /*
@@ -279,9 +351,9 @@ body {
   min-height: 40px;
   padding: 0 0.95rem;
   border-radius: 999px;
-  border: 1px solid #263a55;
-  background: #122137;
-  color: #a7b4c8;
+  border: 1px solid rgb(var(--c-rule));
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-ink-soft));
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.2;
@@ -293,7 +365,7 @@ body {
 }
 .choice:hover:not(:disabled) {
   border-color: rgb(var(--accent) / 0.5);
-  color: #f4f7fb;
+  color: rgb(var(--c-ink));
 }
 .choice:focus-visible,
 .tab:focus-visible {
@@ -316,7 +388,7 @@ body {
   align-items: center;
   min-height: 44px;
   padding: 0 0.85rem;
-  color: #a7b4c8;
+  color: rgb(var(--c-ink-soft));
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
@@ -335,10 +407,10 @@ body {
   transition: background-color 150ms ease;
 }
 .tab:hover {
-  color: #f4f7fb;
+  color: rgb(var(--c-ink));
 }
 .tab.is-on {
-  color: #f4f7fb;
+  color: rgb(var(--c-ink));
   font-weight: 600;
 }
 .tab.is-on::after {
@@ -365,7 +437,7 @@ body {
 .tab-row {
   display: flex;
   overflow-x: auto;
-  border-bottom: 1px solid #1d304a;
+  border-bottom: 1px solid rgb(var(--c-rule-soft));
   scrollbar-width: none;
 }
 /* Set by SectionNav when there are more tabs past an edge. */
@@ -393,7 +465,7 @@ body {
  * and by casting a shadow, the way a card in the physical world does.
  */
 .form {
-  background: #122137;
+  background: rgb(var(--c-card));
   border-radius: 14px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.03) inset,
@@ -402,7 +474,7 @@ body {
 
 /* The head of a panel: a hairline and a whisper of lift, not a teal wash. */
 .form-head {
-  border-bottom: 1px solid #1b2a40;
+  border-bottom: 1px solid rgb(var(--c-rule-soft));
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent);
 }
 /*
@@ -412,12 +484,12 @@ body {
  * printed over "Panel movement" (found Nov 2026). Same colour as `.form`.
  */
 .form-head.sticky {
-  background-color: #122137;
+  background-color: rgb(var(--c-card));
 }
 
 /* A panel that needs to come forward — the selected thing, a dialog. */
 .form-high {
-  background: #182a43;
+  background: rgb(var(--c-card-high));
   border-radius: 14px;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.04) inset,
@@ -426,7 +498,7 @@ body {
 
 /* A recessed well: search fields, inset lists, anything set into a panel. */
 .well {
-  background: #0d192a;
+  background: rgb(var(--c-paper));
   border-radius: 10px;
 }
 /*
@@ -435,7 +507,7 @@ body {
  * game's tier colour.
  */
 .spine {
-  border-left: 3px solid var(--dept, #263a55);
+  border-left: 3px solid var(--dept, rgb(var(--c-rule)));
   box-shadow: -6px 0 16px -8px var(--dept, transparent);
 }
 
@@ -460,39 +532,90 @@ body {
  * are semantic and never vary by career.
  */
 :root {
-  --accent: 244 184 96;
-  --accent-hover: 248 203 133;
-  --accent-tint: 46 36 21;
+  --accent-d: 244 184 96;
+  --accent-hover-d: 248 203 133;
+  --accent-tint-d: 46 36 21;
+  --accent-l: 150 100 25;
+  --accent-hover-l: 122 80 16;
+  --accent-tint-l: 248 236 212;
 }
 [data-career="chef"] {
-  --accent: 214 142 84;
-  --accent-hover: 228 167 116;
-  --accent-tint: 43 27 15;
+  --accent-d: 214 142 84;
+  --accent-hover-d: 228 167 116;
+  --accent-tint-d: 43 27 15;
+  --accent-l: 160 90 38;
+  --accent-hover-l: 132 72 28;
+  --accent-tint-l: 247 230 213;
 }
 [data-career="lawyer"] {
-  --accent: 130 166 222;
-  --accent-hover: 160 188 232;
-  --accent-tint: 20 30 48;
+  --accent-d: 130 166 222;
+  --accent-hover-d: 160 188 232;
+  --accent-tint-d: 20 30 48;
+  --accent-l: 46 86 150;
+  --accent-hover-l: 34 68 124;
+  --accent-tint-l: 223 232 246;
 }
 [data-career="founder"] {
-  --accent: 168 148 228;
-  --accent-hover: 190 174 238;
-  --accent-tint: 31 26 50;
+  --accent-d: 168 148 228;
+  --accent-hover-d: 190 174 238;
+  --accent-tint-d: 31 26 50;
+  --accent-l: 98 72 176;
+  --accent-hover-l: 78 56 148;
+  --accent-tint-l: 235 229 250;
 }
 [data-career="politician"] {
-  --accent: 222 140 150;
-  --accent-hover: 234 168 176;
-  --accent-tint: 46 24 29;
+  --accent-d: 222 140 150;
+  --accent-hover-d: 234 168 176;
+  --accent-tint-d: 46 24 29;
+  --accent-l: 168 62 78;
+  --accent-hover-l: 138 48 62;
+  --accent-tint-l: 250 228 231;
 }
 [data-career="architect"] {
-  --accent: 150 196 170;
-  --accent-hover: 176 214 192;
-  --accent-tint: 22 40 33;
+  --accent-d: 150 196 170;
+  --accent-hover-d: 176 214 192;
+  --accent-tint-d: 22 40 33;
+  --accent-l: 42 112 80;
+  --accent-hover-l: 32 92 64;
+  --accent-tint-l: 222 240 230;
 }
 [data-career="engineer"] {
-  --accent: 180 192 112;
-  --accent-hover: 200 210 144;
-  --accent-tint: 36 40 20;
+  --accent-d: 180 192 112;
+  --accent-hover-d: 200 210 144;
+  --accent-tint-d: 36 40 20;
+  --accent-l: 96 110 28;
+  --accent-hover-l: 78 90 20;
+  --accent-tint-l: 236 240 214;
+}
+/* The accent in use: the dark set, the light set in the light theme, and
+   the dark set again inside a `.keep-dark` piece. Declared on every element
+   that changes the set, because a custom property inherits its computed
+   value, not the formula. */
+:root,
+[data-career],
+.keep-dark {
+  --accent: var(--accent-d);
+  --accent-hover: var(--accent-hover-d);
+  --accent-tint: var(--accent-tint-d);
+}
+[data-theme="light"],
+[data-theme="light"] [data-career] {
+  --accent: var(--accent-l);
+  --accent-hover: var(--accent-hover-l);
+  --accent-tint: var(--accent-tint-l);
+  --vignette: 0.06;
+}
+[data-theme="light"] .keep-dark {
+  --accent: var(--accent-d);
+  --accent-hover: var(--accent-hover-d);
+  --accent-tint: var(--accent-tint-d);
+}
+/* Softer shadows on paper. */
+[data-theme="light"] .form {
+  box-shadow: 0 1px 2px rgb(60 40 10 / 0.06), 0 4px 14px rgb(60 40 10 / 0.07);
+}
+[data-theme="light"] .form-high {
+  box-shadow: 0 2px 4px rgb(60 40 10 / 0.07), 0 12px 30px rgb(60 40 10 / 0.12);
 }
 
 /* Credential badge — your post-nominals, lit. */
@@ -510,11 +633,11 @@ body {
  */
 .gauge {
   --fill: 0%;
-  --tone: #2dd4bf;
+  --tone: rgb(var(--accent));
   position: relative;
   height: 8px;
   border-radius: 999px;
-  background: #0d192a;
+  background: rgb(var(--c-paper));
   overflow: hidden;
 }
 .gauge::before {
@@ -788,9 +911,9 @@ details[open] > .fold-body {
    than a week of costs, so the button turns to the caution colour. */
 .spend-armed,
 .spend-armed:hover {
-  border-color: #f59e55 !important;
-  background: #2e2216 !important;
-  color: #f59e55 !important;
+  border-color: rgb(var(--c-caution)) !important;
+  background: rgb(var(--c-caution-tint)) !important;
+  color: rgb(var(--c-caution)) !important;
 }
 
 /*

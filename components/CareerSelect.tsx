@@ -11,6 +11,7 @@ import { careerVisual } from "@/lib/ui/visuals";
 import { ArtFrame } from "./visuals/ArtFrame";
 import { StartCityPicker } from "./StartCityPicker";
 import { BetaBadge } from "./BetaBadge";
+import { Settings } from "./Settings";
 import { BrandLockup } from "./BrandLockup";
 import { InstallHint } from "./onboarding/InstallHint";
 import { MoveProgress } from "./MoveProgress";
@@ -80,7 +81,10 @@ export function CareerSelect({
       <header className="rise">
         <div className="flex items-center justify-between gap-3">
           <BrandLockup size="sm" />
-          <BetaBadge compact />
+          <div className="flex items-center gap-2">
+            <BetaBadge compact />
+            <Settings />
+          </div>
         </div>
 
         {/*

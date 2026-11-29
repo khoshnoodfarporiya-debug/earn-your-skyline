@@ -422,7 +422,7 @@ export function Overview({
                           ? "#FF6B6B"
                           : entry.tone === "good"
                             ? "#4ADE80"
-                            : "#26375A",
+                            : "rgb(var(--c-rule))",
                     }}
                   >
                     <span className="num shrink-0 text-ink-faint">

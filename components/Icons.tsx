@@ -142,7 +142,7 @@ export function CareerBadge({
   const icon = size === "sm" ? "h-[22px] w-[22px]" : "h-7 w-7";
   return (
     <span className={`relative inline-flex shrink-0 items-center justify-center ${box}`}>
-      {onArt && <span aria-hidden className={`absolute inset-0 ${box} bg-[#070E19]/75`} />}
+      {onArt && <span aria-hidden className={`absolute inset-0 ${box} bg-void/75`} />}
       <span aria-hidden className={`absolute inset-0 ${box} bg-current opacity-[0.13]`} />
       <span aria-hidden className={`absolute inset-0 ${box} border border-current opacity-40`} />
       <CareerIcon name={name} className={`relative ${icon}`} />

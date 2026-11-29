@@ -46,12 +46,12 @@ export function Outcome({
           className="rise mb-8 rounded-form border border-clinical/40 shadow-[0_0_40px_-16px_rgb(var(--accent)/0.55)]"
         >
           <div className="absolute inset-0 flex flex-col justify-end p-5">
-            <span className="sign text-[11.5px] text-clinical drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+            <span className="sign text-[11.5px] text-clinical drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.9)]">
               Milestone reached
             </span>
             {/* The page heading, not a styled paragraph: a won run must still
                 announce itself to a screen reader the way a lost one does. */}
-            <h1 className="display mt-1 text-3xl leading-none text-ink drop-shadow-[0_2px_8px_rgba(0,0,0,0.95)] sm:text-4xl">
+            <h1 className="display mt-1 text-3xl leading-none text-ink drop-shadow-[0_2px_8px_rgb(var(--c-halo)/0.95)] sm:text-4xl">
               {outcome.title}
             </h1>
           </div>
@@ -133,7 +133,7 @@ export function Outcome({
                     ? "#FF6B6B"
                     : entry.tone === "good"
                       ? "#4ADE80"
-                      : "#26375A",
+                      : "rgb(var(--c-rule))",
               }}
             >
               <span className="num shrink-0 text-ink-faint">w{entry.week}</span>

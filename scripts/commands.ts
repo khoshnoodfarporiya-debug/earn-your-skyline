@@ -194,6 +194,9 @@ import {
 import { CAREER_PREVIEWS, CAREERS } from "../lib/game/careers";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { APP_VERSION, CHANGELOG } from "../lib/version";
+import { THEME_BOOT_SCRIPT, THEME_KEY } from "../lib/ui/theme";
+import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
+import { en } from "../lib/i18n/messages/en";
 import { FLAGS } from "../lib/flags";
 import { join } from "node:path";
 
@@ -17823,6 +17826,42 @@ async function transferChecks() {
   check(
     "a browser that refuses the write keeps what it had",
     threw && full.getItem("career-tycoon:p.old:save:v11") === "old save" && full.getItem("career-tycoon:players:v1") === "old",
+  );
+}
+
+/* ------------------------------------------------ settings: look, language */
+{
+  console.log("\nSettings: the look and the language\n" + "─".repeat(52));
+  /* The boot script runs before React, with nothing imported: run it
+     against a stand-in page and check what it chooses. */
+  const boot = (stored: string | null, prefersLight: boolean) => {
+    const attrs: Record<string, string> = {};
+    const fn = new Function("localStorage", "window", "document", THEME_BOOT_SCRIPT);
+    fn(
+      { getItem: (k: string) => (k === THEME_KEY ? stored : null) },
+      { matchMedia: () => ({ matches: prefersLight }) },
+      { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } },
+    );
+    return attrs["data-theme"];
+  };
+  check("with nothing chosen the game is dark", boot(null, true) === "dark");
+  check("Light is light", boot("light", false) === "light");
+  check("Dark is dark on a light-mode phone", boot("dark", true) === "dark");
+  check("System follows the device", boot("system", true) === "light" && boot("system", false) === "dark");
+  check("an unknown stored value is dark", boot("purple", true) === "dark");
+
+  check("English is the fallback for a language the game lacks", detectLanguage(["zz-ZZ", "xx"]) === "en");
+  check("a regional tag finds its language", detectLanguage(["en-GB"]) === "en");
+  check("a key reads its English text", translate("en", "settings.title") === en["settings.title"]);
+  check("an unknown language falls back to English", translate("zz", "settings.close") === "Close");
+  const keys = Object.keys(en).sort().join();
+  check(
+    "every language has exactly the English keys",
+    LANGUAGES.every((l) => Object.keys(l.messages).sort().join() === keys),
+  );
+  check(
+    "no message is empty",
+    LANGUAGES.every((l) => Object.values(l.messages).every((v) => v.trim().length > 0)),
   );
 }
 

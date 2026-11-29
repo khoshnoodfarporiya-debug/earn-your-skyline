@@ -6979,6 +6979,52 @@ test.describe("guidance in every career", () => {
     expect(problems).toEqual([]);
   });
 
+  /**
+   * SETTINGS: the look (System, Light, Dark) and the language (owner, 29 Nov
+   * 2026). The choice is kept on the device and applied before the page
+   * paints.
+   */
+  test("the look can be switched to light and stays light", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: /^Settings$/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Settings" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /^Light$/ }).click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(dialog.getByRole("button", { name: /^Light$/ })).toHaveAttribute("aria-pressed", "true");
+    /* The page really is paper now, not navy. */
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).toBe("rgb(245, 241, 233)");
+    await expect(dialog.getByLabel("Language")).toHaveValue("en");
+    await dialog.getByRole("button", { name: /^Close$/ }).click();
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-theme", "light");
+
+    /* In the game too, from the header. */
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await page.locator("header").getByRole("button", { name: /^Settings$/ }).click();
+    await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: /^Dark$/ }).click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    expect(problems).toEqual([]);
+  });
+
+  test("System follows the device's light or dark setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:theme:v1", "system"));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+
   test("the tour can be skipped at any step", async ({ page }) => {
     await page.goto("/");
     await page.evaluate((key) => {

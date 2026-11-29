@@ -158,7 +158,9 @@ touched. Run the browser tests when you change a screen.
 
 - **The beta.17 batch is under way** (see WORKING_PLAN.md, "The beta.17
   batch"). Done so far: the practice week (branch `feature/practice-week`,
-  session-log entry "a practice week"). Not released yet.
+  session-log entry "a practice week"); Settings, with a light theme and
+  the language system (branch `feature/settings`, session-log entry
+  "settings: a light theme and languages"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1719,3 +1721,46 @@ more and feel more human. And a new rule: one beta per batch (rule 10).
   uncommitted art-v2 leftovers are kept in `git stash` ("old art-v2 leftovers
   from the Projects copy"), it was brought up to `origin/beta`, and this
   work was copied in. The OneDrive folder is no longer used.
+
+### 29 Nov 2026 — Claude (Claude Code): settings: a light theme and languages
+
+Branch `feature/settings`, the second piece of the beta.17 batch. The
+owner: the colours are good but dark; "some people prefer it more white";
+and the game should be global.
+
+- **The colours are tokens now.** Every colour in `tailwind.config.ts` is
+  `rgb(var(--c-<name>) / <alpha-value>)`; the values are RGB triples in
+  `app/globals.css` (the "THE THEMES" block): dark on `:root`, light under
+  `[data-theme="light"]`. Light is warm paper (`#F5F1E9` page, `#FFFDF9`
+  cards), dark ink, darker accents so gold and the career colours pass AA on
+  paper, and white text on filled buttons (`on-accent`). The stylesheet's
+  own hex colours became the same tokens. Career accents now come in two
+  sets per career (`--accent-d` / `--accent-l`) and `--accent` picks one.
+- **`.keep-dark`** keeps a piece dark inside the light theme: the network
+  map, the start-city map and the career home map. Hard-coded near-black
+  scrims and chips on pictures became `bg-void/…` (light in the light
+  theme); modal backdrops stay dark. Text glows on pictures use
+  `--c-halo` (black in dark, white in light).
+- **The choice:** `lib/ui/theme.ts`. System / Light / Dark, kept on the
+  device (`career-tycoon:theme:v1`), **Dark by default** (the brand; a
+  player picks Light or System). `THEME_BOOT_SCRIPT` in `<head>`
+  (`app/layout.tsx`) sets `data-theme` before the first paint;
+  `components/Providers.tsx` follows the device while System is chosen.
+- **Languages:** `lib/i18n/` (`core.ts` plain, `index.tsx` React, messages in
+  `messages/en.ts`). Detected from the device, changeable in Settings, kept
+  on the device; a missing key falls back to English. Our own small module,
+  not next-intl as first suggested: the game is one browser page with no
+  per-language server rendering. Only the Settings dialog reads from it so
+  far. How to move the rest and add languages: [TRANSLATION.md](TRANSLATION.md).
+- **Settings:** `components/Settings.tsx`, a cog that opens a native
+  `<dialog>`, on the career screen and in the game header (fits at 375px:
+  the phone button still ends 16px from the edge).
+- **Checked in the browser (light):** career choice, the Week screen, Work,
+  World (map stays dark), the phone, the week's results, Settings. Dark
+  unchanged. Not checked screen by screen: every Physician panel and the
+  five "Coming soon" careers in light.
+- **Tests:** engine checks "Settings: the look and the language" (the boot
+  script against a stand-in page, detection, fallback, every language has
+  the English keys); browser tests "the look can be switched to light and
+  stays light" and "System follows the device's light or dark setting".
+
