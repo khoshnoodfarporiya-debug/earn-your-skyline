@@ -36,9 +36,9 @@ export type ArtScrim = "bottom" | "full" | "none";
 const SCRIMS: Record<ArtScrim, string> = {
   // For a caption sitting on the lower edge.
   bottom:
-    "bg-gradient-to-t from-[#070E19] via-[#070E19]/55 via-30% to-transparent",
+    "bg-gradient-to-t from-void via-void/55 via-30% to-transparent",
   // For text laid across the whole image.
-  full: "bg-gradient-to-t from-[#070E19] via-[#070E19]/70 to-[#070E19]/25",
+  full: "bg-gradient-to-t from-void via-void/70 to-void/25",
   none: "",
 };
 

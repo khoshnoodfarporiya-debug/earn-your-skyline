@@ -84,10 +84,10 @@ export function ChefScene({
               into a dark rectangle. */}
           <div
             aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-[#070E19]/85 via-[#070E19]/20 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-[#070E19]/10 sm:to-[#070E19]/70"
+            className="absolute inset-0 bg-gradient-to-t from-void/85 via-void/20 to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-void/10 sm:to-void/70"
           />
           <span
-            className={`sign absolute left-3 top-3 rounded-full border bg-[#070E19]/80 px-2 py-0.5 text-[11.5px] backdrop-blur-[2px] ${chip}`}
+            className={`sign absolute left-3 top-3 rounded-full border bg-void/80 px-2 py-0.5 text-[11.5px] backdrop-blur-[2px] ${chip}`}
           >
             {kicker}
           </span>

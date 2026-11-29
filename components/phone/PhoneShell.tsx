@@ -258,7 +258,7 @@ export function PhoneShell({
                       className="relative block group-hover:opacity-100"
                     />
                     {count > 0 && (
-                      <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-[#2A0808]">
+                      <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-on-alarm">
                         {count > 9 ? "9+" : count}
                       </span>
                     )}

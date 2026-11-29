@@ -425,7 +425,7 @@ export function NetworkMap({
   ];
 
   return (
-    <section className="form overflow-hidden">
+    <section className="keep-dark form overflow-hidden">
       <div className="form-head flex items-baseline justify-between gap-3 px-4 py-2.5 sm:px-5">
         <h3 className="sign text-[11.5px] text-ink-faint">Network map</h3>
         <p className="num text-[12px] text-ink-faint">
@@ -851,7 +851,7 @@ function ClusterMarker({
         {cluster.members.length}
       </span>
       {/* The word, so the badge is not a bare number. */}
-      <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap text-[11px] text-ink-soft drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">
+      <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap text-[11px] text-ink-soft drop-shadow-[0_1px_3px_rgb(var(--c-halo)/0.95)]">
         markets
       </span>
     </button>

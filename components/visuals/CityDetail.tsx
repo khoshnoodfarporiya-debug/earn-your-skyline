@@ -172,10 +172,10 @@ export function CityDetail({
       >
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 p-3.5 sm:px-5">
           <div className="min-w-0">
-            <h4 className="display text-2xl leading-none text-ink drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+            <h4 className="display text-2xl leading-none text-ink drop-shadow-[0_2px_6px_rgb(var(--c-halo)/0.9)]">
               {node.name}
             </h4>
-            <p className="num mt-1 text-[12px] text-ink-soft drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+            <p className="num mt-1 text-[12px] text-ink-soft drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.9)]">
               {node.country}
             </p>
           </div>
@@ -184,8 +184,8 @@ export function CityDetail({
               node.state === "operating"
                 ? "border-clinical/60 bg-clinical-tint/90 text-clinical"
                 : node.state === "licensed"
-                  ? "border-rule bg-[#070E19]/80 text-ink-soft"
-                  : "border-rule bg-[#070E19]/80 text-ink-faint"
+                  ? "border-rule bg-void/80 text-ink-soft"
+                  : "border-rule bg-void/80 text-ink-faint"
             }`}
           >
             {status}

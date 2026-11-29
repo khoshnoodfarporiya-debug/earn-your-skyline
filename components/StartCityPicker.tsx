@@ -130,7 +130,7 @@ export function StartCityPicker({
       <div ref={top} className="mt-4 grid scroll-mt-3 items-start gap-3 lg:grid-cols-[1.25fr_1fr]">
         {/* ----------------------------------------------------------- map */}
         <section
-          className="rise city-map relative overflow-hidden rounded-[14px] border border-rule bg-[#0A1526]"
+          className="keep-dark rise city-map relative overflow-hidden rounded-[14px] border border-rule bg-[#0A1526]"
           aria-label={`Map of where a ${careerLabel} can start`}
         >
           <div className="relative w-full" style={{ aspectRatio: "100 / 56" }}>

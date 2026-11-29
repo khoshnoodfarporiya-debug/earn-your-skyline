@@ -91,6 +91,7 @@ import { LifePanel } from "./medical/LifePanel";
 import { phoneOf, unreadTotalIn } from "@/lib/ui/phoneAccess";
 import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
+import { Settings } from "./Settings";
 
 /** Handset glyph for the shell button. */
 function PhoneIcon() {
@@ -722,6 +723,10 @@ function GameScreen({
           </button>
         )}
 
+        {/* Settings: the look and the language. Pushed right when there is no
+            glossary button to do it. */}
+        <Settings className={hasGlossary ? "" : "ml-auto lg:ml-3"} />
+
         {phone && (
           <button
             ref={phoneButtonRef}
@@ -731,7 +736,7 @@ function GameScreen({
           >
             <PhoneIcon />
             {unread > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-alarm px-1 text-[12px] font-bold leading-none text-[#2A0808]">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-alarm px-1 text-[12px] font-bold leading-none text-on-alarm">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}

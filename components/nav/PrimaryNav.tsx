@@ -64,7 +64,7 @@ export function PrimaryNav({
                     <span
                       className={`absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[11.5px] font-bold leading-none ${
                         badge.severity === "critical"
-                          ? "bg-alarm text-[#2A0808]"
+                          ? "bg-alarm text-on-alarm"
                           : "border border-caution bg-caution-tint text-caution"
                       }`}
                     >

@@ -596,8 +596,11 @@ screen at a time:
      - [x] **A practice week** (branch `feature/practice-week`): the tour
        plays on a throwaway copy of the run; real week 1 is untouched. Plus
        a one-sentence summary at the top of the week's results.
-     - [ ] **Settings:** light / dark / system theme, and the translation
-       setup (next-intl, language picker, English only at first).
+     - [x] **Settings** (branch `feature/settings`): light / dark /
+       system theme, and the language system with a picker (English only).
+       Our own small module, not next-intl; see [TRANSLATION.md](TRANSLATION.md).
+       Next for languages: move the text into `lib/i18n/messages/en.ts`
+       screen by screen.
      - [ ] **The Life layer:** reputation and relationships shared by every
        career, with a save migration. Open question for the owner: do they
        carry over when a player switches career? (Recommended: yes.)

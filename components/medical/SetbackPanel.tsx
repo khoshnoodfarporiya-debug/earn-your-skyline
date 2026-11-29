@@ -67,7 +67,7 @@ function SetbackCard({
         className="border-b border-rule"
       >
         <div className="absolute inset-x-0 bottom-0 px-5 py-3">
-          <p className="sign text-[11px] text-alarm drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]">
+          <p className="sign text-[11px] text-alarm drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.95)]">
             Active setback · recovery remains possible
           </p>
         </div>
