@@ -73,12 +73,28 @@ export function PurchaseCard({
   ) : item.lock && !item.owned ? (
     <span className="text-caution">{item.lock}</span>
   ) : item.coverage && item.owned ? (
-    <span className={COVER_TEXT[item.coverage.level]}>
-      {COVER_WORD[item.coverage.level]} · takes severity {item.coverage.covered} of{" "}
-      {item.coverage.needed}
-    </span>
+    <>
+      {/* The word on its own: the same vocabulary as the Team rota. */}
+      <span className={`t-label ${COVER_TEXT[item.coverage.level]}`}>
+        {COVER_WORD[item.coverage.level]}
+      </span>
+      <span className="num text-ink-soft">
+        {" "}
+        · takes severity {item.coverage.covered} of {item.coverage.needed}
+      </span>
+    </>
   ) : item.shortfall > 0 && !item.owned ? (
-    <span className="num text-caution">{money(item.shortfall)} short</span>
+    /* Short and a trade-in at once: both, because the refund is part of
+       how the player gets there. */
+    <>
+      <span className="num text-caution">{money(item.shortfall)} short</span>
+      {item.tradeIn && (
+        <span className="num text-good">
+          {" "}
+          · {money(item.tradeIn.refund)} back for the {item.tradeIn.label.toLowerCase()}
+        </span>
+      )}
+    </>
   ) : item.tradeIn && !item.owned ? (
     <span className="num text-good">
       {money(item.tradeIn.refund)} back for the {item.tradeIn.label.toLowerCase()}
