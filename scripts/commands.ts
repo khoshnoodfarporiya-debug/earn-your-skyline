@@ -2152,11 +2152,11 @@ const panelIn = (s: RunState, city: string) => med(s).panels[city] ?? 0;
      * The brand collection is many crops of one master.
      *
      * `logo-mark-64` and the rest are all rendered from one vector master,
-     * `lit-window-mark.svg` (Nov 2026), so there is no filename to derive —
+     * `ascent-mark.svg` (29 Nov 2026, scripts/build-brand.ts), so there is no filename to derive —
      * the guarantee is that the one master is present, checked directly.
      */
     if (rel.replace(/\\/g, "/").startsWith("brand/")) {
-      return existsSync(join("art-source", "branding", "lit-window-mark.svg"));
+      return existsSync(join("art-source", "branding", "ascent-mark.svg"));
     }
     const stem = rel.replace(/\.webp$/, "").replace(/@[a-z0-9]+$/i, "");
     const dir = join("art-source", "visuals", dirname(stem));

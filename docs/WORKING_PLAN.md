@@ -156,7 +156,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
   - [ ] Mark which of its P1s are fixed (not re-checked when archived)
 - [x] Split the 1,800-line README: a 9 KB front page, and the design
       record moved whole to `docs/DESIGN.md` (27 Nov 2026)
-- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.10`), and tag
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.12`), and tag
       every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
@@ -590,6 +590,25 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **Unfinished careers locked as "Coming soon"** (branch
+     `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
+     Architect, Engineer. Each opens again when it reaches the Physician's
+     standard: remove `comingSoon` from its entry in
+     `lib/game/careers/index.ts`. The Solicitor is first.
+   - [ ] **Money and AI** (owner, 29 Nov 2026): ads, a "remove ads" upgrade
+     and AI characters. Guide and order in [MONEY_AND_AI.md](MONEY_AND_AI.md);
+     nothing built yet. Owner's steps first: AdSense, Stripe, an Anthropic key.
+   - [x] **A longer, real tutorial** (branch `feature/tutorial`, 29 Nov
+     2026). Next in the owner's order: the game-like redesign.
+   - [x] **A shorter career choice** (branch `feature/career-choice`,
+     29 Nov 2026).
+   - [x] **A loading screen and the new logo** (branch
+     `feature/loading-logo`, 29 Nov 2026). Owner's order for the rest
+     (29 Nov 2026): a shorter career choice, a longer and real tutorial, a
+     game-like redesign ("premium city game", same colours), then bring the
+     Solicitor up to the Physician's depth, then the other careers.
+   - [x] **Getting out of the phone on an iPhone** (branch
+     `feature/phone-exit`, 29 Nov 2026).
    - [x] **A compact shop** (branch `feature/compact-shop`, done 29 Nov
      2026): purchase rows with a small picture, the full view one tap away;
      the Physician's three Build shops behind tabs. Agreed next: hiring by

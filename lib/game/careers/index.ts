@@ -46,6 +46,20 @@ export interface CareerPreview {
   tagline: string;
   distinctRule: string;
   available: boolean;
+  /**
+   * Who this career suits, in one line a newcomer can choose by (Nov 2026,
+   * the owner: the old cards gave too much to read and helped nobody pick).
+   * Each is a plain reading of the career's own rule, not a new promise.
+   */
+  pitch: string;
+  /**
+   * Built, but not yet finished to the Physician's and the Chef's standard
+   * (owner, 29 Nov 2026: "block out every character that isn't complete").
+   * Shown as "Coming soon" and cannot be started from the career screen; a
+   * run already saved in one still continues. Testers and the browser tests
+   * open them with the switch in `previewCareersOn`.
+   */
+  comingSoon?: boolean;
   /** How hard the run is, in one word. */
   difficulty: "Demanding" | "Punishing" | "Volatile";
   /** What the career hands you on week one. */
@@ -72,6 +86,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: doctor.id,
     label: doctor.label,
+    pitch: "Good if you like building something big, one careful purchase at a time.",
     icon: doctor.icon,
     tagline: doctor.tagline,
     distinctRule: doctor.distinctRule,
@@ -91,6 +106,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: chef.id,
     label: chef.label,
+    pitch: "Good if you like quick weeks and money the same night.",
     icon: chef.icon,
     tagline: chef.tagline,
     distinctRule: chef.distinctRule,
@@ -110,6 +126,8 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: lawyer.id,
     label: lawyer.label,
+    comingSoon: true,
+    pitch: "Good if you like big bets: a few cases, high stakes.",
     icon: lawyer.icon,
     tagline: lawyer.tagline,
     distinctRule: lawyer.distinctRule,
@@ -129,6 +147,8 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: founder.id,
     label: founder.label,
+    comingSoon: true,
+    pitch: "Good if you like racing a clock: every week spends runway.",
     icon: founder.icon,
     tagline: founder.tagline,
     distinctRule: founder.distinctRule,
@@ -148,6 +168,8 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: politician.id,
     label: politician.label,
+    comingSoon: true,
+    pitch: "Good if you like people, timing and a good campaign.",
     icon: politician.icon,
     tagline: politician.tagline,
     distinctRule: politician.distinctRule,
@@ -167,6 +189,8 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: architect.id,
     label: architect.label,
+    comingSoon: true,
+    pitch: "Good if you like long projects that pay in stages.",
     icon: architect.icon,
     tagline: architect.tagline,
     distinctRule: architect.distinctRule,
@@ -186,6 +210,8 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: engineer.id,
     label: engineer.label,
+    comingSoon: true,
+    pitch: "Good if you like precision: rushed work comes back later.",
     icon: engineer.icon,
     tagline: engineer.tagline,
     distinctRule: engineer.distinctRule,
@@ -224,4 +250,18 @@ export const suggestedReason =
 
 export function getCareer(id: string): CareerDef | undefined {
   return CAREERS.find((c) => c.id === id);
+}
+
+/**
+ * The switch that opens the "Coming soon" careers: the browser tests, and
+ * anyone finishing those careers, set `career-tycoon:preview-careers:v1` to
+ * "1" in the browser's storage. Off for every player by default.
+ */
+export const PREVIEW_CAREERS_KEY = "career-tycoon:preview-careers:v1";
+export function previewCareersOn(): boolean {
+  try {
+    return window.localStorage.getItem(PREVIEW_CAREERS_KEY) === "1";
+  } catch {
+    return false;
+  }
 }

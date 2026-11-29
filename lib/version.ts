@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.12";
+export const APP_VERSION = "0.9.0-beta.16";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,36 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.16",
+    date: "2026-11-29",
+    changes: [
+      "The Solicitor, Founder, Politician, Architect and Engineer are \"Coming soon\" while they get new art and more to do. The Physician and the Chef are ready to play. If you already have a run in one of the others, Continue still takes you back to it.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.15",
+    date: "2026-11-29",
+    changes: [
+      "A real first-week tutorial: your mentor now walks you through eleven steps, covering what you are playing for, your money and burnout, what each block of your week does, the other plans, the one rule of your career, and exactly what to focus on in weeks one to three. Each step has a heading and a few short points, and you can go back to re-read.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.14",
+    date: "2026-11-29",
+    changes: [
+      "Choosing a career is simpler: each career is one short row with a small picture, how hard it is, and one line on who it suits. Tap it for the situation, one thing that helps and one that hurts; tap again to choose where to start.",
+    ],
+  },
+  {
+    version: "0.9.0-beta.13",
+    date: "2026-11-29",
+    changes: [
+      "A loading screen: opening the game now shows the logo with its towers rising and the name settling, instead of a blank screen.",
+      "A new logo, drawn by hand: five towers stepping up like a rising chart, the tallest one gold and lit. It is the app icon on your Home Screen too.",
+      "Fixed: on an iPhone, the in-game phone's Home and Close buttons sat under the iPhone's own status bar, so you could open Messages and not get out. They now sit below it and are bigger to tap.",
+    ],
+  },
   {
     version: "0.9.0-beta.12",
     date: "2026-11-29",

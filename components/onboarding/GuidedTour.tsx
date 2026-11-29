@@ -17,12 +17,20 @@ import type { Mentor } from "@/lib/ui/mentors";
  * player can tap the highlighted plan or the commit button itself, and the
  * commit step waits for exactly that. Skip ends it at any point, and it is
  * filed in the taught list like the lessons, so it runs once per career.
+ *
+ * Longer since Nov 2026: the owner found six one-sentence steps taught
+ * nothing. A step can now carry a title and a few bullet points, and Back
+ * lets a player re-read the step before.
  */
 
 export interface TourStep {
   /** A `data-tour` value to spotlight; none dims the whole screen. */
   target?: string;
+  /** A short heading for the step. */
+  title?: string;
   text: string;
+  /** A few short points under the text. */
+  points?: readonly string[];
   /** Waits for the player to do the thing, instead of offering Next. */
   waitFor?: string;
 }
@@ -32,12 +40,15 @@ export function GuidedTour({
   steps,
   step,
   onNext,
+  onBack,
   onSkip,
 }: {
   mentor: Mentor;
   steps: TourStep[];
   step: number;
   onNext: () => void;
+  /** Back to the step before; absent where going back makes no sense. */
+  onBack?: () => void;
   onSkip: () => void;
 }) {
   const s = steps[step];
@@ -135,7 +146,7 @@ export function GuidedTour({
   if (!s) return null;
 
   const pad = 6;
-  const w = Math.min(360, (view.w || 375) - 24);
+  const w = Math.min(380, (view.w || 375) - 24);
   /* Below the target when it sits in the top half of the screen, above it
      otherwise, and centred on it horizontally where there is room. */
   let top: number;
@@ -175,8 +186,8 @@ export function GuidedTour({
         role="dialog"
         aria-modal="false"
         aria-labelledby="tour-text"
-        className="tour-bubble form fixed z-[71] border border-clinical/40 p-4 shadow-lift"
-        style={{ top, left, width: w }}
+        className="tour-bubble form fixed z-[71] overflow-y-auto border border-clinical/40 p-4 shadow-lift"
+        style={{ top, left, width: w, maxHeight: (view.h || 812) - 24 }}
       >
         <div key={step} className="swap-in flex items-start gap-3">
           <Image
@@ -188,9 +199,24 @@ export function GuidedTour({
           />
           <div className="min-w-0">
             <p className="sign text-[11px] text-clinical">{mentor.name}</p>
-            <p id="tour-text" aria-live="polite" className="mt-0.5 text-[15px] leading-snug text-ink">
-              {s.text}
-            </p>
+            <div id="tour-text" aria-live="polite">
+              {s.title && (
+                <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-ink">{s.title}</p>
+              )}
+              <p className={`mt-0.5 leading-snug ${s.title ? "text-[14px] text-ink-soft" : "text-[15px] text-ink"}`}>
+                {s.text}
+              </p>
+              {s.points && s.points.length > 0 && (
+                <ul className="mt-2 space-y-1.5">
+                  {s.points.map((pt) => (
+                    <li key={pt} className="flex gap-2 text-[13.5px] leading-snug text-ink">
+                      <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-clinical" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </div>
         </div>
         <div className="mt-3 flex items-center gap-2">
@@ -201,6 +227,11 @@ export function GuidedTour({
             <button type="button" onClick={onSkip} className="btn btn-sm btn-quiet">
               Skip tour
             </button>
+            {onBack && (
+              <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
+                Back
+              </button>
+            )}
             {s.waitFor ? (
               <span className="flex items-center px-1 text-[13px] font-semibold text-clinical">
                 {s.waitFor}

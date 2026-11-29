@@ -163,9 +163,19 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.12: a compact shop
-  (session-log entry "a compact shop"). Not released yet.
-- **`main` = v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
+- **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
+  Close on an iPhone (session-log entry "getting out of the phone"), a
+  loading screen and the new "Ascent" logo (session-log entry "a loading
+  screen and the new logo"); v0.9.0-beta.14, a shorter career choice
+  (session-log entry "a shorter career choice"); and v0.9.0-beta.15, a
+  longer tutorial (session-log entry "a real tutorial"); and v0.9.0-beta.16,
+  five careers locked as "Coming soon" (session-log entry "coming soon").
+  Not released yet. The ads, subscription and AI guide is
+  [MONEY_AND_AI.md](MONEY_AND_AI.md).
+- **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
+  `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
+  compact shop's tests").
+- **v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
   `b6b9c3b`): 22 redrawn scenes (session-log entry "the v2 artwork").
 - **v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
   `8ebed69`; session-log entry "release 0.9.0-beta.10"): the iPhone fixes
@@ -1480,6 +1490,22 @@ tall (16 screens), Staff about 4,100px, Life about 3,900px.
   shortfall equals the row's).
 - **Version 0.9.0-beta.12** with three "What's new" lines.
 
+### 29 Nov 2026 — Claude (Claude Code): getting out of the phone
+
+Branch `feature/phone-exit`. The owner reported that on the iPhone, inside
+Messages, there was no way back to the game. Cause: on a phone the in-game
+phone (`components/phone/Phone.tsx`) is a full-screen sheet, and the
+installed game runs under the iPhone's status bar (`viewport-fit=cover`,
+`black-translucent`). The sheet's status bar (`PhoneShell.tsx`), which holds
+Home and Close, had no top inset, so both buttons sat under the clock and
+the Dynamic Island, where iOS takes the taps; they were also 32px. The bar
+now pads by `max(0.25rem, env(safe-area-inset-top))` and both buttons are
+44px. Every other full-screen panel is a bottom sheet and was not affected.
+New test: "from inside an app, Home and Close are full-size and work".
+Checked in Chromium, which reports no inset, so the real proof is the
+owner's iPhone. Version 0.9.0-beta.13.
+
+
 
 ### 29 Nov 2026 — Claude (Claude Code): the compact shop's tests
 
@@ -1496,3 +1522,134 @@ as well as the gap, and a department's coverage word ("Thin") is its own
 text again. Full suite: 429 passed, 1 skipped, 0 failed (read from the
 totals, not the last line). Lesson for every assistant: read the `failed`
 total, not only the last line of Playwright's output.
+
+### 29 Nov 2026 — Claude (Claude Code): a loading screen and the new logo
+
+Branch `feature/loading-logo` (on top of `feature/phone-exit`; both are
+0.9.0-beta.13). The owner asked for a loading screen ("when I tap on my
+phone, there isn't a loading screen") and a new logo that does not look
+AI-made, then chose, from Claude's questions: logo drawn by hand; the look
+"premium city game" (same navy and gold, more game-like); the Solicitor as
+the next career to deepen; quick wins first. Of three hand-drawn marks
+(Ascent, Deco tower, Sunrise) the owner picked **Ascent**.
+
+- **The logo.** Geometry in `lib/ui/logo.ts` (`logoRects`, `logoSvg`);
+  `components/brand/LogoMark.tsx` draws it inline (sharp at any size;
+  `rise` grows the towers for the loading screen); `BrandLockup` uses it
+  instead of `logo-mark-256.webp`.
+- **The icons.** New `npm run build:brand` (`scripts/build-brand.ts`)
+  writes the master `art-source/branding/ascent-mark.svg`, `app/icon.png`,
+  `app/apple-icon.png` (square: iOS rounds it), the manifest icons (the
+  maskable one drawn inside the 40% safe circle), `logo-mark-64/128/256.webp`
+  and `app/opengraph-image.png`. The old lit-window pipeline was removed from
+  `build-purchase-art.ts`, so `build:art` can no longer bring the old mark
+  back; the engine check on brand masters now looks for `ascent-mark.svg`.
+  `lit-window-mark.svg` stays in `art-source/branding` as history.
+- **The loading screen** (`components/brand/LoadingScreen.tsx`, styles
+  `.logo-rise`, `.loading-name`, `.loading-bar` in `globals.css`, still under
+  reduced motion). `app/page.tsx` renders it over the game until the profile
+  and save are read; it is in the server HTML, so it is the first frame. On
+  the first open of a tab it stays at least `SPLASH_MIN_MS` (1100ms, the
+  length of the animation) and fades; later opens wait only for loading.
+  "First open" is read once at mount: React's development double effect made
+  the second run see the flag the first had just written. The screens are a
+  plain function call (`screens()`), not a nested component, which would have
+  remounted the game on every render. Measured: about 1.9s from tap on a
+  first open in development, then the front door.
+- **Test:** "the game opens on a loading screen, then the front door"
+  (`e2e/account.spec.ts`).
+
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.12
+
+The owner said "check and merge it". PR 15 (`beta` into `main`), after the
+test fixes: verify (11m), balance and Vercel's preview passed. Merged with a
+merge commit, `b4e1357`; tag `v0.9.0-beta.12` pushed; `main` and `beta`
+synced; Vercel's production deploy of `b4e1357` is READY. beta.13 (loading
+screen, logo, phone exit) waited on its branch; its full suite: 433 passed,
+1 skipped, 0 failed.
+
+### 29 Nov 2026 — Claude (Claude Code): a shorter career choice
+
+Branch `feature/career-choice`. The owner: the career details were "too
+much" and "too big", and would confuse players rather than help them choose.
+
+- **The row** (`components/CareerSelect.tsx`). An 76px cover (84px from
+  `sm`), the name, the difficulty, START HERE on the Chef, and one line on
+  who it suits; a chevron turns when it is open. Still one `<button>` per
+  career named "Open <career>", with `aria-pressed` and the same two taps
+  (open, then on to where), so every existing test held.
+- **Opened**: the situation (`tagline`), one advantage and one risk (the
+  first of each), and "Choose where →". The other four bullets and the rule
+  paragraph no longer show here; they are still in `CAREER_PREVIEWS`.
+- **New copy**: `pitch` on `CareerPreview` (`lib/game/careers/index.ts`),
+  one "Good if you like…" line per career, each a plain reading of that
+  career's own rule, kept to two lines at 375px.
+- **Result at 375px:** the career screen from about 1,750px to 1,030px.
+- **Test:** "careers are short rows, and a tap opens just enough to choose".
+- **Version 0.9.0-beta.14.**
+
+### 29 Nov 2026 — Claude (Claude Code): a real tutorial
+
+Branch `feature/tutorial` (on top of `feature/career-choice`). The owner:
+"right now we have 6 steps, and from there I haven't learned anything"; the
+tutorial should say what to do and what to focus on.
+
+- **Eleven steps** (`tourSteps` in `components/Game.tsx`): who the mentor
+  is; what you are playing for (the career's own `objective(state).text`);
+  your numbers (cash and fixed costs, what you owe, burnout); a week is N
+  blocks, listing this week's planned blocks by their real labels; the other
+  plans (with "Campaign hard" for the Politician); the one rule of this job
+  (`distinctRule`); what to focus on (the mentor's first move plus three
+  focus points); the commit (waits for it); after the week, how to read the
+  review (the mentor's review line); where the advice and "Show me around
+  again" live; and the career's work tab. `COMMIT_STEP` is now the index of
+  the step that waits, not a constant.
+- **The bubble** (`components/onboarding/GuidedTour.tsx`): `TourStep` gains
+  `title` and `points`; a Back button (not onto the commit once the week has
+  played); 380px wide; it scrolls rather than run off a short screen.
+- **New content:** `focus` on every mentor (`lib/ui/mentors.ts`): week one,
+  weeks two and three, and every week. Each names the career's real
+  activities and restates a rule its engine applies (the Physician's burnout
+  65 and three lost claims, the Chef's spoilage, settlement fees, runway,
+  polling day, staged fees, latent faults).
+- **Tests:** "a new run is shown around by its mentor, once" now walks 11
+  steps, checks the goal, the week, the rule, the focus and Back; the others
+  accept any step count.
+- **Version 0.9.0-beta.15.**
+
+### 29 Nov 2026 — Claude (Claude Code): coming soon, and the money and AI guide
+
+Branch `feature/lock-careers`. The owner: only the Physician and the Chef
+are finished; "block out every character that isn't complete". And: explain
+how to make money from ads, a "remove ads" subscription, and how to make the
+AI characters work, step by step.
+
+- **The lock.** `comingSoon: true` on the Solicitor, Founder, Politician,
+  Architect and Engineer in `CAREER_PREVIEWS` (`lib/game/careers/index.ts`).
+  `CareerSelect` shows them greyed with a COMING SOON tag, disabled, and
+  without "Open" in their name. Nothing else changed: the careers' code,
+  art and tests stay, and a saved run in one still continues (Continue does
+  not go through the cards). The switch `career-tycoon:preview-careers:v1` =
+  "1" in a browser's storage opens them (`previewCareersOn`); the e2e
+  `beforeEach` sets it unless a test has, so every career stays tested. To
+  release a career when it is finished, delete its `comingSoon` line. The
+  front door's subtitle no longer says "Seven careers".
+- **Test:** "unfinished careers are coming soon for a player".
+- **The guide:** `docs/MONEY_AND_AI.md`. Ads: Google AdSense H5 Games Ads
+  (rewarded ads, a break ad every 4th week at most, no banners), consent,
+  children, `ads.txt`. "Remove ads" / a subscription needs server accounts
+  first (saves live in the browser today, so "paid" could be faked), then
+  Stripe with a webhook. AI: the game decides, the AI only writes the words;
+  the key in Vercel only; a server route with Anthropic's TypeScript SDK;
+  per-player limits, fallbacks, safety, caching; costs for Claude Opus 5.5
+  and Claude Haiku 5.5 at Nov 2026 prices (the model is the owner's call).
+  Owner's steps (AdSense, Stripe, an Anthropic key and spending limit) are
+  marked; nothing is built yet.
+- **Version 0.9.0-beta.16.**
+
+- **Also (same branch):** "What's new" (`components/BetaBadge.tsx`) shows
+  each version without its date, at the owner's request; the dates stay in
+  `lib/version.ts`. Measured for the owner: a new player's first session on
+  the live site downloads about 2.8 MB on an iPhone, saves are about 6 KB,
+  and the whole `public/` folder is 18 MB, so the installed game takes a few
+  MB and stays well under 20 MB.

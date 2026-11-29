@@ -1,6 +1,6 @@
 {
   "name": "earn-your-skyline",
-  "version": "0.9.0-beta.12",
+  "version": "0.9.0-beta.16",
   "private": true,
   "license": "UNLICENSED",
   "scripts": {
@@ -16,7 +16,8 @@
     "fixtures": "tsx scripts/fixtures.ts",
     "e2e": "playwright test",
     "build:map": "tsx scripts/build-map.ts",
-    "build:art": "tsx scripts/build-purchase-art.ts"
+    "build:art": "tsx scripts/build-purchase-art.ts",
+    "build:brand": "tsx scripts/build-brand.ts"
   },
   "dependencies": {
     "next": "^16.3.0",

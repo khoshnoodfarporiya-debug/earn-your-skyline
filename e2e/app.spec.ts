@@ -41,6 +41,12 @@ test.beforeEach(async ({ page }) => {
       /* The week arrives planned for a real player (`lib/ui/recommend.ts`);
          these tests were written against an empty week and the steppers in
          view, so they start that way. The defaults are tested on their own. */
+      /* Every career open: five are "Coming soon" for players (owner, 29 Nov
+         2026) but stay fully tested behind the preview switch. Only when the
+         key is absent, so a test can turn it off. */
+      if (window.localStorage.getItem("career-tycoon:preview-careers:v1") === null) {
+        window.localStorage.setItem("career-tycoon:preview-careers:v1", "1");
+      }
       if (window.localStorage.getItem("career-tycoon:autoplan:v1") === null) {
         window.localStorage.setItem("career-tycoon:autoplan:v1", "0");
       }
@@ -688,6 +694,27 @@ test.describe("phone", () => {
 
     await expectNoPageOverflow(page);
     expect(problems).toEqual([]);
+  });
+
+  /*
+   * Found on the owner's iPhone (29 Nov 2026): inside Messages there was no
+   * way out. The full-screen phone's Home and Close sat under the iPhone's
+   * status bar. They now clear it, and are full-size touch targets.
+   */
+  test("from inside an app, Home and Close are full-size and work", async ({ page }) => {
+    await startRun(page);
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const dialog = page.getByRole("dialog");
+    /* It opens on its home screen; open the first app there. */
+    await dialog.getByRole("region").last().getByRole("button").first().click();
+    await expect(dialog.getByRole("navigation", { name: "Phone apps" })).toBeVisible();
+    for (const name of [/^Home$/, /^Close phone$/]) {
+      const box = await dialog.getByRole("button", { name }).boundingBox();
+      expect(box!.height, `${name} is a 44px target`).toBeGreaterThanOrEqual(44);
+    }
+    await dialog.getByRole("button", { name: /^Home$/ }).click();
+    await dialog.getByRole("button", { name: /^Close phone$/ }).click();
+    await expect(dialog).toBeHidden();
   });
 });
 
@@ -6881,8 +6908,7 @@ test.describe("guidance in every career", () => {
 
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText("Luc Moreau");
-    await expect(bubble).toContainText(/oldest usable stock first/i);
-    await expect(bubble).toContainText("1 of 6");
+    await expect(bubble).toContainText("1 of 11");
     /* One teaching voice at a time: the week's lesson waits. */
     const lesson = page.getByRole("heading", {
       name: /A week is six blocks, and the food is already ageing/i,
@@ -6890,15 +6916,33 @@ test.describe("guidance in every career", () => {
     await expect(lesson).toHaveCount(0);
 
     const next = bubble.getByRole("button", { name: /^Next$/ });
-    for (const n of [2, 3, 4, 5]) {
+    /* It teaches, in order: the goal, the numbers, the week, the plans, the
+       career's rule, and what to focus on, before the commit. */
+    const seen: string[] = [];
+    for (let n = 2; n <= 8; n++) {
       await next.click();
-      await expect(bubble).toContainText(`${n} of 6`);
+      await expect(bubble).toContainText(`${n} of 11`);
+      seen.push((await bubble.textContent()) ?? "");
     }
+    const all = seen.join(" ");
+    expect(all).toMatch(/What you're playing for/);
+    expect(all).toMatch(/A week is (6|six) blocks of your time/i);
+    expect(all).toMatch(/constraint is spoilage/i);
+    expect(all).toMatch(/What to focus on/);
+    expect(all).toMatch(/Prep/);
+    /* Back re-reads the step before. */
+    await bubble.getByRole("button", { name: /^Back$/ }).click();
+    await expect(bubble).toContainText("7 of 11");
+    await next.click();
     /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
     await commitButton(page).click();
     await dismissReview(page);
-    await expect(bubble).toContainText("6 of 6");
+    await expect(bubble).toContainText("9 of 11");
+    await expect(bubble).toContainText(/That was your first week/);
+    await next.click();
+    await next.click();
+    await expect(bubble).toContainText("11 of 11");
     await bubble.getByRole("button", { name: /^Done$/ }).click();
     await expect(bubble).toHaveCount(0);
     /* The "a week is six blocks" lesson does not come back afterwards: the
@@ -6954,7 +6998,7 @@ test.describe("guidance in every career", () => {
     await card.click();
     await card.click();
     await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
-    await expect(page.locator(".tour-bubble")).toContainText("1 of 6");
+    await expect(page.locator(".tour-bubble")).toContainText(/^.*1 of \d+/);
   });
 
   test("the tour can be started again from the mentor's advice", async ({ page }) => {
@@ -6968,7 +7012,7 @@ test.describe("guidance in every career", () => {
     await openFold(page, /^Advice from Luc Moreau/);
     await page.getByRole("button", { name: /^Show me around again$/ }).click();
     const bubble = page.locator(".tour-bubble");
-    await expect(bubble).toContainText("1 of 6");
+    await expect(bubble).toContainText(/1 of \d+/);
     await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
     await expect(bubble).toHaveCount(0);
   });
@@ -7749,5 +7793,50 @@ test.describe("installing on an iPhone", () => {
     await page.getByRole("button", { name: /continue your run/i }).click();
     await expect(page.getByText(/Week 2/).first()).toBeVisible();
     expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * CHOOSING A CAREER (owner's request, Nov 2026: the cards were too big and
+ * too much to read to help anyone choose). Each career is a short row with
+ * one line on who it suits; the first tap opens a few lines more and the way
+ * on, the second goes to where you start.
+ */
+test.describe("choosing a career", () => {
+  test("careers are short rows, and a tap opens just enough to choose", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const chef = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    const closed = await chef.boundingBox();
+    expect(closed!.height, "a row, not a poster").toBeLessThan(140);
+    await expect(chef).toContainText(/^.*Good if you like/);
+    await expect(chef).not.toContainText(/Choose where/i);
+
+    await chef.click();
+    await expect(chef).toHaveAttribute("aria-pressed", "true");
+    await expect(chef).toContainText(/Choose where/i);
+    /* One thing that helps and one that hurts, not six. */
+    await expect(chef.locator("li")).toHaveCount(2);
+
+    await chef.click();
+    await expect(page.getByRole("button", { name: /^Begin in / }).first()).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+  /*
+   * Owner, 29 Nov 2026: only the Physician and the Chef are finished; the
+   * other five are "Coming soon" for players until they are. Their saved runs
+   * still continue, and the preview switch opens them (the tests use it).
+   */
+  test("unfinished careers are coming soon for a player", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:preview-careers:v1", "0"));
+    await page.reload();
+    await expect(page.getByRole("button", { name: /^open\s*physician/i }).first()).toBeEnabled();
+    await expect(page.getByRole("button", { name: /^open\s*chef/i }).first()).toBeEnabled();
+    for (const name of ["Solicitor", "Founder", "Politician", "Architect", "Engineer"]) {
+      const card = page.getByRole("button", { name: new RegExp(`^${name}`) }).first();
+      await expect(card).toBeDisabled();
+      await expect(card).toContainText(/Coming soon/i);
+    }
   });
 });
