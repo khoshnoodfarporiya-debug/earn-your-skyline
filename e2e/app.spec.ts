@@ -1510,6 +1510,11 @@ test.describe("buying things", () => {
        "Buy" rather than a bare "Open department" row. The guarantee is
        unchanged: opening one takes it off the list of things you can open. */
     await page.getByRole("tab", { name: /^build$/i }).click();
+    /* Premises, departments and equipment share one shelf with tabs. */
+    await page
+      .getByRole("tablist", { name: "What to build" })
+      .getByRole("tab", { name: /Departments/ })
+      .click();
     /* Scoped to the department shelf by its own landmark: premises cards
        also mention departments in their headline ("room for 3 departments"),
        so a text filter would count those too. */
@@ -2905,6 +2910,34 @@ test.describe("purchasing", () => {
     await expect(
       dialog.getByRole("button", { name: /buy for/i }),
     ).toBeDisabled();
+
+    expect(problems).toEqual([]);
+  });
+
+  /*
+   * COMPACT ROWS (owner's request, Nov 2026). A purchase is a short row with
+   * a small picture; the picture full size and the details are one tap away.
+   * The detail view's shortfall is the gap, not the price (it used to say
+   * "You are $980,000 short" of a $980,000 penthouse with cash in the bank).
+   */
+  test("a purchase is a compact row, and its picture opens the full view", async ({
+    page,
+  }) => {
+    const problems = watchConsole(page);
+    await resume(page);
+    await nav(page, /Life/);
+
+    const card = page.getByRole("article", { name: "City penthouse" });
+    const box = await card.boundingBox();
+    expect(box!.height, "a row, not a poster").toBeLessThan(200);
+    const shortOnRow = (await card.getByText(/short$/).first().textContent())!.trim();
+
+    await card.locator("button[aria-hidden]").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByRole("heading", { name: "City penthouse" })).toBeVisible();
+    const pic = await dialog.locator("img").first().boundingBox();
+    expect(pic!.width, "the picture is shown large").toBeGreaterThan(300);
+    await expect(dialog).toContainText(`You are ${shortOnRow}.`);
 
     expect(problems).toEqual([]);
   });

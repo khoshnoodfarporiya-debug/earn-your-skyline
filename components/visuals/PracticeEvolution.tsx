@@ -132,106 +132,121 @@ export function PracticeEvolution({
        * buy and what it costs every week thereafter. Celebrating a progression
        * while hiding its running cost would be the picture selling the player
        * something.
+       *
+       * Folded (Nov 2026): the Premises shop just below sells the same four
+       * buildings with the same prices, so on a phone the open list was the
+       * same information twice, about 800px of it. One tap opens it.
        */}
-      <ol className="divide-y divide-rule-soft border-t border-rule">
-        {LADDER.map((rung, i) => {
-          const owned = rung.id === "network" ? cities > 1 : i <= current;
-          const isCurrent =
-            rung.id === "network" ? false : i === current && cities <= 1;
-          const isNext =
-            !owned &&
-            (rung.id === "network" ? current >= 1 : i === current + 1);
-          const facility =
-            rung.id === "network" ? null : FACILITY_BY_ID.get(rung.id as never);
+      <details className="group border-t border-rule">
+        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 text-[12.5px] text-ink-soft transition hover:text-ink [&::-webkit-details-marker]:hidden">
+          Every stage, with what it costs
+          <span aria-hidden className="transition group-open:rotate-180">
+            ▾
+          </span>
+        </summary>
+        <ol className="divide-y divide-rule-soft border-t border-rule">
+          {LADDER.map((rung, i) => {
+            const owned = rung.id === "network" ? cities > 1 : i <= current;
+            const isCurrent =
+              rung.id === "network" ? false : i === current && cities <= 1;
+            const isNext =
+              !owned &&
+              (rung.id === "network" ? current >= 1 : i === current + 1);
+            const facility =
+              rung.id === "network"
+                ? null
+                : FACILITY_BY_ID.get(rung.id as never);
 
-          return (
-            <li
-              key={rung.id}
-              aria-current={isCurrent ? "step" : undefined}
-              className={`px-4 py-3 ${isCurrent ? "bg-clinical-tint" : ""}`}
-            >
-              <div className="flex items-start gap-3">
-                <span
-                  className={`mt-0.5 shrink-0 ${
-                    isCurrent
-                      ? "text-clinical"
-                      : owned
-                        ? "text-ink-soft"
-                        : "text-ink-faint"
-                  }`}
-                >
-                  <MedIcon name={rung.icon} className="h-5 w-5" />
-                </span>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                    <p
-                      className={`text-[13.5px] font-semibold ${owned ? "text-ink" : "text-ink-faint"}`}
-                    >
-                      {rung.label}
-                    </p>
-                    {/* The state as a word, always. The tint agrees with it
-                        rather than carrying it. */}
-                    <p
-                      className={`t-label ${
-                        isCurrent
-                          ? "text-clinical"
-                          : owned
-                            ? "text-ink-soft"
-                            : isNext
-                              ? "text-gold"
-                              : "text-ink-faint"
-                      }`}
-                    >
-                      {isCurrent
-                        ? "Where you are"
+            return (
+              <li
+                key={rung.id}
+                aria-current={isCurrent ? "step" : undefined}
+                className={`px-4 py-3 ${isCurrent ? "bg-clinical-tint" : ""}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`mt-0.5 shrink-0 ${
+                      isCurrent
+                        ? "text-clinical"
                         : owned
-                          ? "Built"
-                          : isNext
-                            ? "Next"
-                            : "Later"}
+                          ? "text-ink-soft"
+                          : "text-ink-faint"
+                    }`}
+                  >
+                    <MedIcon name={rung.icon} className="h-5 w-5" />
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                      <p
+                        className={`text-[13.5px] font-semibold ${owned ? "text-ink" : "text-ink-faint"}`}
+                      >
+                        {rung.label}
+                      </p>
+                      {/* The state as a word, always. The tint agrees with it
+                        rather than carrying it. */}
+                      <p
+                        className={`t-label ${
+                          isCurrent
+                            ? "text-clinical"
+                            : owned
+                              ? "text-ink-soft"
+                              : isNext
+                                ? "text-gold"
+                                : "text-ink-faint"
+                        }`}
+                      >
+                        {isCurrent
+                          ? "Where you are"
+                          : owned
+                            ? "Built"
+                            : isNext
+                              ? "Next"
+                              : "Later"}
+                      </p>
+                    </div>
+
+                    <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
+                      {rung.unlocks}
                     </p>
+
+                    {facility && (
+                      <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
+                        <Fact label="Slots" value={`${facility.slots}`} />
+                        <Fact
+                          label="Departments"
+                          value={`${facility.departmentSlots}`}
+                        />
+                        <Fact label="To buy" value={money(facility.cost)} />
+                        <Fact
+                          label="Every week"
+                          value={money(facility.upkeep)}
+                          caution
+                        />
+                      </dl>
+                    )}
+
+                    {isNext && facility && (
+                      <p className="mt-1.5 text-[12px] text-gold">
+                        {cash >= facility.cost
+                          ? "Affordable now, at Lyon prices. Property costs more in richer markets."
+                          : `${money(facility.cost - cash)} short at Lyon prices.`}
+                      </p>
+                    )}
+                    {isNext && !facility && (
+                      <p className="mt-1.5 text-[12px] text-gold">
+                        Take a licence and build in a second market. Staff
+                        spread across the network; your own hours stay where you
+                        are.
+                      </p>
+                    )}
                   </div>
-
-                  <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                    {rung.unlocks}
-                  </p>
-
-                  {facility && (
-                    <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
-                      <Fact label="Slots" value={`${facility.slots}`} />
-                      <Fact
-                        label="Departments"
-                        value={`${facility.departmentSlots}`}
-                      />
-                      <Fact label="To buy" value={money(facility.cost)} />
-                      <Fact
-                        label="Every week"
-                        value={money(facility.upkeep)}
-                        caution
-                      />
-                    </dl>
-                  )}
-
-                  {isNext && facility && (
-                    <p className="mt-1.5 text-[12px] text-gold">
-                      {cash >= facility.cost
-                        ? "Affordable now, at Lyon prices. Property costs more in richer markets."
-                        : `${money(facility.cost - cash)} short at Lyon prices.`}
-                    </p>
-                  )}
-                  {isNext && !facility && (
-                    <p className="mt-1.5 text-[12px] text-gold">
-                      Take a licence and build in a second market. Staff spread
-                      across the network; your own hours stay where you are.
-                    </p>
-                  )}
                 </div>
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      </details>
     </section>
   );
 }
