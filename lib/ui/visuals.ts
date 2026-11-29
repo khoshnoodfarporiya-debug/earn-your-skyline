@@ -142,17 +142,17 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
   founder_acquihire: eventScene(
     "event-founder-acquihire",
     "Acquisition",
-    "Two relaxed executives across a glass-walled meeting table from a small start-up team sitting close together.",
+    "Two executives at ease at one end of a long boardroom table, a small start-up team sitting close together across from them, city towers beyond.",
   ),
   founder_cloudbill: eventScene(
     "event-founder-cloudbill",
     "Infrastructure",
-    "A founder alone at night with head in hand, a laptop chart spiking upward and a server cabinet glowing behind.",
+    "A founder alone at night, chin in hand, staring at a laptop chart climbing steeply, a server cabinet glowing behind.",
   ),
   founder_enterprise: eventScene(
     "event-founder-enterprise",
     "Customers",
-    "Two young founders presenting from a laptop to a row of procurement managers in a large boardroom.",
+    "A row of procurement managers down a long boardroom table, watching two young founders present from a laptop at the far end.",
   ),
   founder_bridge: eventScene(
     "event-founder-bridge",
@@ -162,12 +162,12 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
   pol_whip: eventScene(
     "event-pol-whip",
     "The party",
-    "A party whip leaning in to speak quietly to a younger politician in a wood-panelled parliamentary corridor.",
+    "A party whip pressing a point on a younger politician clutching a folder, in a busy wood-panelled parliamentary corridor.",
   ),
   pol_crisis: eventScene(
     "event-pol-crisis",
     "The ward",
-    "Residents and council workers in hi-vis on a flooded terraced street at dusk, a politician among them.",
+    "A politician in wellingtons listening to an upset resident on a flooded terraced street at dusk, neighbours carrying belongings past sandbags.",
   ),
   pol_donor: eventScene(
     "event-pol-donor",
@@ -177,7 +177,7 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
   pol_defection: eventScene(
     "event-pol-defection",
     "The party",
-    "Two politicians talking quietly at a corner table in a pub's back room after closing time.",
+    "Two politicians talking quietly over pints at a table in a pub's back room after closing time.",
   ),
   arch_value: eventScene(
     "event-arch-value",
@@ -197,7 +197,7 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
   arch_spouse: eventScene(
     "event-arch-spouse",
     "Client",
-    "A client's partner leaning over plans on a kitchen table, pointing at the stair while the client looks on.",
+    "A client's partner leaning over plans on a kitchen table, pointing at the drawing with a pen, while the client and the architect look on.",
   ),
   eng_odd: eventScene(
     "event-eng-odd",
@@ -217,7 +217,7 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
   eng_rush: eventScene(
     "event-eng-rush",
     "Orders",
-    "A small team standing around a single crate on a loading dock at dawn, an empty lorry trailer waiting.",
+    "A small team in work jackets around a single crate on a loading dock at dawn, a forklift and an open lorry trailer waiting.",
   ),
 };
 
