@@ -79,6 +79,16 @@ is handed to you, and nothing is permanent unless you keep working.
 
 ## 7. The logo: what it has to do
 
+**Decided 29 Nov 2026: "Ascent".** Five towers stepping up like a rising
+chart; the tallest is gold, lit, with a spire, on a gold ground line. Chosen
+by the owner from three hand-drawn options (Ascent, Deco tower, Sunrise),
+replacing the generated "lit window" mark, which the owner felt looked
+AI-made. Its geometry is `lib/ui/logo.ts`; the game draws it inline
+(`components/brand/LogoMark.tsx`); `npm run build:brand` makes every icon,
+the in-app mark files and the link-preview card from the same shapes. The
+name beside it stays real text in the display face. The notes below are the
+brief it was drawn to.
+
 - **Read at 16px** (a browser tab) and **at 180px** (an iPhone home-screen
   icon), on dark and on light.
 - **Be a real vector (SVG) drawing,** not an image-model raster. Image models

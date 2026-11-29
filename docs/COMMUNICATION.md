@@ -163,9 +163,14 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.12: a compact shop
-  (session-log entry "a compact shop"). Not released yet.
-- **`main` = v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
+- **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
+  Close on an iPhone (session-log entry "getting out of the phone"), a
+  loading screen and the new "Ascent" logo (session-log entry "a loading
+  screen and the new logo"). Not released yet.
+- **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
+  `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
+  compact shop's tests").
+- **v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
   `b6b9c3b`): 22 redrawn scenes (session-log entry "the v2 artwork").
 - **v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
   `8ebed69`; session-log entry "release 0.9.0-beta.10"): the iPhone fixes
@@ -1480,6 +1485,22 @@ tall (16 screens), Staff about 4,100px, Life about 3,900px.
   shortfall equals the row's).
 - **Version 0.9.0-beta.12** with three "What's new" lines.
 
+### 29 Nov 2026 — Claude (Claude Code): getting out of the phone
+
+Branch `feature/phone-exit`. The owner reported that on the iPhone, inside
+Messages, there was no way back to the game. Cause: on a phone the in-game
+phone (`components/phone/Phone.tsx`) is a full-screen sheet, and the
+installed game runs under the iPhone's status bar (`viewport-fit=cover`,
+`black-translucent`). The sheet's status bar (`PhoneShell.tsx`), which holds
+Home and Close, had no top inset, so both buttons sat under the clock and
+the Dynamic Island, where iOS takes the taps; they were also 32px. The bar
+now pads by `max(0.25rem, env(safe-area-inset-top))` and both buttons are
+44px. Every other full-screen panel is a bottom sheet and was not affected.
+New test: "from inside an app, Home and Close are full-size and work".
+Checked in Chromium, which reports no inset, so the real proof is the
+owner's iPhone. Version 0.9.0-beta.13.
+
+
 
 ### 29 Nov 2026 — Claude (Claude Code): the compact shop's tests
 
@@ -1496,3 +1517,49 @@ as well as the gap, and a department's coverage word ("Thin") is its own
 text again. Full suite: 429 passed, 1 skipped, 0 failed (read from the
 totals, not the last line). Lesson for every assistant: read the `failed`
 total, not only the last line of Playwright's output.
+
+### 29 Nov 2026 — Claude (Claude Code): a loading screen and the new logo
+
+Branch `feature/loading-logo` (on top of `feature/phone-exit`; both are
+0.9.0-beta.13). The owner asked for a loading screen ("when I tap on my
+phone, there isn't a loading screen") and a new logo that does not look
+AI-made, then chose, from Claude's questions: logo drawn by hand; the look
+"premium city game" (same navy and gold, more game-like); the Solicitor as
+the next career to deepen; quick wins first. Of three hand-drawn marks
+(Ascent, Deco tower, Sunrise) the owner picked **Ascent**.
+
+- **The logo.** Geometry in `lib/ui/logo.ts` (`logoRects`, `logoSvg`);
+  `components/brand/LogoMark.tsx` draws it inline (sharp at any size;
+  `rise` grows the towers for the loading screen); `BrandLockup` uses it
+  instead of `logo-mark-256.webp`.
+- **The icons.** New `npm run build:brand` (`scripts/build-brand.ts`)
+  writes the master `art-source/branding/ascent-mark.svg`, `app/icon.png`,
+  `app/apple-icon.png` (square: iOS rounds it), the manifest icons (the
+  maskable one drawn inside the 40% safe circle), `logo-mark-64/128/256.webp`
+  and `app/opengraph-image.png`. The old lit-window pipeline was removed from
+  `build-purchase-art.ts`, so `build:art` can no longer bring the old mark
+  back; the engine check on brand masters now looks for `ascent-mark.svg`.
+  `lit-window-mark.svg` stays in `art-source/branding` as history.
+- **The loading screen** (`components/brand/LoadingScreen.tsx`, styles
+  `.logo-rise`, `.loading-name`, `.loading-bar` in `globals.css`, still under
+  reduced motion). `app/page.tsx` renders it over the game until the profile
+  and save are read; it is in the server HTML, so it is the first frame. On
+  the first open of a tab it stays at least `SPLASH_MIN_MS` (1100ms, the
+  length of the animation) and fades; later opens wait only for loading.
+  "First open" is read once at mount: React's development double effect made
+  the second run see the flag the first had just written. The screens are a
+  plain function call (`screens()`), not a nested component, which would have
+  remounted the game on every render. Measured: about 1.9s from tap on a
+  first open in development, then the front door.
+- **Test:** "the game opens on a loading screen, then the front door"
+  (`e2e/account.spec.ts`).
+
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.12
+
+The owner said "check and merge it". PR 15 (`beta` into `main`), after the
+test fixes: verify (11m), balance and Vercel's preview passed. Merged with a
+merge commit, `b4e1357`; tag `v0.9.0-beta.12` pushed; `main` and `beta`
+synced; Vercel's production deploy of `b4e1357` is READY. beta.13 (loading
+screen, logo, phone exit) waited on its branch; its full suite: 433 passed,
+1 skipped, 0 failed.
+

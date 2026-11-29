@@ -8,6 +8,7 @@ import { clearRun, loadRun, saveRun } from "@/lib/game/save";
 import { CareerSelect } from "@/components/CareerSelect";
 import { Game } from "@/components/Game";
 import { AccountGate } from "@/components/AccountGate";
+import { LoadingScreen } from "@/components/brand/LoadingScreen";
 import {
   localAccountStore,
   readActive,
@@ -114,8 +115,50 @@ export default function Page() {
     setRun(null);
   }, [orphaned]);
 
-  if (!ready) return <div className="min-h-screen" />;
+  /*
+   * THE LOADING SCREEN stays up until the profile and save are read, and for
+   * at least SPLASH_MIN_MS on the first open of a visit, so it reads as a
+   * splash rather than a flicker; then it fades. Later visits to the page in
+   * the same tab do not wait.
+   */
+  const [splash, setSplash] = useState<"on" | "leaving" | "off">("on");
+  const [shownAt] = useState(() => Date.now());
+  /* Read once, at mount: an effect may run twice (React's development
+     check), and a flag written by the first run must not cut the second
+     short. On the server there is no storage, which reads as a first open. */
+  const [firstOpen] = useState(() => {
+    try {
+      return window.sessionStorage.getItem(SPLASH_SEEN_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.sessionStorage.setItem(SPLASH_SEEN_KEY, "1");
+    } catch {
+      /* Storage blocked: every open shows it in full, which is harmless. */
+    }
+    const wait = firstOpen ? Math.max(0, SPLASH_MIN_MS - (Date.now() - shownAt)) : 0;
+    const leave = window.setTimeout(() => setSplash("leaving"), wait);
+    const gone = window.setTimeout(() => setSplash("off"), wait + 320);
+    return () => {
+      window.clearTimeout(leave);
+      window.clearTimeout(gone);
+    };
+  }, [ready, shownAt, firstOpen]);
 
+  return (
+    <>
+      {ready && screens()}
+      {splash !== "off" && <LoadingScreen leaving={splash === "leaving"} />}
+    </>
+  );
+
+  /* A plain function, not a component: a component declared in here would be
+     a new type on every render and remount the whole game each time. */
+  function screens() {
   /* The front door. Nothing behind it renders until somebody is signed in. */
   if (!playerId) return <AccountGate onSignedIn={onSignedIn} />;
 
@@ -153,4 +196,10 @@ export default function Page() {
       }}
     />
   );
+  }
 }
+
+/** How long the loading screen stays up, at least, on the first open. */
+/* Long enough for the towers to rise and the name to settle (about 1.05s). */
+const SPLASH_MIN_MS = 1100;
+const SPLASH_SEEN_KEY = "career-tycoon:splash-seen:v1";

@@ -878,7 +878,51 @@ details[open] > .fold-body {
   animation: node-pulse 1.1s ease-out 2 both;
 }
 
+/* The loading screen (components/brand/LoadingScreen.tsx): the towers of
+   the mark grow up from the ground one after another, the name settles, and
+   a gold line runs underneath. */
+@keyframes logo-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.logo-rise {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: logo-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes loading-name {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.loading-name {
+  animation: loading-name 0.5s ease-out 0.55s both;
+}
+@keyframes loading-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.loading-bar {
+  animation: loading-bar 1.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .logo-rise,
+  .loading-name,
+  .loading-bar,
   .rise,
   .card-open,
   .city-twinkle,
