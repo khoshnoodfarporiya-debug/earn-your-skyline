@@ -313,28 +313,99 @@ export function Game({
     setTourStep(0);
   };
   const workSection = sectionsFor(state.careerId)[1];
+  /*
+   * THE TOUR'S STEPS (longer since 29 Nov 2026: the owner found six one-line
+   * steps taught nothing). Every sentence is either this career's own words
+   * (its objective, its activities' labels, its mentor's lines) or a rule
+   * every career's engine applies, so the tour never promises a mechanic
+   * that is not there. Order: who and what for, the numbers, the week, the
+   * plans, what to focus on, the commit, then the review and where to go.
+   */
+  const plannedLines = Object.entries(alloc)
+    .filter(([, n]) => (n ?? 0) > 0)
+    .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+    .map(([id, n]) => {
+      const label = career.actions.find((a) => a.id === id)?.label ?? id;
+      return `${n} × ${label}`;
+    });
   const tourSteps: TourStep[] = mentor
     ? [
-        { text: `I'm ${mentor.name}. ${mentor.lines[0]}` },
-        { target: "status", text: "Your cash, what you still owe, and how close you are to your goal." },
-        { target: "plan", text: `A week is ${budget} blocks of time. I've planned this one for you.` },
-        { target: "choices", text: "Want a different week? Tap another plan, or change it yourself below." },
+        {
+          title: `Hi, I'm ${mentor.name}`,
+          text: "I've done this job. I'll walk you through your first week, one thing at a time. You can go back, or skip, whenever you like.",
+        },
+        {
+          target: "status",
+          title: "What you're playing for",
+          text: career.objective(state).text,
+        },
+        {
+          target: "status",
+          title: "Your numbers",
+          text: "This strip stays at the top of every screen.",
+          points: [
+            "Cash is what you can spend right now. Every week some of it goes on fixed costs, even in a quiet week.",
+            "What you owe is part of your goal: clear it and keep growing.",
+            "Burnout rises with work and falls with rest. The higher it gets, the worse you do the job.",
+          ],
+        },
+        {
+          target: "plan",
+          title: `A week is ${budget} blocks of your time`,
+          text: plannedLines.length
+            ? "I've planned this one for you. Each block is one thing you do this week:"
+            : "Each block is one thing you do this week. Put them into the activities below.",
+          points: plannedLines.length ? plannedLines.slice(0, 5) : undefined,
+        },
+        {
+          target: "choices",
+          title: "Other ways to spend the week",
+          text: "One tap swaps the whole plan:",
+          points: [
+            "Steady week: a balance of work and rest. Good most weeks.",
+            (state.careerId === "politician" ? "Campaign hard" : "Push for money") + ": more work, more to show for it, more burnout.",
+            "Invest in growth: time on getting better, less money now.",
+            "Rest up: when burnout is high, this brings it down.",
+          ],
+        },
+        {
+          title: "The one rule of this job",
+          text: career.distinctRule,
+        },
+        {
+          title: "What to focus on",
+          text: mentor.lines[1],
+          points: mentor.focus,
+        },
         {
           target: "commit",
-          text: "Happy with it? Commit the week and see what happens.",
+          title: "Play the week",
+          text: "Happy with the plan? Commit the week. It plays out, and you see exactly what happened.",
           waitFor: "Tap Commit week",
+        },
+        {
+          title: "That was your first week",
+          text: "The review you just read is how you learn this job. Every week, look at what changed and why.",
+          points: [mentor.lines[2], "Your next week is already planned. Change it if the review showed you a problem."],
+        },
+        {
+          title: "Whenever you need me",
+          text: "My advice stays under \"Advice from\" on the Week screen, with \"Show me around again\" to replay this tour.",
         },
         ...(workSection
           ? [
               {
                 target: `nav-${workSection.id}`,
-                text: `Between weeks, ${workSection.label} is where you buy, hire and build. Then come back to Week and plan the next one.`,
+                title: `${workSection.label}: where you grow`,
+                text: `Between weeks, ${workSection.label} is where you buy, hire and build. Have a look, then come back to Week and plan the next one.`,
               },
             ]
           : []),
       ]
     : [];
-  const COMMIT_STEP = 4;
+  /* The step that waits for the commit; the steps after it happen once the
+     week has played. */
+  const COMMIT_STEP = tourSteps.findIndex((t) => t.waitFor);
   /* The commit step waits for the commit itself: the week moving on. */
   useEffect(() => {
     if (tourStep === COMMIT_STEP && tourWeek.current !== null && state.week > tourWeek.current) {
@@ -485,6 +556,12 @@ export function Game({
             step={tourStep}
             onNext={() =>
               tourStep + 1 < tourSteps.length ? setTourStep(tourStep + 1) : endTour()
+            }
+            /* Back, except onto the commit step once the week has played. */
+            onBack={
+              tourStep > 0 && tourStep !== COMMIT_STEP + 1
+                ? () => setTourStep(tourStep - 1)
+                : undefined
             }
             onSkip={endTour}
           />

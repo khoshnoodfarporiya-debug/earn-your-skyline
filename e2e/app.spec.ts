@@ -6902,8 +6902,7 @@ test.describe("guidance in every career", () => {
 
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText("Luc Moreau");
-    await expect(bubble).toContainText(/oldest usable stock first/i);
-    await expect(bubble).toContainText("1 of 6");
+    await expect(bubble).toContainText("1 of 11");
     /* One teaching voice at a time: the week's lesson waits. */
     const lesson = page.getByRole("heading", {
       name: /A week is six blocks, and the food is already ageing/i,
@@ -6911,15 +6910,33 @@ test.describe("guidance in every career", () => {
     await expect(lesson).toHaveCount(0);
 
     const next = bubble.getByRole("button", { name: /^Next$/ });
-    for (const n of [2, 3, 4, 5]) {
+    /* It teaches, in order: the goal, the numbers, the week, the plans, the
+       career's rule, and what to focus on, before the commit. */
+    const seen: string[] = [];
+    for (let n = 2; n <= 8; n++) {
       await next.click();
-      await expect(bubble).toContainText(`${n} of 6`);
+      await expect(bubble).toContainText(`${n} of 11`);
+      seen.push((await bubble.textContent()) ?? "");
     }
+    const all = seen.join(" ");
+    expect(all).toMatch(/What you're playing for/);
+    expect(all).toMatch(/A week is (6|six) blocks of your time/i);
+    expect(all).toMatch(/constraint is spoilage/i);
+    expect(all).toMatch(/What to focus on/);
+    expect(all).toMatch(/Prep/);
+    /* Back re-reads the step before. */
+    await bubble.getByRole("button", { name: /^Back$/ }).click();
+    await expect(bubble).toContainText("7 of 11");
+    await next.click();
     /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
     await commitButton(page).click();
     await dismissReview(page);
-    await expect(bubble).toContainText("6 of 6");
+    await expect(bubble).toContainText("9 of 11");
+    await expect(bubble).toContainText(/That was your first week/);
+    await next.click();
+    await next.click();
+    await expect(bubble).toContainText("11 of 11");
     await bubble.getByRole("button", { name: /^Done$/ }).click();
     await expect(bubble).toHaveCount(0);
     /* The "a week is six blocks" lesson does not come back afterwards: the
@@ -6975,7 +6992,7 @@ test.describe("guidance in every career", () => {
     await card.click();
     await card.click();
     await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
-    await expect(page.locator(".tour-bubble")).toContainText("1 of 6");
+    await expect(page.locator(".tour-bubble")).toContainText(/^.*1 of \d+/);
   });
 
   test("the tour can be started again from the mentor's advice", async ({ page }) => {
@@ -6989,7 +7006,7 @@ test.describe("guidance in every career", () => {
     await openFold(page, /^Advice from Luc Moreau/);
     await page.getByRole("button", { name: /^Show me around again$/ }).click();
     const bubble = page.locator(".tour-bubble");
-    await expect(bubble).toContainText("1 of 6");
+    await expect(bubble).toContainText(/1 of \d+/);
     await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
     await expect(bubble).toHaveCount(0);
   });
@@ -7769,6 +7786,34 @@ test.describe("installing on an iPhone", () => {
     await here.getByRole("button", { name: /^Replace what's here$/ }).click();
     await page.getByRole("button", { name: /continue your run/i }).click();
     await expect(page.getByText(/Week 2/).first()).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+});
+
+/**
+ * CHOOSING A CAREER (owner's request, Nov 2026: the cards were too big and
+ * too much to read to help anyone choose). Each career is a short row with
+ * one line on who it suits; the first tap opens a few lines more and the way
+ * on, the second goes to where you start.
+ */
+test.describe("choosing a career", () => {
+  test("careers are short rows, and a tap opens just enough to choose", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const chef = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    const closed = await chef.boundingBox();
+    expect(closed!.height, "a row, not a poster").toBeLessThan(140);
+    await expect(chef).toContainText(/^.*Good if you like/);
+    await expect(chef).not.toContainText(/Choose where/i);
+
+    await chef.click();
+    await expect(chef).toHaveAttribute("aria-pressed", "true");
+    await expect(chef).toContainText(/Choose where/i);
+    /* One thing that helps and one that hurts, not six. */
+    await expect(chef.locator("li")).toHaveCount(2);
+
+    await chef.click();
+    await expect(page.getByRole("button", { name: /^Begin in / }).first()).toBeVisible();
     expect(problems).toEqual([]);
   });
 });

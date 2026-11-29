@@ -166,7 +166,9 @@ touched. Run the browser tests when you change a screen.
 - **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
   Close on an iPhone (session-log entry "getting out of the phone"), a
   loading screen and the new "Ascent" logo (session-log entry "a loading
-  screen and the new logo"). Not released yet.
+  screen and the new logo"); v0.9.0-beta.14, a shorter career choice
+  (session-log entry "a shorter career choice"); and v0.9.0-beta.15, a
+  longer tutorial (session-log entry "a real tutorial"). Not released yet.
 - **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
   `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
   compact shop's tests").
@@ -1562,4 +1564,53 @@ merge commit, `b4e1357`; tag `v0.9.0-beta.12` pushed; `main` and `beta`
 synced; Vercel's production deploy of `b4e1357` is READY. beta.13 (loading
 screen, logo, phone exit) waited on its branch; its full suite: 433 passed,
 1 skipped, 0 failed.
+
+### 29 Nov 2026 — Claude (Claude Code): a shorter career choice
+
+Branch `feature/career-choice`. The owner: the career details were "too
+much" and "too big", and would confuse players rather than help them choose.
+
+- **The row** (`components/CareerSelect.tsx`). An 76px cover (84px from
+  `sm`), the name, the difficulty, START HERE on the Chef, and one line on
+  who it suits; a chevron turns when it is open. Still one `<button>` per
+  career named "Open <career>", with `aria-pressed` and the same two taps
+  (open, then on to where), so every existing test held.
+- **Opened**: the situation (`tagline`), one advantage and one risk (the
+  first of each), and "Choose where →". The other four bullets and the rule
+  paragraph no longer show here; they are still in `CAREER_PREVIEWS`.
+- **New copy**: `pitch` on `CareerPreview` (`lib/game/careers/index.ts`),
+  one "Good if you like…" line per career, each a plain reading of that
+  career's own rule, kept to two lines at 375px.
+- **Result at 375px:** the career screen from about 1,750px to 1,030px.
+- **Test:** "careers are short rows, and a tap opens just enough to choose".
+- **Version 0.9.0-beta.14.**
+
+### 29 Nov 2026 — Claude (Claude Code): a real tutorial
+
+Branch `feature/tutorial` (on top of `feature/career-choice`). The owner:
+"right now we have 6 steps, and from there I haven't learned anything"; the
+tutorial should say what to do and what to focus on.
+
+- **Eleven steps** (`tourSteps` in `components/Game.tsx`): who the mentor
+  is; what you are playing for (the career's own `objective(state).text`);
+  your numbers (cash and fixed costs, what you owe, burnout); a week is N
+  blocks, listing this week's planned blocks by their real labels; the other
+  plans (with "Campaign hard" for the Politician); the one rule of this job
+  (`distinctRule`); what to focus on (the mentor's first move plus three
+  focus points); the commit (waits for it); after the week, how to read the
+  review (the mentor's review line); where the advice and "Show me around
+  again" live; and the career's work tab. `COMMIT_STEP` is now the index of
+  the step that waits, not a constant.
+- **The bubble** (`components/onboarding/GuidedTour.tsx`): `TourStep` gains
+  `title` and `points`; a Back button (not onto the commit once the week has
+  played); 380px wide; it scrolls rather than run off a short screen.
+- **New content:** `focus` on every mentor (`lib/ui/mentors.ts`): week one,
+  weeks two and three, and every week. Each names the career's real
+  activities and restates a rule its engine applies (the Physician's burnout
+  65 and three lost claims, the Chef's spoilage, settlement fees, runway,
+  polling day, staged fees, latent faults).
+- **Tests:** "a new run is shown around by its mentor, once" now walks 11
+  steps, checks the goal, the week, the rule, the focus and Back; the others
+  accept any step count.
+- **Version 0.9.0-beta.15.**
 
