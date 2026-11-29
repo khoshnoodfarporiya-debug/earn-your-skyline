@@ -162,7 +162,8 @@ touched. Run the browser tests when you change a screen.
   the language system (branch `feature/settings`, session-log entry
   "settings: a light theme and languages"); your name and your people
   (branch `feature/life-layer`, session-log entry "your name and your
-  people"). Not released yet.
+  people"); clearer conversations (branch `feature/conversations`,
+  session-log entry "clearer conversations"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1807,4 +1808,39 @@ asked whether they carry over between careers: "No, per career".
   `openFold` now checks and retries: a fold marked `openOnDesktop` opens
   itself just after load, and a click in the same moment closed it again
   (one failure seen on "plain labels over jargon").
+
+### 29 Nov 2026 — Claude (Claude Code): clearer conversations
+
+Branch `feature/conversations`, the fourth piece of the beta.17 batch. The
+owner: make talking to employees and other people "more understandable".
+
+- **What each reply changes.** `lib/ui/replyEffects.ts`: `effectChips`
+  turns a reply's `PostEffect` into labels ("Trust +2", "Scrutiny +6"),
+  green when good, red when bad (scrutiny and burnout going up are bad).
+  Standing uses the career's own word (Reviews, Standing, Profile…). Read
+  from the effect itself, so a label cannot promise what a reply does not
+  do. Shown under every reply in Messages, and under the answer once given.
+- **A card per person.** In `components/phone/MessagesApp.tsx` the face and
+  the name open a card: title and bio for cast members (`career.cast`,
+  matched by name) with Feeling / Trust / Respect and what they remember
+  (`PersonState.recent`); closeness for your family and friend; for other
+  senders, a line on what their role means (journalist: "Assume anything
+  you say may be printed"). Then every message between you and your
+  answers.
+- **Your family and your friend write to you**, in every career
+  (`lib/game/life.ts`, `LifeState.messages`, 10 kept). Family from week 4,
+  friend from week 8, then every 9 weeks, from three authored notes each
+  (Sunday lunch, a birthday, "are you eating?"; drinks, moving flat, "do you
+  remember me?"), and once when someone drifts below 30. Replies move
+  closeness and sometimes burnout. Answered by `runCommand` in the engine
+  (`answerLife`, `readLife`), not by each career. The phone badge, the
+  Messages badge and "Waiting for you" count them.
+- **Checks:** engine checks for all seven careers (they write by week 10,
+  answering moves closeness by the reply's amount, answered once, opening
+  reads them, saves load) and for the labels; browser test "messages show
+  what each reply changes, and who people are". Balance: all contracts
+  hold (`scripts/cities.ts 12`).
+- **Found, not fixed:** in a Physician run several senders, a competitor
+  among them, send the same line ("Just so you know — you made time for
+  them…"). Listed in WORKING_PLAN.md.
 

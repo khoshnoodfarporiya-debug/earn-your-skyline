@@ -47,13 +47,43 @@ export interface NameChange {
   why: string;
 }
 
+/** What a reply to your family or friend does. */
+export interface LifeReplyEffect {
+  /** Closeness with the person who wrote. */
+  closeness?: number;
+  burnout?: number;
+}
+
+export interface LifeReply {
+  label: string;
+  /** What you said, kept in the thread once chosen. */
+  reply: string;
+  effect: LifeReplyEffect;
+}
+
+/** A message from your family or your friend, in the phone's Messages. */
+export interface LifeMessage {
+  id: string;
+  week: number;
+  from: CircleId;
+  body: string;
+  read: boolean;
+  choices: LifeReply[];
+  answered?: number;
+}
+
 export interface LifeState {
   /** Your name, 0-100. */
   name: number;
   circle: CirclePerson[];
   /** Why your name moved, newest first, at most `LOG_MAX`. */
   log: NameChange[];
+  /** Their messages, newest first, at most `MESSAGES_MAX`. Optional:
+      added after the first version of this layer. */
+  messages?: LifeMessage[];
 }
+
+const MESSAGES_MAX = 10;
 
 const LOG_MAX = 12;
 /** How much of your name is your work; the rest is your people. */
@@ -142,6 +172,16 @@ export function tickLife(s: RunState, alloc: Record<string, number | undefined>)
           ? "Your family has stopped asking when you are coming home. A rest week is time with them."
           : `${p.name} has stopped asking how you are. A rest week is time with them.`,
       );
+      send(life, s.week, p, MISSED[p.id]);
+    }
+  }
+
+  /* And they get in touch on their own, every few weeks. */
+  for (const p of life.circle) {
+    const start = FIRST_MESSAGE[p.id];
+    if (s.week >= start && (s.week - start) % EVERY === 0) {
+      const pool = NOTES[p.id];
+      send(life, s.week, p, pool[Math.floor((s.week - start) / EVERY) % pool.length]);
     }
   }
 
@@ -163,6 +203,153 @@ export function tickLife(s: RunState, alloc: Record<string, number | undefined>)
   s.life = life;
   return lines;
 }
+
+/* ---------------------------------------------------------- messages */
+
+/** A message before it is sent: the friend's name goes in for "{name}". */
+interface Note {
+  key: string;
+  body: string;
+  choices: LifeReply[];
+}
+
+const EVERY = 9;
+const FIRST_MESSAGE: Record<CircleId, number> = { family: 4, friend: 8 };
+
+const NOTES: Record<CircleId, Note[]> = {
+  family: [
+    {
+      key: "lunch",
+      body: "Sunday lunch, if you can get away. Your gran keeps asking after you.",
+      choices: [
+        { label: "I'll be there", reply: "I'll be there. Save me the crispy bits.", effect: { closeness: 12, burnout: -3 } },
+        { label: "Ring them instead", reply: "Can't get away this week. I'll ring on Sunday evening, properly.", effect: { closeness: 5 } },
+        { label: "Not this week", reply: "Not this week. Soon, I promise.", effect: { closeness: -6 } },
+      ],
+    },
+    {
+      key: "birthday",
+      body: "Your dad's birthday is on Saturday. No pressure. (Some pressure.)",
+      choices: [
+        { label: "Go, with a present", reply: "Wouldn't miss it. Don't tell him what I got him.", effect: { closeness: 14, burnout: -2 } },
+        { label: "Send a card", reply: "Card's in the post. Give him a hug from me.", effect: { closeness: 3 } },
+        { label: "Forget to answer", reply: "(You meant to answer. You did not.)", effect: { closeness: -10 } },
+      ],
+    },
+    {
+      key: "eating",
+      body: "We saw your name mentioned somewhere. Very proud. Are you eating?",
+      choices: [
+        { label: "Tell them the truth", reply: "Honestly? Not well. It's a lot at the moment.", effect: { closeness: 9, burnout: -2 } },
+        { label: "Laugh it off", reply: "Eating like a king. Mostly crisps.", effect: { closeness: 4 } },
+        { label: "Leave it on read", reply: "(Seen.)", effect: { closeness: -5 } },
+      ],
+    },
+  ],
+  friend: [
+    {
+      key: "drinks",
+      body: "Drinks on Friday? Everyone's coming. Even you, apparently.",
+      choices: [
+        { label: "Go", reply: "Fine. One drink. (It will not be one drink.)", effect: { closeness: 12, burnout: -3 } },
+        { label: "Join for an hour", reply: "I can do an hour. Order me something.", effect: { closeness: 6, burnout: -1 } },
+        { label: "Can't", reply: "Can't this week. Next time, really.", effect: { closeness: -8 } },
+      ],
+    },
+    {
+      key: "moving",
+      body: "I'm moving flat on Saturday. I will pay in pizza.",
+      choices: [
+        { label: "Help carry boxes", reply: "I'll bring the tape. You're buying two pizzas.", effect: { closeness: 14, burnout: 1 } },
+        { label: "Send a takeaway", reply: "Can't lift a thing this week, but dinner's on me tonight.", effect: { closeness: 5 } },
+        { label: "Say you're busy", reply: "Swamped, sorry. Good luck with the sofa.", effect: { closeness: -7 } },
+      ],
+    },
+    {
+      key: "remember",
+      body: "Saw you're doing well. Do you remember me, or do I need to book an appointment?",
+      choices: [
+        { label: "Call them now", reply: "Ringing you in five minutes. Pick up.", effect: { closeness: 10, burnout: -2 } },
+        { label: "Send a joke back", reply: "My people will call your people.", effect: { closeness: 3 } },
+        { label: "Ignore it", reply: "(You did not reply.)", effect: { closeness: -6 } },
+      ],
+    },
+  ],
+};
+
+/** When someone has drifted far enough to say so. */
+const MISSED: Record<CircleId, Note> = {
+  family: {
+    key: "missed",
+    body: "We haven't heard from you in a while. Is everything all right?",
+    choices: [
+      { label: "Call tonight", reply: "Sorry. I'll call tonight, I mean it.", effect: { closeness: 10 } },
+      { label: "Say you're just busy", reply: "All fine, just busy. You know how it is.", effect: { closeness: 2 } },
+    ],
+  },
+  friend: {
+    key: "missed",
+    body: "Are you alive? Genuine question.",
+    choices: [
+      { label: "Make a plan", reply: "Alive. Barely. Saturday, you and me, no work talk.", effect: { closeness: 10, burnout: -1 } },
+      { label: "Say you're just busy", reply: "Alive and busy. Soon.", effect: { closeness: 2 } },
+    ],
+  },
+};
+
+function send(life: LifeState, week: number, p: CirclePerson, note: Note) {
+  const msg: LifeMessage = {
+    id: `${p.id}-${note.key}-${week}`,
+    week,
+    from: p.id,
+    body: note.body.split("{name}").join(p.name),
+    read: false,
+    choices: note.choices.map((c) => ({ ...c, effect: { ...c.effect } })),
+  };
+  life.messages = [msg, ...(life.messages ?? [])].slice(0, MESSAGES_MAX);
+}
+
+/**
+ * Answer a message from your family or your friend: "messageId|choiceIndex".
+ * Called by the engine's `runCommand` for every career.
+ */
+export function answerLife(s: RunState, arg: string): void {
+  if (!s.life) return;
+  const [id, raw] = arg.split("|");
+  const msg = s.life.messages?.find((m) => m.id === id);
+  if (!msg || msg.answered !== undefined) return;
+  const index = Number(raw);
+  const choice = msg.choices[index];
+  if (!choice) return;
+  const life: LifeState = {
+    ...s.life,
+    circle: s.life.circle.map((p) => ({ ...p })),
+    messages: s.life.messages!.map((m) => (m.id === id ? { ...m, answered: index, read: true } : m)),
+  };
+  const who = life.circle.find((p) => p.id === msg.from);
+  if (who && choice.effect.closeness) {
+    who.closeness = clamp(who.closeness + choice.effect.closeness);
+    if (choice.effect.closeness > 0) {
+      who.lastTime = s.week;
+      who.missed = false;
+    }
+  }
+  if (choice.effect.burnout && isFiniteNumber(s.r.burnout)) {
+    s.r.burnout = Math.max(0, Math.min(100, s.r.burnout + choice.effect.burnout));
+  }
+  s.life = life;
+}
+
+/** Mark their messages read (opening Messages). */
+export function readLife(s: RunState): void {
+  if (!s.life?.messages?.some((m) => !m.read)) return;
+  s.life = { ...s.life, messages: s.life.messages.map((m) => ({ ...m, read: true })) };
+}
+
+export const unreadLife = (s: RunState): number =>
+  (s.life?.messages ?? []).filter((m) => !m.read).length;
+export const awaitingLife = (s: RunState): LifeMessage[] =>
+  (s.life?.messages ?? []).filter((m) => m.answered === undefined);
 
 /** The biggest reason behind a move, in the player's words. */
 function whyMoved(s: RunState, life: LifeState, step: number): string {
@@ -195,6 +382,28 @@ export function validLife(v: unknown): boolean {
         isInt(p.lastTime) &&
         (p.missed === undefined || typeof p.missed === "boolean"),
     ) &&
-    every(v.log, (e) => isObj(e) && isInt(e.week) && isFiniteNumber(e.delta) && isStr(e.why))
+    every(v.log, (e) => isObj(e) && isInt(e.week) && isFiniteNumber(e.delta) && isStr(e.why)) &&
+    (v.messages === undefined ||
+      every(
+        v.messages,
+        (m) =>
+          isObj(m) &&
+          isStr(m.id) &&
+          isInt(m.week) &&
+          oneOf(m.from, CIRCLE_IDS) &&
+          isStr(m.body) &&
+          typeof m.read === "boolean" &&
+          every(
+            m.choices,
+            (c) =>
+              isObj(c) &&
+              isStr(c.label) &&
+              isStr(c.reply) &&
+              isObj(c.effect) &&
+              Object.values(c.effect).every(isFiniteNumber),
+          ) &&
+          (m.answered === undefined ||
+            (isInt(m.answered) && m.answered >= 0 && m.answered < (m.choices as unknown[]).length)),
+      ))
   );
 }

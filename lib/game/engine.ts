@@ -7,7 +7,7 @@ import type {
 } from "./types";
 import { makeRng, weekRng } from "./rng";
 import { driftPeople, initialPerson } from "./people";
-import { tickLife } from "./life";
+import { answerLife, readLife, tickLife } from "./life";
 import { mark } from "./timeline";
 import { takeDue } from "./consequences";
 import {
@@ -271,6 +271,15 @@ export function runCommand(
   cmd: string,
   arg: string,
 ): RunState {
+  /* Your family and your friend: the same in every career, so answered
+     here rather than by each career (lib/game/life.ts). */
+  if (cmd === "answerLife" || cmd === "readLife") {
+    const s = cloneState(state);
+    if (cmd === "answerLife") answerLife(s, arg);
+    else readLife(s);
+    clampResources(career, s);
+    return s;
+  }
   if (!career.command) return state;
   const s = cloneState(state);
   career.command(s, cmd, arg);

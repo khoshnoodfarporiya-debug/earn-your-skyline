@@ -195,7 +195,8 @@ import { CAREER_PREVIEWS, CAREERS } from "../lib/game/careers";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { APP_VERSION, CHANGELOG } from "../lib/version";
 import { THEME_BOOT_SCRIPT, THEME_KEY } from "../lib/ui/theme";
-import { initialLife, lifeOf, tickLife, validLife } from "../lib/game/life";
+import { initialLife, lifeOf, tickLife, validLife, unreadLife } from "../lib/game/life";
+import { effectChips } from "../lib/ui/replyEffects";
 import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
 import { en } from "../lib/i18n/messages/en";
 import { FLAGS } from "../lib/flags";
@@ -17931,6 +17932,44 @@ async function transferChecks() {
   const a = advanceWeek(doctor, base, { clinic: 3 });
   const b = advanceWeek(doctor, { ...base, life: initialLife(base) }, { clinic: 3 });
   check("it draws nothing from the week's dice", a.event?.def.id === b.event?.def.id && a.state.r.cash === b.state.r.cash);
+
+  /* Their messages, answered through the engine in every career. */
+  for (const c of CAREERS) {
+    let s = startRun(c, 99);
+    for (let i = 0; i < 9; i++) s = advanceWeek(c, s, {}).state;
+    const msgs = s.life?.messages ?? [];
+    check(
+      `${c.id}: your family and your friend have written by week 10`,
+      msgs.some((m) => m.from === "family") && msgs.some((m) => m.from === "friend"),
+      msgs.map((m) => m.id).join(),
+    );
+    const fam = msgs.find((m) => m.from === "family")!;
+    const before = s.life!.circle.find((p) => p.id === "family")!.closeness;
+    const after = runCommand(c, s, "answerLife", `${fam.id}|0`);
+    const got = after.life!.messages!.find((m) => m.id === fam.id)!;
+    check(
+      `${c.id}: answering moves closeness by what the reply says`,
+      got.answered === 0 &&
+        after.life!.circle.find((p) => p.id === "family")!.closeness ===
+          Math.min(100, before + (fam.choices[0].effect.closeness ?? 0)),
+    );
+    const twice = runCommand(c, after, "answerLife", `${fam.id}|2`);
+    check(`${c.id}: a message is answered once`, twice.life!.messages!.find((m) => m.id === fam.id)!.answered === 0);
+    check(`${c.id}: opening Messages reads them`, unreadLife(runCommand(c, s, "readLife", "")) === 0 && unreadLife(s) > 0);
+    check(`${c.id}: a save with messages loads`, validLife(after.life));
+  }
+  check(
+    "a reply's labels say what it changes, scrutiny up as bad",
+    JSON.stringify(effectChips("doctor", { trust: 2, scrutiny: 6 })) ===
+      JSON.stringify([
+        { label: "Trust", value: "+2", good: true },
+        { label: "Scrutiny", value: "+6", good: false },
+      ]),
+  );
+  check(
+    "standing takes the career's own word",
+    effectChips("chef", { reputation: 1 })[0]?.label === "Reviews",
+  );
 }
 
 transferChecks().then(() => {

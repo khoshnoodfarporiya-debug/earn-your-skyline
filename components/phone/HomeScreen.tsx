@@ -16,6 +16,7 @@ import {
   unreadMessagesIn,
   unreadNewsIn,
 } from "@/lib/ui/phoneAccess";
+import { lifeOf, unreadLife } from "@/lib/game/life";
 import { Avatar } from "../ui/Avatar";
 import { AppIcon, appAccent } from "./AppIcon";
 import type { PhoneApp, PhoneAppDef } from "./PhoneShell";
@@ -66,10 +67,23 @@ function waitingFor(state: RunState, apps: PhoneAppDef[]): Waiting[] {
   const has = (id: PhoneApp) => apps.some((a) => a.id === id);
   const out: Waiting[] = [];
 
-  const awaiting = awaitingReplyIn(phone);
-  const unreadMsgs = unreadMessagesIn(phone);
+  /* Your family's and friend's messages count too (lib/game/life.ts). */
+  const life = lifeOf(state);
+  const lifeRows = (life.messages ?? []).map((m) => ({
+    from: life.circle.find((p) => p.id === m.from)?.name ?? "Your family",
+    handle: `life-${m.from}`,
+    body: m.body,
+    read: m.read,
+    open: m.answered === undefined,
+  }));
+  const awaiting = [
+    ...awaitingReplyIn(phone),
+    ...lifeRows.filter((m) => m.open),
+  ];
+  const unreadMsgs = unreadMessagesIn(phone) + unreadLife(state);
   if (awaiting.length > 0 || unreadMsgs > 0) {
-    const msg = awaiting[0] ?? phone.messages.find((m) => !m.read)!;
+    const msg =
+      awaiting[0] ?? phone.messages.find((m) => !m.read) ?? lifeRows.find((m) => !m.read)!;
     const n = Math.max(awaiting.length, unreadMsgs);
     out.push({
       key: "messages",

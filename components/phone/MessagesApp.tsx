@@ -1,7 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
+import type { PostEffect } from "@/lib/game/medical/types";
 import { phoneOf, roleLabel } from "@/lib/ui/phoneAccess";
+import { closenessWord, lifeOf, type LifeReplyEffect } from "@/lib/game/life";
+import { personIn, standingOf } from "@/lib/game/people";
+import { getCareer } from "@/lib/game/careers";
+import { effectChips, lifeChips, type EffectChip } from "@/lib/ui/replyEffects";
 import { Avatar } from "../ui/Avatar";
 import { EndOfList } from "./EndOfList";
 
@@ -11,7 +17,43 @@ import { EndOfList } from "./EndOfList";
  * Some carry decisions with real consequences, and those stay open until
  * answered — an unanswered message from a regulator is supposed to sit there
  * making you uncomfortable.
+ *
+ * Clearer since 29 Nov 2026 (owner: talking to people should be "more
+ * understandable"):
+ *   - every reply shows what it changes, read from its effect;
+ *   - a tap on a face or a name opens that person's card: who they are, how
+ *     they feel about you, and everything between you;
+ *   - your family and your old friend write here too, in every career
+ *     (lib/game/life.ts), answered through the engine's `answerLife`.
  */
+
+/** One row of the inbox, from the career's phone or from your people. */
+interface Row {
+  key: string;
+  week: number;
+  from: string;
+  handle: string;
+  /** A short word for who they are. */
+  tag: string;
+  body: string;
+  read: boolean;
+  replies?: { label: string; detail?: string; reply: string; chips: EffectChip[] }[];
+  answered?: number;
+  /** The command and the id that answer it. */
+  answer: (i: number) => [string, string];
+}
+
+const ROLE_HINT: Record<string, string> = {
+  staff: "Works for you. How you treat them travels round the team.",
+  recruiter: "Wants your people, or you. Flattering, and not on your side.",
+  journalist: "Writes about you. Assume anything you say may be printed.",
+  regulator: "Can sanction you. A straight answer is usually the cheap one.",
+  rival: "Competes with you for the same work and the same people.",
+  peer: "In your line of work. Today's favour is next year's referral.",
+};
+
+const level = (n: number) => (n >= 50 ? "High" : n >= 15 ? "Good" : n >= -15 ? "Mixed" : "Low");
+
 export function MessagesApp({
   state,
   dispatch,
@@ -19,72 +61,119 @@ export function MessagesApp({
   state: RunState;
   dispatch: (cmd: string, arg: string) => void;
 }) {
+  const [card, setCard] = useState<string | null>(null);
   const phone = phoneOf(state);
-  const messages = phone?.messages ?? [];
+  const life = lifeOf(state);
 
-  if (messages.length === 0) {
+  const rows: Row[] = [
+    ...(phone?.messages ?? []).map(
+      (msg): Row => ({
+        key: `p-${msg.id}`,
+        week: msg.week,
+        from: msg.from,
+        handle: msg.handle,
+        tag: roleLabel(state.careerId, msg.role),
+        body: msg.body,
+        read: msg.read,
+        replies: msg.choices?.map((c) => ({
+          label: c.label,
+          detail: c.detail,
+          reply: c.reply,
+          chips: effectChips(state.careerId, c.effect as PostEffect),
+        })),
+        answered: msg.answered,
+        answer: (i) => ["answerMessage", `${msg.id}|${i}`],
+      }),
+    ),
+    ...(life.messages ?? []).map((msg): Row => {
+      const who = life.circle.find((p) => p.id === msg.from);
+      const name = who?.name ?? "Your family";
+      return {
+        key: `l-${msg.id}`,
+        week: msg.week,
+        from: name,
+        handle: `life-${msg.from}`,
+        tag: msg.from === "family" ? "Family" : "Old friend",
+        body: msg.body,
+        read: msg.read,
+        replies: msg.choices.map((c) => ({
+          label: c.label,
+          reply: c.reply,
+          chips: lifeChips(c.effect as LifeReplyEffect, msg.from === "family" ? "your family" : name),
+        })),
+        answered: msg.answered,
+        answer: (i) => ["answerLife", `${msg.id}|${i}`],
+      };
+    }),
+  ].sort((a, b) => b.week - a.week);
+
+  if (card) {
+    return (
+      <PersonCard
+        state={state}
+        name={card}
+        rows={rows.filter((r) => r.from === card)}
+        onBack={() => setCard(null)}
+      />
+    );
+  }
+
+  if (rows.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-[14px] leading-relaxed text-ink-soft">
         No messages. People get in touch when something is going unusually well
-        or unusually badly.
+        or unusually badly, and the people close to you every few weeks.
       </p>
     );
   }
 
   return (
     <ul className="divide-y divide-rule/40">
-      {messages.map((msg) => {
-        const pending = msg.choices && msg.answered === undefined;
+      {rows.map((msg) => {
+        const pending = msg.replies && msg.answered === undefined;
         return (
-          <li
-            key={msg.id}
-            className={`px-4 py-3.5 ${!msg.read ? "bg-clinical-tint/40" : ""}`}
-          >
+          <li key={msg.key} className={`px-4 py-3.5 ${!msg.read ? "bg-clinical-tint/40" : ""}`}>
             <div className="flex items-start gap-2.5">
-              {/* Larger than a feed row: a message is a conversation with
-                  one person, and the header is the only place their face is
-                  the subject rather than a label. Unknown senders fall through
-                  to initials — the handle is the only key, so a display name
-                  cannot collide its way into somebody's portrait. */}
-              <Avatar name={msg.from} handle={msg.handle} size={48} />
+              {/* The face and the name open the person's card. */}
+              <button
+                type="button"
+                onClick={() => setCard(msg.from)}
+                className="shrink-0 rounded-full"
+                aria-label={`About ${msg.from}`}
+              >
+                <Avatar name={msg.from} handle={msg.handle} size={48} />
+              </button>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-[14.5px] font-semibold text-ink">
+                  <button
+                    type="button"
+                    onClick={() => setCard(msg.from)}
+                    className="text-left text-[14.5px] font-semibold text-ink underline-offset-2 hover:underline"
+                  >
                     {msg.from}
-                  </span>
+                  </button>
                   <span className="sign rounded-sm bg-card px-1.5 py-0.5 text-[11.5px] text-ink-faint">
-                    {roleLabel(state.careerId, msg.role)}
+                    {msg.tag}
                   </span>
-                  <span className="num text-[12px] text-ink-faint">
-                    wk {msg.week}
-                  </span>
-                  {!msg.read && (
-                    <span className="sign text-[11.5px] text-clinical">
-                      New
-                    </span>
-                  )}
+                  <span className="num text-[12px] text-ink-faint">wk {msg.week}</span>
+                  {!msg.read && <span className="sign text-[11.5px] text-clinical">New</span>}
                 </div>
 
-                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">
-                  {msg.body}
-                </p>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">{msg.body}</p>
 
                 {pending && (
                   <div className="mt-3 space-y-2">
-                    {msg.choices!.map((choice, i) => (
+                    {msg.replies!.map((choice, i) => (
                       <button
                         key={i}
-                        onClick={() =>
-                          dispatch("answerMessage", `${msg.id}|${i}`)
-                        }
+                        onClick={() => dispatch(...msg.answer(i))}
                         className="min-h-[48px] w-full rounded-form border border-rule bg-card px-3 py-2 text-left transition hover:border-clinical hover:bg-clinical-tint"
                       >
-                        <span className="block text-[14px] font-semibold text-ink">
-                          {choice.label}
-                        </span>
-                        <span className="num block text-[12.5px] text-ink-soft">
-                          {choice.detail}
-                        </span>
+                        <span className="block text-[14px] font-semibold text-ink">{choice.label}</span>
+                        {choice.detail && (
+                          <span className="block text-[12.5px] text-ink-soft">{choice.detail}</span>
+                        )}
+                        <Chips chips={choice.chips} />
                       </button>
                     ))}
                   </div>
@@ -93,17 +182,16 @@ export function MessagesApp({
                 {/*
                   Guarded even though the save validator now bounds
                   `answered`: this component renders whatever storage handed
-                  it, and a validator and a component disagreeing about whose
-                  job safety is ends with both wrong. A missing choice renders
-                  nothing rather than crashing the thread.
+                  it. A missing choice renders nothing rather than crashing.
                 */}
-                {msg.choices &&
-                  msg.answered !== undefined &&
-                  msg.choices[msg.answered] && (
-                    <p className="mt-2 border-l-2 border-clinical/60 pl-2.5 text-[13.5px] italic leading-snug text-ink-soft">
-                      {msg.choices[msg.answered].reply}
+                {msg.replies && msg.answered !== undefined && msg.replies[msg.answered] && (
+                  <div className="mt-2 border-l-2 border-clinical/60 pl-2.5">
+                    <p className="text-[13.5px] italic leading-snug text-ink-soft">
+                      {msg.replies[msg.answered].reply}
                     </p>
-                  )}
+                    <Chips chips={msg.replies[msg.answered].chips} />
+                  </div>
+                )}
               </div>
             </div>
           </li>
@@ -113,5 +201,136 @@ export function MessagesApp({
         <EndOfList>Nothing else in your inbox</EndOfList>
       </li>
     </ul>
+  );
+}
+
+/** What a reply changes: one small label per number it moves. */
+function Chips({ chips }: { chips: EffectChip[] }) {
+  if (chips.length === 0) {
+    return <span className="mt-1 block text-[12px] text-ink-faint">Changes nothing</span>;
+  }
+  return (
+    <span className="mt-1.5 flex flex-wrap gap-1.5">
+      {chips.map((c) => (
+        <span
+          key={c.label}
+          className={`num rounded-full border px-2 py-px text-[11.5px] ${
+            c.good ? "border-good/40 bg-good-tint text-good" : "border-alarm/40 bg-alarm-tint text-alarm"
+          }`}
+        >
+          {c.label} {c.value}
+          <span className="sr-only">{c.good ? " (good)" : " (bad)"}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * A PERSON'S CARD: who they are, how they feel about you, and everything
+ * between you. For a cast member, their warmth, trust and respect; for your
+ * family or friend, how close you are; for anyone else, what their role means.
+ */
+function PersonCard({
+  state,
+  name,
+  rows,
+  onBack,
+}: {
+  state: RunState;
+  name: string;
+  rows: Row[];
+  onBack: () => void;
+}) {
+  const life = lifeOf(state);
+  const circle = life.circle.find((p) => p.name === name);
+  const def = getCareer(state.careerId)?.cast?.find((d) => d.name === name);
+  const person = def ? personIn(state, def.id) : undefined;
+  const role = (phoneOf(state)?.messages ?? []).find((m) => m.from === name)?.role;
+  const handle = rows[0]?.handle ?? def?.handle ?? name;
+
+  return (
+    <div className="px-4 py-4">
+      <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
+        ← Messages
+      </button>
+      <div className="mt-3 flex items-center gap-3">
+        <Avatar name={name} handle={handle} size={64} />
+        <div className="min-w-0">
+          <h3 className="text-[17px] font-semibold text-ink">{name}</h3>
+          <p className="text-[13px] text-ink-soft">
+            {circle
+              ? circle.id === "family"
+                ? "Your family"
+                : "Your oldest friend"
+              : (def?.title ?? (role ? roleLabel(state.careerId, role) : rows[0]?.tag))}
+          </p>
+        </div>
+      </div>
+
+      {def?.bio && <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">{def.bio}</p>}
+      {!def && !circle && role && ROLE_HINT[role] && (
+        <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">{ROLE_HINT[role]}</p>
+      )}
+
+      {(circle || person) && (
+        <dl className="mt-4 grid grid-cols-3 gap-2">
+          {circle ? (
+            <div className="col-span-3 rounded-form bg-paper px-3 py-2">
+              <dt className="t-label text-ink-faint">How close</dt>
+              <dd className="text-[14px] text-ink">
+                {closenessWord(circle.closeness)} <span className="num text-ink-faint">({circle.closeness})</span>
+              </dd>
+              <dd className="mt-1 text-[12.5px] text-ink-soft">
+                Rest blocks are time with them. Close people ease your burnout.
+              </dd>
+            </div>
+          ) : (
+            person &&
+            (
+              [
+                ["Feeling", standingOf(person)],
+                ["Trust", level(person.trust)],
+                ["Respect", level(person.respect)],
+              ] as const
+            ).map(([k, v]) => (
+              <div key={k} className="rounded-form bg-paper px-3 py-2">
+                <dt className="t-label text-ink-faint">{k}</dt>
+                <dd className="text-[14px] text-ink">{v}</dd>
+              </div>
+            ))
+          )}
+        </dl>
+      )}
+
+      {person && person.recent.length > 0 && (
+        <>
+          <h4 className="t-label mt-4 text-ink-faint">What they remember</h4>
+          <ul className="mt-1.5 space-y-1 text-[13.5px] text-ink-soft">
+            {person.recent.slice(0, 4).map((r, i) => (
+              <li key={i}>
+                <span className="num text-ink-faint">wk {r.week}</span> · {r.text}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <h4 className="t-label mt-4 text-ink-faint">Between you</h4>
+      <ul className="mt-1.5 space-y-2.5">
+        {rows.map((r) => (
+          <li key={r.key} className="rounded-form bg-paper px-3 py-2 text-[13.5px]">
+            <p className="num text-[11.5px] text-ink-faint">wk {r.week}</p>
+            <p className="text-ink-soft">{r.body}</p>
+            {r.replies && r.answered !== undefined && r.replies[r.answered] && (
+              <p className="mt-1 italic text-ink">You: {r.replies[r.answered].reply}</p>
+            )}
+            {r.replies && r.answered === undefined && (
+              <p className="mt-1 text-clinical">Waiting for your answer</p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   unreadMessagesIn,
   unreadNewsIn,
 } from "@/lib/ui/phoneAccess";
+import { unreadLife } from "@/lib/game/life";
 import {
   CHEF_APPS,
   CORE_APPS,
@@ -81,12 +82,13 @@ export function Phone({
   useEffect(() => {
     if (app === "messages" && phone && unreadMessagesIn(phone) > 0)
       dispatch("readMessages", "");
+    if (app === "messages" && unreadLife(state) > 0) dispatch("readLife", "");
     if (app === "news" && phone && unreadNewsIn(phone) > 0)
       dispatch("readNews", "");
     // dispatch and m are recreated each render; keying on the app and the
     // counts is what actually decides whether anything needs marking.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [app, phone ? unreadMessagesIn(phone) : 0, phone ? unreadNewsIn(phone) : 0]);
+  }, [app, phone ? unreadMessagesIn(phone) : 0, phone ? unreadNewsIn(phone) : 0, unreadLife(state)]);
 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
@@ -176,7 +178,7 @@ export function Phone({
               </p>
             }
             badges={{
-              messages: phone ? unreadMessagesIn(phone) : 0,
+              messages: (phone ? unreadMessagesIn(phone) : 0) + unreadLife(state),
               news: phone ? unreadNewsIn(phone) : 0,
             }}
           >
@@ -185,7 +187,7 @@ export function Phone({
                 state={state}
                 apps={apps}
                 badges={{
-                  messages: phone ? unreadMessagesIn(phone) : 0,
+                  messages: (phone ? unreadMessagesIn(phone) : 0) + unreadLife(state),
                   news: phone ? unreadNewsIn(phone) : 0,
                 }}
                 onOpen={setApp}
