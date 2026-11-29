@@ -29,37 +29,6 @@ export function BuildPanel({
       {/* Environmental progression, directly above the premises it refers to. */}
       <PracticeEvolution m={m} cash={cash} />
 
-      {/*
-       * Premises, as a shelf of illustrated cards.
-       *
-       * The old list carried the same four buildings as text rows. A
-       * regional hospital is the largest purchase in the game and it read
-       * exactly like a checkbox — which is the whole reason this pass
-       * exists.
-       */}
-      <PurchaseShelf
-        state={state}
-        dispatch={dispatch}
-        groups={["facilities"]}
-        title={`Premises · ${Math.round(facilitySlots(m))} slots · ${deptUsed}/${deptMax} departments`}
-      />
-      {/*
-       * Departments, as a shelf of illustrated cards.
-       *
-       * The last purchase in the game still rendered as a text row, and the
-       * one carrying the most state: opening one is a decision about slots,
-       * staffing and equipment at once, and all three can be wrong
-       * independently. The card carries the coverage; the drawer carries the
-       * detail; the model behind both reads `coverageFor`, which is the same
-       * function the resolver calls.
-       */}
-      <PurchaseShelf
-        state={state}
-        dispatch={dispatch}
-        groups={["departments"]}
-        title={`Departments · ${deptUsed}/${deptMax} slots used`}
-      />
-
       {techs < techNeed && (
         <p className="form border border-alarm/30 bg-alarm-tint px-5 py-3 text-[12.5px] leading-relaxed text-alarm">
           Short of technicians — every machine-dependent case is being turned
@@ -67,11 +36,26 @@ export function BuildPanel({
         </p>
       )}
 
+      {/*
+       * Premises, departments and equipment: one shelf, three tabs, compact
+       * rows (Nov 2026). They used to be three shelves of large cards one
+       * after another, about 13,300px of scrolling on a phone. Each tab's
+       * heading carries its own capacity, as each shelf's did. A department
+       * row carries its coverage; the detail panel carries the rest, read
+       * from `coverageFor`, the same function the resolver calls.
+       */}
       <PurchaseShelf
         state={state}
         dispatch={dispatch}
-        groups={["equipment"]}
-        title={`Equipment · ${techs}/${techNeed} technicians`}
+        groups={["facilities", "departments", "equipment"]}
+        tabsLabel="What to build"
+        title={(g) =>
+          g === "facilities"
+            ? `Premises · ${Math.round(facilitySlots(m))} slots · ${deptUsed}/${deptMax} departments`
+            : g === "departments"
+              ? `Departments · ${deptUsed}/${deptMax} slots used`
+              : `Equipment · ${techs}/${techNeed} technicians`
+        }
       />
     </div>
   );

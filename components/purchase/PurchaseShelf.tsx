@@ -45,12 +45,17 @@ export function PurchaseShelf({
   dispatch,
   groups,
   title,
+  tabsLabel,
 }: {
   state: RunState;
   dispatch: (cmd: string, arg: string) => void;
   /** Which categories this shelf shows. */
   groups: PurchaseGroupId[];
-  title?: string;
+  /** A fixed heading, or one per tab (the Build screen's three shops share
+      one shelf, and each tab names its own capacity). */
+  title?: string | ((group: PurchaseGroupId) => string);
+  /** What the tab strip is called, for a screen reader. */
+  tabsLabel?: string;
 }) {
   const shown = purchaseGroups(state, groups);
   const [tab, setTab] = useState<PurchaseGroupId>(groups[0]);
@@ -91,6 +96,7 @@ export function PurchaseShelf({
   const nextKey = useRef(0);
 
   const active = shown.find((g) => g.id === tab) ?? shown[0];
+  const heading = typeof title === "function" ? (active ? title(active.id) : undefined) : title;
 
   const buy = useCallback(
     (item: PurchaseItem) => {
@@ -140,10 +146,10 @@ export function PurchaseShelf({
   if (shown.length === 0) return null;
 
   return (
-    <section className="form overflow-hidden" aria-label={title ?? "Purchases"}>
-      {title && (
+    <section className="form overflow-hidden" aria-label={heading ?? "Purchases"}>
+      {heading && (
         <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
-          <h3 className="sign text-[11.5px] text-ink-soft">{title}</h3>
+          <h3 className="sign text-[11.5px] text-ink-soft">{heading}</h3>
           <span className="num text-[12px] text-ink-soft">
             {active.items.filter((i) => i.owned).length} of{" "}
             {active.items.length} owned
@@ -154,7 +160,7 @@ export function PurchaseShelf({
       {shown.length > 1 && (
         <div
           role="tablist"
-          aria-label={`${title ?? "Purchase"} categories`}
+          aria-label={tabsLabel ?? `${typeof title === "string" ? title : "Purchase"} categories`}
           className="tab-row px-3"
         >
           {shown.map((g) => (
@@ -177,11 +183,13 @@ export function PurchaseShelf({
       </p>
 
       {/*
-       * One column on a phone, two from 640, three from 1024. Deliberately not
-       * four: a 4:3 image at a quarter of 1152px is 270px, and the artwork
-       * stops being the point of the card below about 300.
+       * Compact rows (Nov 2026, the owner's request): a small picture, the
+       * name, the price and one status line, with the full picture and every
+       * detail one tap away in `PurchaseDetail`. The big 4:3 cards made the
+       * Physician's Build screen about 13,300px tall on a phone. One column on
+       * a phone, two from 640, three from 1024.
        */}
-      <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
         {active.items.map((item) => (
           <PurchaseCard
             key={item.id}

@@ -813,7 +813,9 @@ export function purchaseGroups(
 export function purchaseBlocker(item: PurchaseItem): string | null {
   if (item.lock) return item.lock;
   if (item.owned && item.kind !== "facility") return "You already own this.";
-  if (!item.affordable) return `You are ${money(item.price)} short.`;
+  /* The gap, not the price: this said "You are $980,000 short" of a
+     $980,000 penthouse with $433,846 in the bank (found Nov 2026). */
+  if (!item.affordable) return `You are ${money(item.shortfall || item.price)} short.`;
   return null;
 }
 

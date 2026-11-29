@@ -163,11 +163,14 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`main` = v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
+- **`beta` is ahead of `main`** with v0.9.0-beta.12: a compact shop
+  (session-log entry "a compact shop"). Not released yet.
+- **`main` = v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
+  `b6b9c3b`): 22 redrawn scenes (session-log entry "the v2 artwork").
+- **v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
   `8ebed69`; session-log entry "release 0.9.0-beta.10"): the iPhone fixes
   (install card, "Move my progress", the tour that never showed; session-log
-  entry "the iPhone fixes"). `beta` is ahead of it with the v2 artwork
-  (0.9.0-beta.11).
+  entry "the iPhone fixes").
 - **Before that, `main` = v0.9.0-beta.4, released 27 Nov 2026.** Also in
   `main`:
   - the mentor intro, the motion and polish pass, one screen header for
@@ -1436,3 +1439,60 @@ mergeable and clean. Merged with a merge commit, `8ebed69`. Tag
 artwork was kept on `feature/art-v2` until then, so it did not join this
 release. Vercel's production deploy of `8ebed69` is READY.
 
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.11
+
+The owner cleared beta.11 to release. PR 14 (`beta` into `main`): verify
+(12m34s), balance and Vercel's preview passed. Merged with a merge commit,
+`b6b9c3b`; tag `v0.9.0-beta.11` pushed; `main` and `beta` synced. The
+compact shop below was kept on its branch until then. Vercel's production deploy of `b6b9c3b` is READY.
+
+### 29 Nov 2026 — Claude (Claude Code): a compact shop
+
+Branch `feature/compact-shop`, merged into `beta` and pushed. The owner
+asked for the shop to be small rows, with the picture growing and the
+details showing on a tap, instead of big layouts to scroll through. Claude
+measured first: at 375px the Physician's Build screen was about 13,300px
+tall (16 screens), Staff about 4,100px, Life about 3,900px.
+
+- **The row** (`components/purchase/PurchaseCard.tsx`). An 84px picture
+  (96px from `sm`), the name, one line of what it does, the price and the
+  weekly cost, one status line (the most urgent of: now within reach, the
+  lock reason, coverage, how far short, the trade-in, in service/owned),
+  then the action button and "Details". Locked and Prestige are a corner
+  word. Still an `<article>` named by the item with the same button labels,
+  so every existing test held. The picture opens `PurchaseDetail` (already
+  a bottom sheet on a phone with the picture full width), as "Details" does.
+- **The Build screen** (`components/medical/BuildPanel.tsx`). Premises,
+  departments and equipment are one `PurchaseShelf` with tabs ("What to
+  build"); each tab's heading keeps its capacity (`title` may now be a
+  function of the tab). The technician warning stays above it. The stage
+  list under the practice picture (`PracticeEvolution`) is folded behind
+  "Every stage, with what it costs", since the Premises tab sells the same
+  buildings at the same prices.
+- **Result at 375px:** Build 13,286px to 1,619px; Life 3,881px to 2,822px.
+  Staff (hiring) is unchanged at about 4,100px: that is the next piece, hiring
+  by text message through an agency, agreed with the owner.
+- **Bug fixed on the way:** `purchaseBlocker` said "You are $980,000 short"
+  of a $980,000 penthouse with $433,846 in the bank; it now states the gap.
+- **Tests:** "buying a department opens it" now taps the Departments tab.
+  New: "a purchase is a compact row, and its picture opens the full view"
+  (row under 200px, the picture over 300px wide in the sheet, the sheet's
+  shortfall equals the row's).
+- **Version 0.9.0-beta.12** with three "What's new" lines.
+
+
+### 29 Nov 2026 — Claude (Claude Code): the compact shop's tests
+
+Release PR 15 (beta.12) failed CI: 15 tests (30 across phone and desktop)
+were written for the old shop, where departments and equipment were on
+screen without a tab tap. Claude's own full run before merging had shown
+them failing too; the summary line was misread as a pass. Fixed on
+`fix/shop-tests`: a `shelfTab` helper in `e2e/app.spec.ts` opens the Build
+tab a test needs ("Clinical equipment" matched case-insensitively); the
+"$x short" checks ask for a visible match, since the folded stage list holds
+a hidden copy; and two real gaps in the row were fixed rather than tested
+around: an item both out of reach and a trade-in now shows the money back
+as well as the gap, and a department's coverage word ("Thin") is its own
+text again. Full suite: 429 passed, 1 skipped, 0 failed (read from the
+totals, not the last line). Lesson for every assistant: read the `failed`
+total, not only the last line of Playwright's output.
