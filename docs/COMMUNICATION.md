@@ -163,11 +163,14 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.12, a compact shop
-  (session-log entry "a compact shop"; release PR 15), and v0.9.0-beta.13,
-  the phone's Home and Close on an iPhone (session-log entry "getting out of
-  the phone").
-- **`main` = v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
+- **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
+  Close on an iPhone (session-log entry "getting out of the phone"), a
+  loading screen and the new "Ascent" logo (session-log entry "a loading
+  screen and the new logo"). Not released yet.
+- **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
+  `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
+  compact shop's tests").
+- **v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
   `b6b9c3b`): 22 redrawn scenes (session-log entry "the v2 artwork").
 - **v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
   `8ebed69`; session-log entry "release 0.9.0-beta.10"): the iPhone fixes
@@ -1550,4 +1553,13 @@ the next career to deepen; quick wins first. Of three hand-drawn marks
   first open in development, then the front door.
 - **Test:** "the game opens on a loading screen, then the front door"
   (`e2e/account.spec.ts`).
+
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.12
+
+The owner said "check and merge it". PR 15 (`beta` into `main`), after the
+test fixes: verify (11m), balance and Vercel's preview passed. Merged with a
+merge commit, `b4e1357`; tag `v0.9.0-beta.12` pushed; `main` and `beta`
+synced; Vercel's production deploy of `b4e1357` is READY. beta.13 (loading
+screen, logo, phone exit) waited on its branch; its full suite: 433 passed,
+1 skipped, 0 failed.
 

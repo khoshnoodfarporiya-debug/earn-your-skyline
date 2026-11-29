@@ -156,7 +156,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
   - [ ] Mark which of its P1s are fixed (not re-checked when archived)
 - [x] Split the 1,800-line README: a 9 KB front page, and the design
       record moved whole to `docs/DESIGN.md` (27 Nov 2026)
-- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.10`), and tag
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.12`), and tag
       every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
