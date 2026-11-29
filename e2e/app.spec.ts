@@ -689,6 +689,27 @@ test.describe("phone", () => {
     await expectNoPageOverflow(page);
     expect(problems).toEqual([]);
   });
+
+  /*
+   * Found on the owner's iPhone (29 Nov 2026): inside Messages there was no
+   * way out. The full-screen phone's Home and Close sat under the iPhone's
+   * status bar. They now clear it, and are full-size touch targets.
+   */
+  test("from inside an app, Home and Close are full-size and work", async ({ page }) => {
+    await startRun(page);
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const dialog = page.getByRole("dialog");
+    /* It opens on its home screen; open the first app there. */
+    await dialog.getByRole("region").last().getByRole("button").first().click();
+    await expect(dialog.getByRole("navigation", { name: "Phone apps" })).toBeVisible();
+    for (const name of [/^Home$/, /^Close phone$/]) {
+      const box = await dialog.getByRole("button", { name }).boundingBox();
+      expect(box!.height, `${name} is a 44px target`).toBeGreaterThanOrEqual(44);
+    }
+    await dialog.getByRole("button", { name: /^Home$/ }).click();
+    await dialog.getByRole("button", { name: /^Close phone$/ }).click();
+    await expect(dialog).toBeHidden();
+  });
 });
 
 test.describe("practice artwork", () => {

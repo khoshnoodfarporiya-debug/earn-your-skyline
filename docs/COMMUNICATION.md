@@ -163,8 +163,10 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.12: a compact shop
-  (session-log entry "a compact shop"). Not released yet.
+- **`beta` is ahead of `main`** with v0.9.0-beta.12, a compact shop
+  (session-log entry "a compact shop"; release PR 15), and v0.9.0-beta.13,
+  the phone's Home and Close on an iPhone (session-log entry "getting out of
+  the phone").
 - **`main` = v0.9.0-beta.11, released 29 Nov 2026** (PR 14, merge commit
   `b6b9c3b`): 22 redrawn scenes (session-log entry "the v2 artwork").
 - **v0.9.0-beta.10, released 28 Nov 2026** (PR 13, merge commit
@@ -1479,4 +1481,19 @@ tall (16 screens), Staff about 4,100px, Life about 3,900px.
   (row under 200px, the picture over 300px wide in the sheet, the sheet's
   shortfall equals the row's).
 - **Version 0.9.0-beta.12** with three "What's new" lines.
+
+### 29 Nov 2026 — Claude (Claude Code): getting out of the phone
+
+Branch `feature/phone-exit`. The owner reported that on the iPhone, inside
+Messages, there was no way back to the game. Cause: on a phone the in-game
+phone (`components/phone/Phone.tsx`) is a full-screen sheet, and the
+installed game runs under the iPhone's status bar (`viewport-fit=cover`,
+`black-translucent`). The sheet's status bar (`PhoneShell.tsx`), which holds
+Home and Close, had no top inset, so both buttons sat under the clock and
+the Dynamic Island, where iOS takes the taps; they were also 32px. The bar
+now pads by `max(0.25rem, env(safe-area-inset-top))` and both buttons are
+44px. Every other full-screen panel is a bottom sheet and was not affected.
+New test: "from inside an app, Home and Close are full-size and work".
+Checked in Chromium, which reports no inset, so the real proof is the
+owner's iPhone. Version 0.9.0-beta.13.
 

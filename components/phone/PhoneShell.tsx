@@ -151,15 +151,24 @@ export function PhoneShell({
        * chrome stacked above any content, on a 400px-wide handset. A real
        * phone's status bar carries the state and nothing else, so the close
        * control lives in it rather than in a bar of its own.
+       *
+       * It clears the iPhone's own status bar. On a phone this sheet is full
+       * screen, and the installed game runs under the clock and the Dynamic
+       * Island (`viewport-fit=cover`, `black-translucent`), so Home and
+       * Close sat where iOS takes the taps: the owner could open Messages and
+       * not get out (29 Nov 2026). In a browser tab the inset is 0.
        */}
-      <div className="relative flex shrink-0 items-center gap-2 bg-void/60 px-4 py-2 text-ink-soft">
+      <div
+        className="relative flex shrink-0 items-center gap-2 bg-void/60 px-3 pb-1 text-ink-soft"
+        style={{ paddingTop: "max(0.25rem, env(safe-area-inset-top))" }}
+      >
         {home ? (
           <span className="num min-w-[64px] text-[12px] tracking-wide text-ink">WK {week}</span>
         ) : (
           <button
             type="button"
             onClick={onHome}
-            className="-ml-1.5 flex h-8 min-w-[64px] items-center gap-1.5 rounded-full px-2 text-[12.5px] font-semibold text-ink-soft transition hover:bg-card-high hover:text-clinical"
+            className="flex h-11 min-w-[72px] items-center gap-1.5 rounded-full px-2.5 text-[13px] font-semibold text-ink transition hover:bg-card-high hover:text-clinical"
           >
             <svg width={13} height={13} viewBox="0 0 13 13" aria-hidden>
               <g fill="currentColor">
@@ -182,10 +191,10 @@ export function PhoneShell({
         <button
           type="button"
           onClick={onClose}
-          className="-mr-1.5 ml-0.5 flex h-8 w-8 items-center justify-center rounded-full text-ink-soft transition hover:bg-card-high hover:text-clinical"
+          className="ml-0.5 flex h-11 w-11 items-center justify-center rounded-full bg-card-high/70 text-ink transition hover:bg-card-high hover:text-clinical"
           aria-label="Close phone"
         >
-          <svg width={13} height={13} viewBox="0 0 13 13" aria-hidden>
+          <svg width={14} height={14} viewBox="0 0 13 13" aria-hidden>
             <path
               d="M1.5 1.5l10 10M11.5 1.5l-10 10"
               stroke="currentColor"
