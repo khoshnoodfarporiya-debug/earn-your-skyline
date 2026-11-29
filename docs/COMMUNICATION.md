@@ -1647,3 +1647,9 @@ AI characters work, step by step.
   marked; nothing is built yet.
 - **Version 0.9.0-beta.16.**
 
+- **Also (same branch):** "What's new" (`components/BetaBadge.tsx`) shows
+  each version without its date, at the owner's request; the dates stay in
+  `lib/version.ts`. Measured for the owner: a new player's first session on
+  the live site downloads about 2.8 MB on an iPhone, saves are about 6 KB,
+  and the whole `public/` folder is 18 MB, so the installed game takes a few
+  MB and stays well under 20 MB.
