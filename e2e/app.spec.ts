@@ -131,8 +131,13 @@ async function openFold(page: Page, label: RegExp) {
     .getByRole("main")
     .locator("details", { has: page.locator("summary", { hasText: label }) })
     .first();
-  if ((await fold.getAttribute("open")) === null) {
+  /* A fold marked openOnDesktop opens itself just after the page loads;
+     a click that lands in the same moment closes it again, so check
+     and retry rather than trusting a single click. */
+  for (let i = 0; i < 3; i++) {
+    if ((await fold.getAttribute("open")) !== null) return;
     await fold.locator("summary").click();
+    await page.waitForTimeout(150);
   }
 }
 
@@ -7012,6 +7017,26 @@ test.describe("guidance in every career", () => {
     await page.locator("header").getByRole("button", { name: /^Settings$/ }).click();
     await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: /^Dark$/ }).click();
     await expect(html).toHaveAttribute("data-theme", "dark");
+    expect(problems).toEqual([]);
+  });
+
+  /**
+   * YOUR NAME AND YOUR PEOPLE: the same panel on the Week screen of every
+   * career, and a line in the week's results when your name moves.
+   */
+  test("every career shows your name and your people", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    const life = page.getByRole("region", { name: "Your name and your people" });
+    await expect(life).toBeVisible();
+    await expect(life).toContainText(/\d+ · (Admired|Well regarded|Known|Talked about|Whispered about)/);
+    await openFold(page, /^Your name and your people/);
+    await expect(life.getByText("Your family")).toBeVisible();
+    await expect(life.getByRole("meter", { name: "Your name" })).toBeVisible();
     expect(problems).toEqual([]);
   });
 

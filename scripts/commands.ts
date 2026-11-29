@@ -195,6 +195,7 @@ import { CAREER_PREVIEWS, CAREERS } from "../lib/game/careers";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { APP_VERSION, CHANGELOG } from "../lib/version";
 import { THEME_BOOT_SCRIPT, THEME_KEY } from "../lib/ui/theme";
+import { initialLife, lifeOf, tickLife, validLife } from "../lib/game/life";
 import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
 import { en } from "../lib/i18n/messages/en";
 import { FLAGS } from "../lib/flags";
@@ -17863,6 +17864,73 @@ async function transferChecks() {
     "no message is empty",
     LANGUAGES.every((l) => Object.values(l.messages).every((v) => v.trim().length > 0)),
   );
+}
+
+/* ------------------------------------------- your name and your people */
+{
+  console.log("\nYour name and your people\n" + "─".repeat(52));
+  /* The same layer in every career, from one start. */
+  for (const c of CAREERS) {
+    const s0 = startRun(c, 4242);
+    let s = s0;
+    for (let i = 0; i < 4; i++) s = advanceWeek(c, s, {}).state;
+    check(
+      `${c.id}: a run has a name and people after a few weeks`,
+      !!s.life && s.life.circle.length === 2 && validLife(s.life),
+    );
+  }
+  const base = startRun(doctor, 7);
+  const lone = (() => {
+    const s = structuredClone(base);
+    s.life = initialLife(s);
+    for (let w = 0; w < 30; w++) tickLife(s, {});
+    return s;
+  })();
+  check(
+    "weeks without rest let people drift",
+    lone.life!.circle.every((p) => p.closeness < initialLife(base).circle.find((q) => q.id === p.id)!.closeness),
+  );
+  const s1 = structuredClone(base);
+  s1.life = initialLife(s1);
+  const before = s1.life.circle.map((p) => p.closeness);
+  tickLife(s1, { rest: 2 });
+  check(
+    "a rest block is time with them",
+    s1.life.circle.every((p, i) => p.closeness === Math.min(100, before[i] + 8)),
+  );
+  const s2 = structuredClone(base);
+  s2.life = initialLife(s2);
+  s2.life.circle = s2.life.circle.map((p) => ({ ...p, closeness: 31 }));
+  const said = [tickLife(s2, {}), tickLife(s2, {}), tickLife(s2, {}), tickLife(s2, {})].flat();
+  check("someone says they miss you once, not every week", said.filter((l) => /Your family/.test(l)).length === 1, said.join(" | "));
+  const s3 = structuredClone(base);
+  s3.life = initialLife(s3);
+  s3.life.circle = s3.life.circle.map((p) => ({ ...p, closeness: 10 }));
+  s3.r.burnout = 40;
+  tickLife(s3, {});
+  check("drifting apart adds to burnout", s3.r.burnout === 41, String(s3.r.burnout));
+  const s4 = structuredClone(base);
+  s4.life = { ...initialLife(s4), name: 20 };
+  s4.r.reputation = 90;
+  tickLife(s4, {});
+  check(
+    "your name follows your work, with a reason",
+    s4.life.name > 20 && s4.life.log[0]?.why === "Your work is being talked about.",
+    JSON.stringify(s4.life.log[0]),
+  );
+  const s5 = structuredClone(base);
+  s5.life = { ...initialLife(s5), name: 70 };
+  s5.r.burnout = 95;
+  tickLife(s5, {});
+  check("running on empty is seen", s5.life.name < 70 && /running on empty/.test(s5.life.log[0]?.why ?? ""));
+  const old = structuredClone(base);
+  delete old.life;
+  check("a save from before it still loads, and reads a fresh one", validLife(old.life) && lifeOf(old).circle.length === 2);
+  check("a broken one is refused", !validLife({ name: "high", circle: [], log: [] }));
+  /* No random draws: two careers' weeks are the same with or without it. */
+  const a = advanceWeek(doctor, base, { clinic: 3 });
+  const b = advanceWeek(doctor, { ...base, life: initialLife(base) }, { clinic: 3 });
+  check("it draws nothing from the week's dice", a.event?.def.id === b.event?.def.id && a.state.r.cash === b.state.r.cash);
 }
 
 transferChecks().then(() => {

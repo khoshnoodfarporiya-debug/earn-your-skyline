@@ -16,6 +16,7 @@ import { OverviewHero } from "./OverviewHero";
 import { PlanPicker } from "./PlanPicker";
 import { CommitBar } from "./CommitBar";
 import { TrendCard } from "./TrendCard";
+import { LifeCard } from "./LifeCard";
 import Image from "next/image";
 import { mentorFor } from "@/lib/ui/mentors";
 
@@ -369,6 +370,8 @@ export function Overview({
               </div>
             </Fold>
           </section>
+
+          <LifeCard state={state} />
 
           {m && (
             <section className="form">

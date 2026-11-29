@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "A practice week. Your mentor's tutorial now plays on a copy of your game, so it no longer uses up your real first week. When it ends, week 1 starts exactly as it was. \"Practice a week again\" under your mentor's advice brings it back whenever you like.",
       "The week's results open with one plain sentence on how the week went and the biggest thing behind it.",
+      "Your name and your people, in every career: a reputation you have to hold, and your family and an old friend, who drift if you never rest. Close people ease your burnout. On the Week screen, and in each week's results when your name moves.",
       "Settings, behind the cog at the top: a light look as well as the dark one, or System to follow your phone. And a language choice, ready for the translations to come.",
     ],
   },

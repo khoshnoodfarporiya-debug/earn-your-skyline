@@ -7,6 +7,7 @@ import type {
 } from "./types";
 import { makeRng, weekRng } from "./rng";
 import { driftPeople, initialPerson } from "./people";
+import { tickLife } from "./life";
 import { mark } from "./timeline";
 import { takeDue } from "./consequences";
 import {
@@ -349,6 +350,9 @@ export function advanceWeek(
 
   // 4. People drift when you neglect them.
   driftPeople(s);
+  /* Your name and your people, the same in every career. No random draws. */
+  for (const line of tickLife(s, alloc)) pushLog(s, line, "bad");
+  clampResources(career, s);
 
   /*
    * 4b. And people arrive when the run finally gives them a reason to.
