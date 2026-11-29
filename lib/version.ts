@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.16";
+export const APP_VERSION = "0.9.0-beta.17";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.17",
+    date: "2026-11-29",
+    changes: [
+      "A practice week. Your mentor's tutorial now plays on a copy of your game, so it no longer uses up your real first week. When it ends, week 1 starts exactly as it was. \"Practice a week again\" under your mentor's advice brings it back whenever you like.",
+      "The week's results open with one plain sentence on how the week went and the biggest thing behind it.",
+    ],
+  },
   {
     version: "0.9.0-beta.16",
     date: "2026-11-29",

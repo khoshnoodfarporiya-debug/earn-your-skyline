@@ -1,5 +1,6 @@
 "use client";
 
+import { weekVerdict } from "@/lib/ui/whatChanged";
 import { useEffect, useRef } from "react";
 import type { GameEventDef, LedgerLine, RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -26,6 +27,7 @@ export function WeekReview({
   event,
   state,
   changes,
+  practice = false,
   onChoose,
   onNavigate,
   onClose,
@@ -37,6 +39,8 @@ export function WeekReview({
   state: RunState;
   /** What moved and why, diffed against the state before the week resolved. */
   changes: WeekChanges;
+  /** The practice week: say that none of it counts. */
+  practice?: boolean;
   /** Closes the dialog and goes to the screen that deals with a change. */
   onNavigate: (screen: ScreenId) => void;
   onChoose: (index: number) => void;
@@ -115,6 +119,19 @@ export function WeekReview({
             Week {week} closed
           </h2>
           <p className="num text-[11.5px] text-ink-faint">RESULTS</p>
+        </div>
+
+        {/* The week in one plain sentence, first (owner, 29 Nov 2026: make
+            it feel human). */}
+        <div className="border-b border-rule px-5 py-3">
+          <p className="text-[15px] font-semibold leading-snug text-ink">
+            {weekVerdict(ledger)}
+          </p>
+          {practice && (
+            <p className="mt-1 text-[13px] text-gold">
+              Practice week: none of this counts. Your real week 1 is waiting.
+            </p>
+          )}
         </div>
 
         {/*

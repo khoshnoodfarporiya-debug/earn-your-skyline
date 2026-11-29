@@ -42,7 +42,12 @@ export function GuidedTour({
   onNext,
   onBack,
   onSkip,
+  skipLabel = "Skip tour",
+  doneLabel = "Done",
 }: {
+  /** The words on Skip and on the last step's button. */
+  skipLabel?: string;
+  doneLabel?: string;
   mentor: Mentor;
   steps: TourStep[];
   step: number;
@@ -225,7 +230,7 @@ export function GuidedTour({
           </p>
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onSkip} className="btn btn-sm btn-quiet">
-              Skip tour
+              {skipLabel}
             </button>
             {onBack && (
               <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
@@ -243,7 +248,7 @@ export function GuidedTour({
                 onClick={onNext}
                 className="btn btn-sm btn-secondary"
               >
-                {step === steps.length - 1 ? "Done" : "Next"}
+                {step === steps.length - 1 ? doneLabel : "Next"}
               </button>
             )}
           </div>

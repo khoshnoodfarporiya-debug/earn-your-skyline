@@ -590,6 +590,24 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - **The beta.17 batch** (owner, 29 Nov 2026). All of it ships as ONE
+     version, 0.9.0-beta.17, in ONE pull request to `main` (see
+     COMMUNICATION.md, rule 10). In order:
+     - [x] **A practice week** (branch `feature/practice-week`): the tour
+       plays on a throwaway copy of the run; real week 1 is untouched. Plus
+       a one-sentence summary at the top of the week's results.
+     - [ ] **Settings:** light / dark / system theme, and the translation
+       setup (next-intl, language picker, English only at first).
+     - [ ] **The Life layer:** reputation and relationships shared by every
+       career, with a save migration. Open question for the owner: do they
+       carry over when a player switches career? (Recommended: yes.)
+     - [ ] **Clearer conversations:** reply buttons that show what each
+       reply affects, and a card per person (mood, trust, what they want).
+     - [ ] **The Life tab:** a homes ladder (rented room to estate), cars,
+       holidays, a partner, invented celebrities, life events. Inspired by
+       life sims, not a copy of any. Needs art.
+     - [ ] **First translated languages.** Open question: which ones?
+       (Suggested: Spanish, Portuguese, French, German.)
    - [x] **Unfinished careers locked as "Coming soon"** (branch
      `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
      Architect, Engineer. Each opens again when it reaches the Physician's

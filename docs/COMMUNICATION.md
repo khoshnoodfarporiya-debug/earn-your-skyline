@@ -74,6 +74,12 @@ Playwright for browser tests. There's no backend; saves live in the browser.
 
    Commit the write-up with the work itself, not later. Other assistants (and
    the owner) rely on it to see what happened without redoing it.
+10. **One beta per batch** (owner, 29 Nov 2026). A whole batch of work ships
+    as ONE version and ONE pull request from `beta` to `main`. Feature
+    branches still merge into `beta`, but the version does not move per
+    feature: each feature adds its line under the batch's single "What's
+    new" entry in `lib/version.ts`. No more releases that carry four
+    version numbers (like beta.13 to beta.16).
 
 ---
 
@@ -148,7 +154,11 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (28 Nov 2026)
+## 6. Where the work stands (29 Nov 2026)
+
+- **The beta.17 batch is under way** (see WORKING_PLAN.md, "The beta.17
+  batch"). Done so far: the practice week (branch `feature/practice-week`,
+  session-log entry "a practice week"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1668,3 +1678,44 @@ so the PR was merged directly with a merge commit, `66dfd9d`. Tag
 beta.15 were not made: those versions reached `main` together, inside this
 one release. Vercel's production deploy of `66dfd9d` was started.
 
+### 29 Nov 2026 — Claude (Claude Code): a practice week
+
+Branch `feature/practice-week`, the first piece of the beta.17 batch. The
+owner: the tutorial "should not waste the first week"; it should explain
+more and feel more human. And a new rule: one beta per batch (rule 10).
+
+- **How it works.** `Game` (`components/Game.tsx`) is now a small wrapper
+  around `GameScreen`. On a new run (no history, the mentor's `tour:<career>`
+  id not in the taught list) it mounts `GameScreen` on `practiceCopy(state)`:
+  a `structuredClone` with a different seed (`seed ^ 0x5bd1e995`), so the
+  practice does not preview the real week 1. Its `setState` is local, so
+  nothing is saved; the commit skips `saveLastPlan`. Ending it (the tour's
+  "Start for real", "Skip practice", or the gold "Practice week" banner's
+  "Start for real") files the tour id and the career's first lesson
+  (`lessonOrderFor(career)[0]`, the "a week is N blocks" card the tour has
+  covered) as taught, and remounts `GameScreen` on the real run (`key`), so
+  the plan, screen and tour start clean.
+- **The tour never starts on a real run now.** "Show me around again" is
+  "Practice a week again": a practice copy of the run as it is at that
+  moment, from any week.
+- **The steps.** Still 11. The first says it is a copy and nothing counts;
+  after the commit: "That was your practice week", "Between weeks" (points
+  at the career's work tab), "Now for real". The header reads "Practice
+  week" instead of "Week 1". `GuidedTour` gained `skipLabel` / `doneLabel`.
+- **The results' first line.** `weekVerdict(ledger)` in
+  `lib/ui/whatChanged.ts`: "A good week: you made $X, most of it from …" /
+  "A hard week: you lost $X. The biggest cost was …". Every career, from
+  the ledger only. In the practice week a gold line under it says none of
+  it counts. (A projected-net figure on the commit bar already existed, so
+  no new "preview before commit" was added.)
+- **Tests:** "a new run starts with a practice week that does not count"
+  (checks the saved run is still week 1 with no history after the
+  practice), "a practice week can be started again, and leaves the run as
+  it was", and the skip test now uses "Skip practice".
+- **Version 0.9.0-beta.17**, the batch's one version.
+- **The project moved out of OneDrive** (owner, 29 Nov 2026). The working
+  folder is now `C:/Users/khosh/Projects/Khoshwork/Active/earn-your-skyline`.
+  That folder held an older copy (branch `feature/art-v2`, beta.10 era); its
+  uncommitted art-v2 leftovers are kept in `git stash` ("old art-v2 leftovers
+  from the Projects copy"), it was brought up to `origin/beta`, and this
+  work was copied in. The OneDrive folder is no longer used.
