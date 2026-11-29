@@ -21,7 +21,7 @@ import {
   saveLastPlan,
   saveTaught,
 } from "@/lib/game/save";
-import { lessonFor, lessonStatus } from "@/lib/ui/onboarding";
+import { lessonFor, lessonOrderFor, lessonStatus } from "@/lib/ui/onboarding";
 import { glossaryFor } from "@/lib/ui/glossary";
 import { LessonCard } from "./onboarding/LessonCard";
 import { GuidedTour, type TourStep } from "./onboarding/GuidedTour";
@@ -126,23 +126,101 @@ interface PendingWeek {
   changes: WeekChanges;
 }
 
-/**
- * Shell only: routing, the week transaction, and the header. Every screen is
- * its own component so this file stays a map of the game rather than the game
- * itself.
- */
-export function Game({
-  career,
-  state,
-  setState,
-  onMenu,
-  onRestart,
-}: {
+interface GameProps {
   career: CareerDef;
   state: RunState;
   setState: (s: RunState) => void;
   onMenu: () => void;
   onRestart: () => void;
+}
+
+/**
+ * A throwaway copy of the run for the practice week. A different seed, so
+ * practising does not show the player what their real week 1 will bring.
+ */
+function practiceCopy(state: RunState): RunState {
+  const copy = structuredClone(state);
+  copy.seed = (state.seed ^ 0x5bd1e995) >>> 0;
+  return copy;
+}
+
+/**
+ * THE PRACTICE WEEK (owner, 29 Nov 2026: the tutorial "should not waste the
+ * first week"). A new run's tour plays on a copy of the run that is never
+ * saved; when it ends ("Start for real", Skip, or the banner), the real run
+ * comes back exactly as it was, week 1 untouched. "Practice a week again"
+ * on the Week screen does the same from wherever the run is.
+ *
+ * The two are separate mounts of `GameScreen` (`key`), so the plan, the
+ * open screen and the tour all start clean when the real run returns.
+ */
+export function Game(props: GameProps) {
+  const { state } = props;
+  const [practice, setPractice] = useState<RunState | null>(null);
+  /* Decided once, after mount: the taught list lives in the browser's
+     storage, which the server render cannot read. */
+  const [decided, setDecided] = useState(false);
+  useEffect(() => {
+    const first =
+      !!mentorFor(state.careerId) &&
+      state.history.length === 0 &&
+      !loadTaught().includes(mentorLessonId(state.careerId));
+    if (first) setPractice(practiceCopy(state));
+    setDecided(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const endPractice = () => {
+    /* Taught: the tour, and the career's "first week" lesson the tour has
+       just covered, so real week 1 does not teach it a second time. */
+    const first = lessonOrderFor(state.careerId)[0];
+    const ids = [mentorLessonId(state.careerId), ...(first ? [first] : [])];
+    saveTaught([...new Set([...loadTaught(), ...ids])]);
+    setPractice(null);
+  };
+  if (!decided) return null;
+  if (practice) {
+    return (
+      <GameScreen
+        key="practice"
+        {...props}
+        state={practice}
+        setState={setPractice}
+        practice
+        onEndPractice={endPractice}
+      />
+    );
+  }
+  return (
+    <GameScreen
+      key="real"
+      {...props}
+      onPractice={
+        mentorFor(state.careerId) ? () => setPractice(practiceCopy(state)) : undefined
+      }
+    />
+  );
+}
+
+/**
+ * Shell only: routing, the week transaction, and the header. Every screen is
+ * its own component so this file stays a map of the game rather than the game
+ * itself.
+ */
+function GameScreen({
+  career,
+  state,
+  setState,
+  onMenu,
+  onRestart,
+  practice = false,
+  onEndPractice,
+  onPractice,
+}: GameProps & {
+  /** This mount is the practice week: a copy, never saved. */
+  practice?: boolean;
+  onEndPractice?: () => void;
+  /** Start a practice week from the real run. */
+  onPractice?: () => void;
 }) {
   const [alloc, setAlloc] = useState<Allocation>({});
   /*
@@ -205,12 +283,8 @@ export function Game({
    * the server and client markup disagree and hydration fails.
    */
   const [taught, setTaught] = useState<string[]>([]);
-  /* Whether the taught list has been read yet: the tour must not start
-     before it is known whether this player has already had it. */
-  const [taughtReady, setTaughtReady] = useState(false);
   useEffect(() => {
     setTaught(loadTaught());
-    setTaughtReady(true);
   }, []);
   const teach = (id: string) => {
     const next = [...new Set([...taught, id])];
@@ -280,37 +354,29 @@ export function Game({
     [screen, state, teachCtx, taught],
   );
   /*
-   * THE FIRST-RUN TOUR. The mentor walks a new run's first week by pointing:
-   * where the money is, the plan, how to change it, the commit button, and
-   * where the career's own screens are (`GuidedTour`). Filed in the taught
-   * list under the mentor's id, so it runs once per career for this player
-   * and needs nothing in the save. A run that has already played a week
-   * never starts it; the mentor's lines stay under "More this week".
+   * THE TOUR. The mentor walks the practice week by pointing: where the
+   * money is, the plan, how to change it, the commit button (`GuidedTour`).
+   * It only runs in the practice week (see `Game`), which is filed in the
+   * taught list under the mentor's id when it ends, so it starts by itself
+   * once per career for this player.
    */
   const mentor = mentorFor(state.careerId);
   const mentorId = mentorLessonId(state.careerId);
   const [tourStep, setTourStep] = useState<number | null>(null);
   const tourWeek = useRef<number | null>(null);
   useEffect(() => {
-    if (!taughtReady || tourWeek.current !== null) return;
-    if (mentor && state.history.length === 0 && !taught.includes(mentorId)) {
+    if (practice && mentor) {
       tourWeek.current = state.week;
       setTourStep(0);
-    } else {
-      tourWeek.current = -1;
     }
-    // Decided once, when the taught list is known.
+    // Once, when the practice week opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [taughtReady]);
+  }, []);
+  /* Ending the tour ends the practice: the real run comes back. */
   const endTour = () => {
     setTourStep(null);
-    teach(mentorId);
-  };
-  /* "Show me around again": the same tour, from the top, on this week. */
-  const replayTour = () => {
-    tourWeek.current = state.week;
-    setScreen("overview");
-    setTourStep(0);
+    if (practice) onEndPractice?.();
+    else teach(mentorId);
   };
   const workSection = sectionsFor(state.careerId)[1];
   /*
@@ -332,7 +398,12 @@ export function Game({
     ? [
         {
           title: `Hi, I'm ${mentor.name}`,
-          text: "I've done this job. I'll walk you through your first week, one thing at a time. You can go back, or skip, whenever you like.",
+          text: "I've done this job. Let's play a practice week together, one thing at a time.",
+          points: [
+            "This is a copy of your game. Nothing you do here counts, so try things.",
+            "When it's over, your real week starts exactly as it is now: same cash, nothing spent.",
+            "You can go back, or skip, whenever you like.",
+          ],
         },
         {
           target: "status",
@@ -380,27 +451,33 @@ export function Game({
         {
           target: "commit",
           title: "Play the week",
-          text: "Happy with the plan? Commit the week. It plays out, and you see exactly what happened.",
+          text: "Happy with the plan? Commit the week. It plays out, and you see exactly what happened and why. It's practice, so don't worry about getting it right.",
           waitFor: "Tap Commit week",
         },
         {
-          title: "That was your first week",
+          title: "That was your practice week",
           text: "The review you just read is how you learn this job. Every week, look at what changed and why.",
-          points: [mentor.lines[2], "Your next week is already planned. Change it if the review showed you a problem."],
+          points: [
+            mentor.lines[2],
+            "The top line of the review says in one sentence how the week went.",
+            "Each week arrives planned. Change the plan when the review shows you a problem.",
+          ],
         },
         {
-          title: "Whenever you need me",
-          text: "My advice stays under \"Advice from\" on the Week screen, with \"Show me around again\" to replay this tour.",
+          target: workSection ? `nav-${workSection.id}` : undefined,
+          title: "Between weeks",
+          text: workSection
+            ? `${workSection.label} is where you buy, hire and build. Then come back to Week and plan the next one.`
+            : "Look around the other screens, then come back to Week and plan the next one.",
+          points: [
+            "My advice stays under \"Advice from\" on the Week screen.",
+            "\"Practice a week again\" there brings this practice back whenever you want it.",
+          ],
         },
-        ...(workSection
-          ? [
-              {
-                target: `nav-${workSection.id}`,
-                title: `${workSection.label}: where you grow`,
-                text: `Between weeks, ${workSection.label} is where you buy, hire and build. Have a look, then come back to Week and plan the next one.`,
-              },
-            ]
-          : []),
+        {
+          title: "Now for real",
+          text: "Your real career starts now, with everything as it was before the practice: your full cash, and week 1 still to play.",
+        },
       ]
     : [];
   /* The step that waits for the commit; the steps after it happen once the
@@ -414,11 +491,6 @@ export function Game({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.week]);
-  /* The last step points at the career's screens: going there finishes it. */
-  useEffect(() => {
-    if (tourStep !== null && tourStep > COMMIT_STEP && screen !== "overview") endTour();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen]);
   const showMentor = tourStep !== null;
   const step = useMemo(() => {
     const s = nextStep(state, alloc, spent, budget, state.history.length > 0);
@@ -432,7 +504,7 @@ export function Game({
     const result = advanceWeek(career, state, alloc);
     setState(result.state);
     setLastWeek(alloc);
-    saveLastPlan(career.id, alloc);
+    if (!practice) saveLastPlan(career.id, alloc);
     setAlloc({});
     setPending({
       week: state.week,
@@ -564,8 +636,29 @@ export function Game({
                 : undefined
             }
             onSkip={endTour}
+            skipLabel={practice ? "Skip practice" : undefined}
+            doneLabel={practice ? "Start for real" : undefined}
           />
         )}
+
+      {practice && (
+        <div
+          role="note"
+          className="mb-3 flex items-center gap-3 rounded-form border border-gold/40 bg-gold-tint px-3 py-2"
+        >
+          <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink">
+            <span className="sign mr-1.5 text-[11px] text-gold">Practice week</span>
+            A copy of your game. Nothing here is saved.
+          </p>
+          <button
+            type="button"
+            onClick={endTour}
+            className="btn btn-sm btn-secondary shrink-0"
+          >
+            Start for real
+          </button>
+        </div>
+      )}
 
       {retireSummary && (
         <RetirementDialog
@@ -596,7 +689,7 @@ export function Game({
                 and it is on every screen, not only the Week. */}
             <span className="num block truncate text-[12px] text-ink-soft">
               {m && <span className="hidden text-clinical sm:inline">{titleFor(m)} · </span>}
-              Week {state.week}
+              {practice ? "Practice week" : `Week ${state.week}`}
               {homeCityName ? ` · ${homeCityName}` : ""}
             </span>
           </span>
@@ -730,7 +823,7 @@ export function Game({
             onNavigate={setScreen}
             onDismissStep={(id) => setDismissed((d) => [...d, id])}
             onPayLoan={() => dispatch("payLoan", "")}
-            onShowAround={mentor ? replayTour : undefined}
+            onShowAround={practice ? undefined : onPractice}
           />
         )}
 
@@ -1001,6 +1094,7 @@ export function Game({
           ledger={pending.ledger}
           event={pending.event}
           changes={pending.changes}
+          practice={practice}
           onNavigate={setScreen}
           state={state}
           onChoose={resolveChoice}

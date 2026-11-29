@@ -279,11 +279,11 @@ export function Overview({
                     ))}
                   </ol>
                 </div>
-                {/* The tour runs once by itself; this brings it back for
-                    a player who skipped it, missed it, or wants it again. */}
+                {/* The practice week runs once by itself; this brings it
+                    back, on a copy of the run as it is now. */}
                 {onShowAround && (
                   <button onClick={onShowAround} className="btn btn-secondary mt-3">
-                    Show me around again
+                    Practice a week again
                   </button>
                 )}
               </Fold>

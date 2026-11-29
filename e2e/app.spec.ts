@@ -6886,12 +6886,12 @@ test.describe("guidance in every career", () => {
   }
 
   /**
-   * The first-run tour: the mentor points at the money, the plan, the other
-   * plans, the commit button and the career's screens, one at a time. The
-   * commit step waits for the commit itself. Every other test starts with
-   * the tours taken (see `beforeEach`); this one clears that.
+   * The practice week: the mentor's tour plays on a copy of the run, and
+   * when it ends the real week 1 comes back untouched (owner, 29 Nov 2026:
+   * the tutorial must not use up the first week). Every other test starts
+   * with the tours taken (see `beforeEach`); this one clears that.
    */
-  test("a new run is shown around by its mentor, once", async ({ page }) => {
+  test("a new run starts with a practice week that does not count", async ({ page }) => {
     const problems = watchConsole(page);
     await page.goto("/");
     /* As a real player arrives: no tour taken, and the week planned. */
@@ -6909,6 +6909,10 @@ test.describe("guidance in every career", () => {
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText("Luc Moreau");
     await expect(bubble).toContainText("1 of 11");
+    await expect(bubble).toContainText(/Nothing you do here counts/);
+    const banner = page.getByRole("note").filter({ hasText: /Practice week/ });
+    await expect(banner).toBeVisible();
+    await expect(page.locator("header")).toContainText("Practice week");
     /* One teaching voice at a time: the week's lesson waits. */
     const lesson = page.getByRole("heading", {
       name: /A week is six blocks, and the food is already ageing/i,
@@ -6937,14 +6941,28 @@ test.describe("guidance in every career", () => {
     /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
     await commitButton(page).click();
+    /* The review opens on one plain sentence, and says it was practice. */
+    const review = page.locator('[role="dialog"]:not(.tour-bubble)');
+    await expect(review).toContainText(/^.*A (good|hard|quiet) week|You broke even/);
+    await expect(review).toContainText(/none of this counts/);
     await dismissReview(page);
     await expect(bubble).toContainText("9 of 11");
-    await expect(bubble).toContainText(/That was your first week/);
+    await expect(bubble).toContainText(/That was your practice week/);
     await next.click();
     await next.click();
     await expect(bubble).toContainText("11 of 11");
-    await bubble.getByRole("button", { name: /^Done$/ }).click();
+    await expect(bubble).toContainText(/Now for real/);
+    await bubble.getByRole("button", { name: /^Start for real$/ }).click();
     await expect(bubble).toHaveCount(0);
+    /* The real run: week 1, nothing played, no banner. */
+    await expect(banner).toHaveCount(0);
+    await expect(page.locator("header")).toContainText("Week 1");
+    const saved = await page.evaluate((id) => {
+      const raw = window.localStorage.getItem(`career-tycoon:p.${id}:save:v11`);
+      return raw ? JSON.parse(raw) : null;
+    }, TEST_PLAYER_ID);
+    expect(saved?.week).toBe(1);
+    expect(saved?.history ?? []).toHaveLength(0);
     /* The "a week is six blocks" lesson does not come back afterwards: the
        player has now committed a week, which is what it teaches. */
     await expect(lesson).toHaveCount(0);
@@ -6974,8 +6992,9 @@ test.describe("guidance in every career", () => {
     await page.getByRole("button", { name: /^Begin in / }).first().click();
     const bubble = page.locator(".tour-bubble");
     await bubble.getByRole("button", { name: /^Next$/ }).click();
-    await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
+    await bubble.getByRole("button", { name: /^Skip practice$/ }).click();
     await expect(bubble).toHaveCount(0);
+    await expect(page.getByRole("note").filter({ hasText: /Practice week/ })).toHaveCount(0);
     await page.reload();
     await page.getByRole("button", { name: /continue your run/i }).click();
     await expect(page.locator(".tour-bubble")).toHaveCount(0);
@@ -7001,8 +7020,11 @@ test.describe("guidance in every career", () => {
     await expect(page.locator(".tour-bubble")).toContainText(/^.*1 of \d+/);
   });
 
-  test("the tour can be started again from the mentor's advice", async ({ page }) => {
+  test("a practice week can be started again, and leaves the run as it was", async ({ page }) => {
     await page.goto("/");
+    /* The week arrives planned, so the practice can be committed as it is. */
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
     const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
     await card.click();
     await card.click();
@@ -7010,11 +7032,16 @@ test.describe("guidance in every career", () => {
     /* Taken already (see beforeEach): nothing starts by itself. */
     await expect(page.locator(".tour-bubble")).toHaveCount(0);
     await openFold(page, /^Advice from Luc Moreau/);
-    await page.getByRole("button", { name: /^Show me around again$/ }).click();
+    await page.getByRole("button", { name: /^Practice a week again$/ }).click();
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText(/1 of \d+/);
-    await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
+    /* A practice commit does not move the real run on. */
+    await expect(page.locator("header")).toContainText("Practice week");
+    await commitButton(page).click();
+    await dismissReview(page);
+    await bubble.getByRole("button", { name: /^Skip practice$/ }).click();
     await expect(bubble).toHaveCount(0);
+    await expect(page.locator("header")).toContainText("Week 1");
   });
 
   /**
