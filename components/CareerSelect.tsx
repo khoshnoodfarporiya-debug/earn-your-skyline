@@ -7,7 +7,6 @@ import {
   getCareer,
 } from "@/lib/game/careers";
 import { careerVisual } from "@/lib/ui/visuals";
-import { CareerBadge } from "./Icons";
 import { ArtFrame } from "./visuals/ArtFrame";
 import { StartCityPicker } from "./StartCityPicker";
 import { BetaBadge } from "./BetaBadge";
@@ -135,7 +134,7 @@ export function CareerSelect({
         </p>
       </div>
 
-      <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-4 grid items-start gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
         {CAREER_PREVIEWS.map((c, i) => {
           const selected = armed === c.id;
           const suggested = c.id === SUGGESTED_FIRST;
@@ -159,7 +158,7 @@ export function CareerSelect({
                 }
               }}
               style={{ animationDelay: `${i * 70}ms` }}
-              className={`rise group flex flex-col overflow-hidden rounded-form border text-left outline-none transition-[border-color,box-shadow,transform] duration-200 motion-reduce:transition-none ${
+              className={`rise group flex flex-col overflow-hidden rounded-form border bg-card text-left outline-none transition-[border-color,box-shadow,transform] duration-200 motion-reduce:transition-none ${
                 c.available
                   ? selected
                     ? "-translate-y-0.5 border-clinical shadow-[0_0_0_1px_rgb(var(--accent)/0.5),0_10px_30px_-12px_rgb(var(--accent)/0.45)]"
@@ -167,151 +166,90 @@ export function CareerSelect({
                   : "cursor-not-allowed border-rule-soft opacity-70"
               }`}
             >
-              {/* Cover. Cropped, never stretched, with a scrim under the name. */}
-              <ArtFrame
-                visual={careerVisual(c.id)}
-                ratio="aspect-[16/7]"
-                scrim="bottom"
-                sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
-                /*
-                 * Every cover is eager, and that is the point rather than an
-                 * oversight.
-                 *
-                 * Whichever one the browser picks as the Largest Contentful
-                 * Paint must not be lazy, and which one it picks is not
-                 * predictable: it moves with the viewport, with the row the
-                 * grid happens to wrap at, and with what is already cached.
-                 * Marking only the first left Next warning about the third;
-                 * marking the first three left it warning about the seventh
-                 * once more cards were added. There is nothing else competing
-                 * for bandwidth on this screen, so the honest answer is that
-                 * all of them load.
-                 */
-                priority
-                /* The source art is night-lit; a small lift keeps the subject
-                   readable under the caption scrim. */
-                imageClassName={`brightness-[1.18] contrast-[1.05] transition-transform duration-500 motion-reduce:transition-none ${
-                  c.available
-                    ? "group-hover:scale-[1.04]"
-                    : "grayscale brightness-[0.9]"
-                }`}
-              >
-                <div className="absolute inset-x-0 top-0 flex items-start justify-end gap-2 p-2.5">
-                  {/* Every career is open, so "OPEN" on all seven said nothing
-                      to the eye. It stays in the card's name for assistive
-                      tech (and the tests); a closed card still shows it. */}
-                  {c.available ? (
-                    <span className="sr-only">Open</span>
-                  ) : (
-                    <span className="mr-auto rounded-full border border-rule bg-[#070E19]/70 px-2 py-0.5 text-[10.5px] tracking-widest text-ink-faint">
-                      CLOSED
-                    </span>
-                  )}
-                  {/* The one card a newcomer should look at first. Marked
-                      rather than reordered, so the list stays stable. */}
-                  {/*
-                    `aria-hidden` on purpose. This badge is a visual echo of
-                    the "New here? Start with the Chef" line in the header,
-                    which a screen reader already reads — and anything inside
-                    this button becomes part of its accessible name, so an
-                    un-hidden badge would rename the card to "OPEN START HERE
-                    Chef" for assistive tech and for every test that finds it
-                    by name.
-                  */}
-                  {suggested && (
-                    <span
-                      aria-hidden
-                      className="mr-auto rounded-full border border-gold/60 bg-[#070E19]/70 px-2 py-0.5 text-[10.5px] tracking-widest text-gold"
-                    >
-                      START HERE
-                    </span>
-                  )}
-                  <span
-                    className={c.available ? "text-clinical" : "text-ink-faint"}
-                  >
-                    <CareerBadge name={c.icon} size="sm" onArt />
-                  </span>
+              {/*
+               * A compact row (Nov 2026, the owner: the cards were too big
+               * and too much to read to help anyone choose). A small cover,
+               * the name and how hard it is, and one line on who it suits.
+               * The first tap opens a few lines more; the second goes on to
+               * where you start.
+               */}
+              <div className="flex items-center gap-3 p-2.5">
+                {/* "Open" stays first in the card's name for assistive tech
+                    (and the tests); a closed card says so on its face. */}
+                {c.available ? <span className="sr-only">Open</span> : null}
+                <div className="relative w-[76px] shrink-0 overflow-hidden rounded-form sm:w-[84px]">
+                  <ArtFrame
+                    visual={careerVisual(c.id)}
+                    ratio="aspect-square"
+                    sizes="84px"
+                    /* Every cover is eager: whichever one the browser picks
+                       as the largest paint must not be lazy, and nothing
+                       else competes for bandwidth on this screen. */
+                    priority
+                    imageClassName={`brightness-[1.18] contrast-[1.05] transition-transform duration-500 motion-reduce:transition-none ${
+                      c.available ? "group-hover:scale-[1.06]" : "grayscale brightness-[0.9]"
+                    }`}
+                  />
                 </div>
-
-                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-3 pb-2.5">
-                  <h3 className="display text-[22px] leading-none">{c.label}</h3>
-                  <span className="sign shrink-0 text-[11.5px] text-caution">
-                    {c.difficulty}
-                  </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                    <h3 className="display text-[19px] leading-tight text-ink">{c.label}</h3>
+                    <span className="sign text-[10.5px] text-caution">{c.difficulty}</span>
+                    {/* The one card a newcomer should look at first.
+                        aria-hidden: the "New here? Start with the Chef" line
+                        above already says it, and anything else inside this
+                        button would rename it for a screen reader. */}
+                    {suggested && (
+                      <span
+                        aria-hidden
+                        className="rounded-full border border-gold/60 px-1.5 py-px text-[9.5px] tracking-widest text-gold"
+                      >
+                        START HERE
+                      </span>
+                    )}
+                    {!c.available && (
+                      <span className="rounded-full border border-rule px-1.5 py-px text-[9.5px] tracking-widest text-ink-faint">
+                        CLOSED
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-ink-soft">
+                    {c.pitch}
+                  </p>
                 </div>
-              </ArtFrame>
-
-              <div className="flex flex-col bg-card px-3 py-2.5">
-                <p
-                  className={`text-[13.5px] leading-snug text-ink-soft ${
-                    selected ? "" : "line-clamp-2"
+                <span
+                  aria-hidden
+                  className={`shrink-0 text-[18px] transition-transform motion-reduce:transition-none ${
+                    selected ? "rotate-90 text-clinical" : "text-ink-faint"
                   }`}
                 >
-                  {c.tagline}
-                </p>
-
-                {/* The detail, once the player has shown interest. */}
-                {selected && (
-                  <div className="card-open mt-3">
-                    <dl className="space-y-2.5">
-                      <div>
-                        <dt className="sign text-[11px] text-good">
-                          You start with
-                        </dt>
-                        <dd>
-                          <ul className="mt-1 space-y-1">
-                            {c.advantages.map((a) => (
-                              <li
-                                key={a}
-                                className="flex gap-1.5 text-[13px] leading-snug text-ink"
-                              >
-                                <span aria-hidden className="text-good">
-                                  +
-                                </span>
-                                {a}
-                              </li>
-                            ))}
-                          </ul>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt className="sign text-[11px] text-alarm">
-                          What can go wrong
-                        </dt>
-                        <dd>
-                          <ul className="mt-1 space-y-1">
-                            {c.risks.map((r) => (
-                              <li
-                                key={r}
-                                className="flex gap-1.5 text-[13px] leading-snug text-ink"
-                              >
-                                <span aria-hidden className="text-alarm">
-                                  −
-                                </span>
-                                {r}
-                              </li>
-                            ))}
-                          </ul>
-                        </dd>
-                      </div>
-                    </dl>
-                    <div className="mt-3 border-t border-rule-soft pt-2.5">
-                      <p className="sign text-[11px] text-ink-faint">The rule</p>
-                      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-                        {c.distinctRule}
-                      </p>
-                    </div>
-                    <span className="sign mt-3 flex items-center justify-center gap-1.5 rounded-form bg-clinical px-3 py-2.5 text-[12px] text-on-accent">
-                      Choose where →
-                    </span>
-                  </div>
-                )}
-                {!c.available && (
-                  <span className="sign mt-2 text-[11px] text-ink-faint">
-                    Not built yet
-                  </span>
-                )}
+                  ›
+                </span>
               </div>
+
+              {/* A little more, once the player has shown interest: the
+                  situation, one thing that helps, one that hurts. */}
+              {selected && (
+                <div className="card-open border-t border-rule-soft px-3 pb-3 pt-2.5">
+                  <p className="text-[13px] leading-snug text-ink">{c.tagline}</p>
+                  <ul className="mt-2 space-y-1">
+                    <li className="flex gap-1.5 text-[12.5px] leading-snug text-ink-soft">
+                      <span aria-hidden className="text-good">+</span>
+                      {c.advantages[0]}
+                    </li>
+                    <li className="flex gap-1.5 text-[12.5px] leading-snug text-ink-soft">
+                      <span aria-hidden className="text-alarm">−</span>
+                      {c.risks[0]}
+                    </li>
+                  </ul>
+                  <span className="sign mt-3 flex items-center justify-center gap-1.5 rounded-form bg-clinical px-3 py-2.5 text-[12px] text-on-accent">
+                    Choose where →
+                  </span>
+                </div>
+              )}
+              {!c.available && (
+                <span className="sign px-3 pb-2.5 text-[11px] text-ink-faint">Not built yet</span>
+              )}
             </button>
           );
         })}

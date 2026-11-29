@@ -46,6 +46,12 @@ export interface CareerPreview {
   tagline: string;
   distinctRule: string;
   available: boolean;
+  /**
+   * Who this career suits, in one line a newcomer can choose by (Nov 2026,
+   * the owner: the old cards gave too much to read and helped nobody pick).
+   * Each is a plain reading of the career's own rule, not a new promise.
+   */
+  pitch: string;
   /** How hard the run is, in one word. */
   difficulty: "Demanding" | "Punishing" | "Volatile";
   /** What the career hands you on week one. */
@@ -72,6 +78,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: doctor.id,
     label: doctor.label,
+    pitch: "Good if you like building something big, one careful purchase at a time.",
     icon: doctor.icon,
     tagline: doctor.tagline,
     distinctRule: doctor.distinctRule,
@@ -91,6 +98,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: chef.id,
     label: chef.label,
+    pitch: "Good if you like quick weeks and money the same night.",
     icon: chef.icon,
     tagline: chef.tagline,
     distinctRule: chef.distinctRule,
@@ -110,6 +118,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: lawyer.id,
     label: lawyer.label,
+    pitch: "Good if you like big bets: a few cases, high stakes.",
     icon: lawyer.icon,
     tagline: lawyer.tagline,
     distinctRule: lawyer.distinctRule,
@@ -129,6 +138,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: founder.id,
     label: founder.label,
+    pitch: "Good if you like racing a clock: every week spends runway.",
     icon: founder.icon,
     tagline: founder.tagline,
     distinctRule: founder.distinctRule,
@@ -148,6 +158,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: politician.id,
     label: politician.label,
+    pitch: "Good if you like people, timing and a good campaign.",
     icon: politician.icon,
     tagline: politician.tagline,
     distinctRule: politician.distinctRule,
@@ -167,6 +178,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: architect.id,
     label: architect.label,
+    pitch: "Good if you like long projects that pay in stages.",
     icon: architect.icon,
     tagline: architect.tagline,
     distinctRule: architect.distinctRule,
@@ -186,6 +198,7 @@ export const CAREER_PREVIEWS: CareerPreview[] = [
   {
     id: engineer.id,
     label: engineer.label,
+    pitch: "Good if you like precision: rushed work comes back later.",
     icon: engineer.icon,
     tagline: engineer.tagline,
     distinctRule: engineer.distinctRule,

@@ -7772,3 +7772,31 @@ test.describe("installing on an iPhone", () => {
     expect(problems).toEqual([]);
   });
 });
+
+/**
+ * CHOOSING A CAREER (owner's request, Nov 2026: the cards were too big and
+ * too much to read to help anyone choose). Each career is a short row with
+ * one line on who it suits; the first tap opens a few lines more and the way
+ * on, the second goes to where you start.
+ */
+test.describe("choosing a career", () => {
+  test("careers are short rows, and a tap opens just enough to choose", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const chef = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    const closed = await chef.boundingBox();
+    expect(closed!.height, "a row, not a poster").toBeLessThan(140);
+    await expect(chef).toContainText(/^.*Good if you like/);
+    await expect(chef).not.toContainText(/Choose where/i);
+
+    await chef.click();
+    await expect(chef).toHaveAttribute("aria-pressed", "true");
+    await expect(chef).toContainText(/Choose where/i);
+    /* One thing that helps and one that hurts, not six. */
+    await expect(chef.locator("li")).toHaveCount(2);
+
+    await chef.click();
+    await expect(page.getByRole("button", { name: /^Begin in / }).first()).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+});
