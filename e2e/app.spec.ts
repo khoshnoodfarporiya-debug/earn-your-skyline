@@ -1989,7 +1989,7 @@ test.describe("knowing where you are", () => {
        assertion is on the guarantee, which is that the number is on the face
        of the card. */
     await expect(
-      page.getByText(/\$[\d,]+ short/i).first(),
+      page.getByText(/\$[\d,]+ short/i).filter({ visible: true }).first(),
       "an unaffordable item must say how far short you are",
     ).toBeVisible();
 
@@ -2722,7 +2722,9 @@ test.describe("empty and locked states", () => {
     const problems = watchConsole(page);
     await startRun(page);
     await nav(page, /Work/, /^build$/i);
-    await expect(page.getByText(/\$[\d,]+ short/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/\$[\d,]+ short/i).filter({ visible: true }).first(),
+    ).toBeVisible();
     expect(problems).toEqual([]);
   });
 
@@ -2734,6 +2736,7 @@ test.describe("empty and locked states", () => {
     await nav(page, /Work/, /^build$/i);
     /* Week one has one department slot and it is used, so every other
        department is blocked — and must say so in a sentence. */
+    await shelfTab(page, /^Departments/);
     await expect(
       page.getByText(/no room: all \d+ department slot/i).first(),
     ).toBeVisible();
@@ -2841,7 +2844,10 @@ test.describe("purchasing", () => {
 
     await resume(page);
     await nav(page, /Work/, /^build$/i);
-    await scrollThrough(page);
+    for (const t of [/Medical facilities/, /^Departments/, /equipment/i]) {
+      await shelfTab(page, t);
+      await scrollThrough(page);
+    }
     await nav(page, /Life/);
     for (const t of [
       /homes and properties/i,
@@ -3174,6 +3180,14 @@ async function undecodedArt(page: Page, scope: string): Promise<string[]> {
   }, scope);
 }
 
+/**
+ * The Physician's Build screen sells premises, departments and equipment in
+ * one shelf with tabs (compact shop, Nov 2026); this opens one of them.
+ */
+async function shelfTab(page: Page, name: RegExp) {
+  await page.getByRole("tablist", { name: "What to build" }).getByRole("tab", { name }).click();
+}
+
 async function scrollThrough(page: Page) {
   for (let i = 0; i < 26; i++) {
     await page.mouse.wheel(0, 800);
@@ -3294,6 +3308,7 @@ test.describe("department cards", () => {
 
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
     await scrollThrough(page);
 
     expect(fetched.size, "one interior per department").toBe(12);
@@ -3342,6 +3357,7 @@ test.describe("department cards", () => {
 
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /equipment/i);
     await scrollThrough(page);
 
     expect(fetched.size, "one scene per machine").toBe(12);
@@ -3361,6 +3377,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
 
     const card = page.getByRole("article", { name: "Cardiology" });
     await card.scrollIntoViewIfNeeded();
@@ -3384,6 +3401,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
 
     /* The mid-run fixture has general practice open. Whatever its cover, the
        card must state it as a word and as a severity pair, never as a colour
@@ -3405,6 +3423,7 @@ test.describe("department cards", () => {
        not a decoration. */
     await startRun(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
 
     const cardio = page.getByRole("article", { name: "Cardiology" });
     await cardio.scrollIntoViewIfNeeded();
@@ -3432,6 +3451,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
 
     const card = page.getByRole("article", { name: "Dermatology" });
     await card.scrollIntoViewIfNeeded();
@@ -3453,6 +3473,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
     const card = page.getByRole("article", { name: "Dermatology" });
     await card.scrollIntoViewIfNeeded();
     await card.getByRole("button", { name: /^buy$/i }).click();
@@ -3465,6 +3486,7 @@ test.describe("department cards", () => {
     await page.reload();
     await page.getByRole("button", { name: /continue your run/i }).click();
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
     const after = page.getByRole("article", { name: "Dermatology" });
     await after.scrollIntoViewIfNeeded();
     await expect(
@@ -3478,6 +3500,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await resume(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /^Departments/);
 
     const before = await page.getByRole("main").innerText();
     const cashBefore = Number(
@@ -3511,6 +3534,7 @@ test.describe("department cards", () => {
     const problems = watchConsole(page);
     await startRun(page);
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /equipment/i);
 
     /*
      * The requirement is stated before you own anything.
@@ -3535,6 +3559,7 @@ test.describe("department cards", () => {
     await page.goto("/");
     await page.getByRole("button", { name: /continue your run/i }).click();
     await nav(page, /Work/, /^build$/i);
+    await shelfTab(page, /equipment/i);
     const ecg = page.getByRole("article", { name: "Pathology lab" });
     await ecg.scrollIntoViewIfNeeded();
     await ecg.getByRole("button", { name: /^buy$/i }).click();
@@ -3561,6 +3586,7 @@ test.describe("department cards", () => {
     for (const width of [1440, 1024, 768, 390]) {
       await page.setViewportSize({ width, height: 900 });
       await nav(page, /Work/, /^build$/i);
+      await shelfTab(page, /^Departments/);
       await expectNoPageOverflow(page);
 
       const card = page.getByRole("article", { name: "Cardiology" });

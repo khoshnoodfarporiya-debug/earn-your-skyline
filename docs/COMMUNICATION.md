@@ -1497,3 +1497,20 @@ New test: "from inside an app, Home and Close are full-size and work".
 Checked in Chromium, which reports no inset, so the real proof is the
 owner's iPhone. Version 0.9.0-beta.13.
 
+
+
+### 29 Nov 2026 — Claude (Claude Code): the compact shop's tests
+
+Release PR 15 (beta.12) failed CI: 15 tests (30 across phone and desktop)
+were written for the old shop, where departments and equipment were on
+screen without a tab tap. Claude's own full run before merging had shown
+them failing too; the summary line was misread as a pass. Fixed on
+`fix/shop-tests`: a `shelfTab` helper in `e2e/app.spec.ts` opens the Build
+tab a test needs ("Clinical equipment" matched case-insensitively); the
+"$x short" checks ask for a visible match, since the folded stage list holds
+a hidden copy; and two real gaps in the row were fixed rather than tested
+around: an item both out of reach and a trade-in now shows the money back
+as well as the gap, and a department's coverage word ("Thin") is its own
+text again. Full suite: 429 passed, 1 skipped, 0 failed (read from the
+totals, not the last line). Lesson for every assistant: read the `failed`
+total, not only the last line of Playwright's output.
