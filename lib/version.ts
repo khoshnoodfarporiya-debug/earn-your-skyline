@@ -9,7 +9,7 @@
  * Numbering: each beta update bumps the last number — 0.9.0-beta.1,
  * 0.9.0-beta.2, and so on — until the owner calls a release, which is 1.0.0.
  */
-export const APP_VERSION = "0.9.0-beta.11";
+export const APP_VERSION = "0.9.0-beta.12";
 
 export interface ChangelogEntry {
   version: string;
@@ -19,6 +19,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: "0.9.0-beta.12",
+    date: "2026-11-29",
+    changes: [
+      "A compact shop: everything you can buy is now a short row with a small picture, its price and what it costs each week. Tap the picture or Details to see it full size with everything about it.",
+      "Physician: premises, departments and equipment share one shop with tabs, and the stage list under the practice picture is folded. On a phone the Build screen is about an eighth as long.",
+      "Fixed: the details of something you can't afford said you were short by its whole price, not by the gap.",
+    ],
+  },
   {
     version: "0.9.0-beta.11",
     date: "2026-11-28",
