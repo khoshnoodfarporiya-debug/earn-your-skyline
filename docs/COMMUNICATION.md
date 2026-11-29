@@ -163,14 +163,16 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
+- **`main` = `beta` = v0.9.0-beta.16, released 29 Nov 2026** (PR 16, merge
+  commit `66dfd9d`; session-log entry "release 0.9.0-beta.16"). It brought
+  beta.13 to beta.16: the phone's Home and
   Close on an iPhone (session-log entry "getting out of the phone"), a
   loading screen and the new "Ascent" logo (session-log entry "a loading
   screen and the new logo"); v0.9.0-beta.14, a shorter career choice
   (session-log entry "a shorter career choice"); and v0.9.0-beta.15, a
   longer tutorial (session-log entry "a real tutorial"); and v0.9.0-beta.16,
   five careers locked as "Coming soon" (session-log entry "coming soon").
-  Not released yet. The ads, subscription and AI guide is
+  The ads, subscription and AI guide is
   [MONEY_AND_AI.md](MONEY_AND_AI.md).
 - **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
   `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
@@ -1653,3 +1655,16 @@ AI characters work, step by step.
   the live site downloads about 2.8 MB on an iPhone, saves are about 6 KB,
   and the whole `public/` folder is 18 MB, so the installed game takes a few
   MB and stays well under 20 MB.
+
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.16
+
+The owner said "Yes, release it". PR 16 (`beta` into `main`) covering
+beta.13 to beta.16. The owner asked for auto-merge; GitHub refused because
+the repository did not allow it, so with the owner's yes Claude switched on
+the repository setting "Allow auto-merge" (`allow_auto_merge: true`). By then
+the checks had finished (verify 15m14s, balance, Vercel preview all passed),
+so the PR was merged directly with a merge commit, `66dfd9d`. Tag
+`v0.9.0-beta.16` pushed; `main` and `beta` synced. Tags for beta.13 to
+beta.15 were not made: those versions reached `main` together, inside this
+one release. Vercel's production deploy of `66dfd9d` was started.
+
