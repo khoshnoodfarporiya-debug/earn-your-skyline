@@ -7040,6 +7040,41 @@ test.describe("guidance in every career", () => {
     expect(problems).toEqual([]);
   });
 
+  /**
+   * CLEARER CONVERSATIONS: every reply says what it changes, a face opens
+   * the person's card, and your family writes to you, in every career.
+   */
+  test("messages show what each reply changes, and who people are", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    for (let i = 0; i < 4; i++) {
+      await commitButton(page).click();
+      await dismissReview(page);
+    }
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await phone.getByRole("button", { name: /^Messages/ }).first().click();
+    const family = phone.getByRole("listitem").filter({ hasText: /Sunday lunch/ });
+    await expect(family).toBeVisible();
+    const go = family.getByRole("button", { name: /^I'll be there/ });
+    await expect(go).toContainText("Close to your family +12");
+    await expect(go).toContainText("Burnout −3");
+    await go.click();
+    await expect(family).toContainText("Save me the crispy bits");
+    await family.getByRole("button", { name: "About Your family" }).click();
+    await expect(phone.getByText("How close")).toBeVisible();
+    await expect(phone).toContainText("You: I'll be there.");
+    await phone.getByRole("button", { name: /^← Messages$/ }).click();
+    await expect(family).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
   test("System follows the device's light or dark setting", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");

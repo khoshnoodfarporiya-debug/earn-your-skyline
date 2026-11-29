@@ -605,8 +605,13 @@ screen at a time:
        the same reputation and relationships in every career, kept per run
        (owner's answer, 29 Nov 2026: "No, per career": nothing carries over
        to another career). `lib/game/life.ts`.
-     - [ ] **Clearer conversations:** reply buttons that show what each
-       reply affects, and a card per person (mood, trust, what they want).
+     - [x] **Clearer conversations** (branch `feature/conversations`):
+       every reply shows what it changes; a card per person; messages from
+       your family and friend in every career. Not done: "what they want"
+       on the card (needs authored wants per cast member).
+     - [ ] **Found, not fixed:** several different senders (a competitor
+       among them) send the same line, "Just so you know — you made time for
+       them. It was noticed…" (seen in a Physician run, weeks 2-5).
      - [ ] **The Life tab:** a homes ladder (rented room to estate), cars,
        holidays, a partner, invented celebrities, life events. Inspired by
        life sims, not a copy of any. Needs art.

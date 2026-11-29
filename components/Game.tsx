@@ -89,6 +89,7 @@ import { cityOf } from "@/lib/game/medical/cities";
 import { GrowthPanel } from "./medical/GrowthPanel";
 import { LifePanel } from "./medical/LifePanel";
 import { phoneOf, unreadTotalIn } from "@/lib/ui/phoneAccess";
+import { unreadLife } from "@/lib/game/life";
 import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
 import { Settings } from "./Settings";
@@ -574,7 +575,8 @@ function GameScreen({
      button, the badge and the handset. One without one gets nothing, which
      is absence rather than breakage. */
   const phone = phoneOf(state);
-  const unread = phone ? unreadTotalIn(phone) : 0;
+  /* With your family's and friend's messages (lib/game/life.ts). */
+  const unread = (phone ? unreadTotalIn(phone) : 0) + unreadLife(state);
   const hasGlossary = glossaryFor(state.careerId).length > 0;
 
   // Route alerts to the destination that fixes them, so a badge on a nav
