@@ -590,6 +590,11 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - [x] **A loading screen and the new logo** (branch
+     `feature/loading-logo`, 29 Nov 2026). Owner's order for the rest
+     (29 Nov 2026): a shorter career choice, a longer and real tutorial, a
+     game-like redesign ("premium city game", same colours), then bring the
+     Solicitor up to the Physician's depth, then the other careers.
    - [x] **Getting out of the phone on an iPhone** (branch
      `feature/phone-exit`, 29 Nov 2026).
    - [x] **A compact shop** (branch `feature/compact-shop`, done 29 Nov

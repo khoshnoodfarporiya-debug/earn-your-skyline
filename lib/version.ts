@@ -23,6 +23,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "0.9.0-beta.13",
     date: "2026-11-29",
     changes: [
+      "A loading screen: opening the game now shows the logo with its towers rising and the name settling, instead of a blank screen.",
+      "A new logo, drawn by hand: five towers stepping up like a rising chart, the tallest one gold and lit. It is the app icon on your Home Screen too.",
       "Fixed: on an iPhone, the in-game phone's Home and Close buttons sat under the iPhone's own status bar, so you could open Messages and not get out. They now sit below it and are bigger to tap.",
     ],
   },

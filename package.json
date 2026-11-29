@@ -16,7 +16,8 @@
     "fixtures": "tsx scripts/fixtures.ts",
     "e2e": "playwright test",
     "build:map": "tsx scripts/build-map.ts",
-    "build:art": "tsx scripts/build-purchase-art.ts"
+    "build:art": "tsx scripts/build-purchase-art.ts",
+    "build:brand": "tsx scripts/build-brand.ts"
   },
   "dependencies": {
     "next": "^16.3.0",

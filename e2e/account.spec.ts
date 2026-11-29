@@ -18,6 +18,22 @@ const fresh = async (page: Page) => {
 };
 
 test.describe("the front door", () => {
+  /*
+   * THE LOADING SCREEN (owner's request, 29 Nov 2026). It is in the page's
+   * first HTML, says in words that the game is loading, and gives way to the
+   * front door by itself.
+   */
+  test("the game opens on a loading screen, then the front door", async ({ page }) => {
+    const res = await page.request.get("/");
+    expect(await res.text(), "the loading screen is in the first HTML").toContain(
+      "Loading your city",
+    );
+    await page.goto("/");
+    const loading = page.getByRole("status").filter({ hasText: "Loading your city" });
+    await expect(page.getByRole("heading", { name: /Create your account/i })).toBeVisible();
+    await expect(loading).toHaveCount(0);
+  });
+
   test("you cannot reach the game without an account", async ({ page }) => {
     await fresh(page);
 

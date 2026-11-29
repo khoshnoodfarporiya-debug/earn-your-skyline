@@ -36,7 +36,6 @@
 import {
   existsSync,
   mkdirSync,
-  readFileSync,
   readdirSync,
   statSync,
   writeFileSync,
@@ -59,12 +58,8 @@ const CAREER_ART = join("art-source", "visuals");
 const OUT_PURCHASES = join("public", "visuals", "purchases");
 const OUT_CHARACTERS = join("public", "visuals", "characters");
 const OUT_CAREER_ART = join("public", "visuals");
-const BRAND_MASTER = join(
-  "art-source",
-  "branding",
-  "lit-window-mark.svg",
-);
-const OUT_BRAND = join("public", "visuals", "brand");
+/* The brand icons moved to their own builder with the new mark (Nov 2026):
+   `npm run build:brand`, scripts/build-brand.ts. */
 
 const GROUPS = [
   "facilities",
@@ -394,89 +389,12 @@ async function main() {
     "utf8",
   );
 
-  await buildBrand();
 
   const mb = (n: number) => `${(n / 1024 / 1024).toFixed(1)}MB`;
   console.log(
     `\n${written} files written · ${mb(bytesIn)} of masters → ${mb(bytesOut)} shipped`,
   );
   console.log("  sizes written to lib/ui/purchaseArt.generated.ts\n");
-}
-
-/**
- * THE LIT WINDOW — every icon the game ships, from one SVG master.
- *
- * The mark (Nov 2026, docs/BRAND.md) is a dusk scene: a stepped art-deco tower
- * off-centre against a farther one, with one lit window. It is a square,
- * full-bleed picture, so it is itself the app icon — iOS and Android round the
- * corners, and the window sits well inside the central safe zone a "maskable"
- * Android icon may crop to.
- *
- * Rendered from vector at every size rather than resized from one bitmap, so
- * the 16px favicon is drawn at 16px, not shrunk from 512. The name is never
- * baked into an image: the title screen sets "Earn Your Skyline" in the game's
- * own display face beside the mark.
- *
- * The old raster lockup (`earn-your-skyline-logo-v1.png`) stays in
- * art-source/branding as history and is no longer read.
- */
-async function buildBrand() {
-  if (!existsSync(BRAND_MASTER)) {
-    console.warn("  skip brand — no master at " + BRAND_MASTER);
-    return;
-  }
-  mkdirSync(OUT_BRAND, { recursive: true });
-  const svg = readFileSync(BRAND_MASTER);
-  /* librsvg renders an SVG at its own size unless told the density, so the
-     master (512) is rasterised at the density that lands on each size. */
-  const render = (size: number) =>
-    sharp(svg, { density: Math.max(72, (72 * size) / 512) }).resize(size, size);
-  const rounded = async (size: number) => {
-    const mask = Buffer.from(
-      `<svg width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${Math.round(size * 0.22)}" fill="#fff"/></svg>`,
-    );
-    return sharp(await render(size).png().toBuffer()).composite([
-      { input: mask, blend: "dest-in" },
-    ]);
-  };
-
-  /* The mark inside the interface, with the icon's own rounded corners. */
-  for (const size of [64, 128, 256]) {
-    await (await rounded(size))
-      .webp({ quality: 90, effort: 6 })
-      .toFile(join(OUT_BRAND, `logo-mark-${size}.webp`));
-  }
-
-  /* Tab icon, iPhone home-screen icon, and the manifest icons. Square and
-     full-bleed: the platforms round them. */
-  await render(256).png().toFile(join("app", "icon.png"));
-  await render(180).png().toFile(join("app", "apple-icon.png"));
-  const OUT_ICONS = join("public", "icons");
-  mkdirSync(OUT_ICONS, { recursive: true });
-  await render(192).png().toFile(join(OUT_ICONS, "icon-192.png"));
-  await render(512).png().toFile(join(OUT_ICONS, "icon-512.png"));
-  await render(512).png().toFile(join(OUT_ICONS, "icon-maskable-512.png"));
-
-  /* The link-preview card, 1200x630: the same dusk across the whole card and
-     the scene in the middle. The title travels as text in the card's own
-     metadata, so none is drawn here. */
-  const master = svg.toString("utf8");
-  const defs = master.match(/<defs>[\s\S]*<\/defs>/)?.[0] ?? "";
-  const scene = master
-    .replace(/^[\s\S]*<\/defs>/, "")
-    .replace(/<\/svg>\s*$/, "")
-    .replace(/<rect width="512" height="512"[^>]*\/>/g, "");
-  const card = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-    ${defs}
-    <rect width="1200" height="630" fill="url(#sky)"/>
-    <rect width="1200" height="630" fill="url(#horizon)"/>
-    <g transform="translate(285 0) scale(1.2305)">${scene}</g>
-  </svg>`;
-  await sharp(Buffer.from(card)).png().toFile(join("app", "opengraph-image.png"));
-
-  console.log(
-    "  brand: logo-mark 64/128/256, app/icon, app/apple-icon, icons/, app/opengraph-image",
-  );
 }
 
 main().catch((err) => {
