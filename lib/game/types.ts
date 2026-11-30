@@ -17,6 +17,7 @@ import type { PersonState, PersonDef } from "./people";
 import type { TimelineEntry } from "./timeline";
 import type { PendingConsequence } from "./consequences";
 import type { RepChange } from "./reputation";
+import type { LifeState } from "./life";
 import type { RivalState } from "./rivals";
 import type { ActiveContract, ContractOffer, ContractRecord } from "./contracts";
 import type { Obligation } from "./finance";
@@ -305,6 +306,8 @@ export interface RunState {
   pending?: PendingConsequence[];
   /** Why each reputation category moved, newest first. */
   repLog?: RepChange[];
+  /** Your name and your people: the same in every career (lib/game/life.ts). */
+  life?: LifeState;
 
   /* ------------------------------------------------------------ phase 2
    *

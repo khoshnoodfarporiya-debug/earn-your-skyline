@@ -58,7 +58,7 @@ export function SectionBanner({
       <div className="absolute inset-x-4 bottom-3 flex items-end justify-between gap-3">
         {status && (
           <p
-            className="sign min-w-0 text-[11px] text-ink drop-shadow-[0_1px_5px_rgba(0,0,0,0.95)]"
+            className="sign min-w-0 text-[11px] text-ink drop-shadow-[0_1px_5px_rgb(var(--c-halo)/0.95)]"
           >
             {status}
           </p>

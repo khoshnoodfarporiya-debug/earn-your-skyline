@@ -74,6 +74,12 @@ Playwright for browser tests. There's no backend; saves live in the browser.
 
    Commit the write-up with the work itself, not later. Other assistants (and
    the owner) rely on it to see what happened without redoing it.
+10. **One beta per batch** (owner, 29 Nov 2026). A whole batch of work ships
+    as ONE version and ONE pull request from `beta` to `main`. Feature
+    branches still merge into `beta`, but the version does not move per
+    feature: each feature adds its line under the batch's single "What's
+    new" entry in `lib/version.ts`. No more releases that carry four
+    version numbers (like beta.13 to beta.16).
 
 ---
 
@@ -148,7 +154,24 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (28 Nov 2026)
+## 6. Where the work stands (29 Nov 2026)
+
+- **The beta.17 batch is under way** (see WORKING_PLAN.md, "The beta.17
+  batch"). Done so far: the practice week (branch `feature/practice-week`,
+  session-log entry "a practice week"); Settings, with a light theme and
+  the language system (branch `feature/settings`, session-log entry
+  "settings: a light theme and languages"); your name and your people
+  (branch `feature/life-layer`, session-log entry "your name and your
+  people"); clearer conversations (branch `feature/conversations`,
+  session-log entry "clearer conversations"); a Life tab in every career
+  (branch `feature/life-tab`, session-log entry "a Life tab in every
+  career"); Life part two (branch `feature/life-part-two`, session-log
+  entry "life, part two"); a fuller tutorial and "What now" (branch
+  `feature/full-tutorial`, session-log entry "testers: a fuller tutorial");
+  French for the first session (branch `feature/french`, session-log entry
+  "French"); visuals, part one (branch `feature/visuals`, session-log
+  entry "visuals"). Not released yet; the batch is ready for the owner's
+  release call.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -163,14 +186,16 @@ touched. Run the browser tests when you change a screen.
   first screen (beta.7, "a lighter first screen"); a richer start-city
   screen (beta.8, "the start-city screen"); and outbreaks that spread,
   drawn on the Physician's map (beta.9, "outbreaks on the map").
-- **`beta` is ahead of `main`** with v0.9.0-beta.13: the phone's Home and
+- **`main` = `beta` = v0.9.0-beta.16, released 29 Nov 2026** (PR 16, merge
+  commit `66dfd9d`; session-log entry "release 0.9.0-beta.16"). It brought
+  beta.13 to beta.16: the phone's Home and
   Close on an iPhone (session-log entry "getting out of the phone"), a
   loading screen and the new "Ascent" logo (session-log entry "a loading
   screen and the new logo"); v0.9.0-beta.14, a shorter career choice
   (session-log entry "a shorter career choice"); and v0.9.0-beta.15, a
   longer tutorial (session-log entry "a real tutorial"); and v0.9.0-beta.16,
   five careers locked as "Coming soon" (session-log entry "coming soon").
-  Not released yet. The ads, subscription and AI guide is
+  The ads, subscription and AI guide is
   [MONEY_AND_AI.md](MONEY_AND_AI.md).
 - **`main` = v0.9.0-beta.12, released 29 Nov 2026** (PR 15, merge commit
   `b4e1357`): a compact shop (session-log entries "a compact shop" and "the
@@ -1653,3 +1678,351 @@ AI characters work, step by step.
   the live site downloads about 2.8 MB on an iPhone, saves are about 6 KB,
   and the whole `public/` folder is 18 MB, so the installed game takes a few
   MB and stays well under 20 MB.
+
+### 29 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.16
+
+The owner said "Yes, release it". PR 16 (`beta` into `main`) covering
+beta.13 to beta.16. The owner asked for auto-merge; GitHub refused because
+the repository did not allow it, so with the owner's yes Claude switched on
+the repository setting "Allow auto-merge" (`allow_auto_merge: true`). By then
+the checks had finished (verify 15m14s, balance, Vercel preview all passed),
+so the PR was merged directly with a merge commit, `66dfd9d`. Tag
+`v0.9.0-beta.16` pushed; `main` and `beta` synced. Tags for beta.13 to
+beta.15 were not made: those versions reached `main` together, inside this
+one release. Vercel's production deploy of `66dfd9d` was started.
+
+### 29 Nov 2026 — Claude (Claude Code): a practice week
+
+Branch `feature/practice-week`, the first piece of the beta.17 batch. The
+owner: the tutorial "should not waste the first week"; it should explain
+more and feel more human. And a new rule: one beta per batch (rule 10).
+
+- **How it works.** `Game` (`components/Game.tsx`) is now a small wrapper
+  around `GameScreen`. On a new run (no history, the mentor's `tour:<career>`
+  id not in the taught list) it mounts `GameScreen` on `practiceCopy(state)`:
+  a `structuredClone` with a different seed (`seed ^ 0x5bd1e995`), so the
+  practice does not preview the real week 1. Its `setState` is local, so
+  nothing is saved; the commit skips `saveLastPlan`. Ending it (the tour's
+  "Start for real", "Skip practice", or the gold "Practice week" banner's
+  "Start for real") files the tour id and the career's first lesson
+  (`lessonOrderFor(career)[0]`, the "a week is N blocks" card the tour has
+  covered) as taught, and remounts `GameScreen` on the real run (`key`), so
+  the plan, screen and tour start clean.
+- **The tour never starts on a real run now.** "Show me around again" is
+  "Practice a week again": a practice copy of the run as it is at that
+  moment, from any week.
+- **The steps.** Still 11. The first says it is a copy and nothing counts;
+  after the commit: "That was your practice week", "Between weeks" (points
+  at the career's work tab), "Now for real". The header reads "Practice
+  week" instead of "Week 1". `GuidedTour` gained `skipLabel` / `doneLabel`.
+- **The results' first line.** `weekVerdict(ledger)` in
+  `lib/ui/whatChanged.ts`: "A good week: you made $X, most of it from …" /
+  "A hard week: you lost $X. The biggest cost was …". Every career, from
+  the ledger only. In the practice week a gold line under it says none of
+  it counts. (A projected-net figure on the commit bar already existed, so
+  no new "preview before commit" was added.)
+- **Tests:** "a new run starts with a practice week that does not count"
+  (checks the saved run is still week 1 with no history after the
+  practice), "a practice week can be started again, and leaves the run as
+  it was", and the skip test now uses "Skip practice".
+- **Version 0.9.0-beta.17**, the batch's one version.
+- **The project moved out of OneDrive** (owner, 29 Nov 2026). The working
+  folder is now `C:/Users/khosh/Projects/Khoshwork/Active/earn-your-skyline`.
+  That folder held an older copy (branch `feature/art-v2`, beta.10 era); its
+  uncommitted art-v2 leftovers are kept in `git stash` ("old art-v2 leftovers
+  from the Projects copy"), it was brought up to `origin/beta`, and this
+  work was copied in. The OneDrive folder is no longer used.
+
+### 29 Nov 2026 — Claude (Claude Code): settings: a light theme and languages
+
+Branch `feature/settings`, the second piece of the beta.17 batch. The
+owner: the colours are good but dark; "some people prefer it more white";
+and the game should be global.
+
+- **The colours are tokens now.** Every colour in `tailwind.config.ts` is
+  `rgb(var(--c-<name>) / <alpha-value>)`; the values are RGB triples in
+  `app/globals.css` (the "THE THEMES" block): dark on `:root`, light under
+  `[data-theme="light"]`. Light is warm paper (`#F5F1E9` page, `#FFFDF9`
+  cards), dark ink, darker accents so gold and the career colours pass AA on
+  paper, and white text on filled buttons (`on-accent`). The stylesheet's
+  own hex colours became the same tokens. Career accents now come in two
+  sets per career (`--accent-d` / `--accent-l`) and `--accent` picks one.
+- **`.keep-dark`** keeps a piece dark inside the light theme: the network
+  map, the start-city map and the career home map. Hard-coded near-black
+  scrims and chips on pictures became `bg-void/…` (light in the light
+  theme); modal backdrops stay dark. Text glows on pictures use
+  `--c-halo` (black in dark, white in light).
+- **The choice:** `lib/ui/theme.ts`. System / Light / Dark, kept on the
+  device (`career-tycoon:theme:v1`), **Dark by default** (the brand; a
+  player picks Light or System). `THEME_BOOT_SCRIPT` in `<head>`
+  (`app/layout.tsx`) sets `data-theme` before the first paint;
+  `components/Providers.tsx` follows the device while System is chosen.
+- **Languages:** `lib/i18n/` (`core.ts` plain, `index.tsx` React, messages in
+  `messages/en.ts`). Detected from the device, changeable in Settings, kept
+  on the device; a missing key falls back to English. Our own small module,
+  not next-intl as first suggested: the game is one browser page with no
+  per-language server rendering. Only the Settings dialog reads from it so
+  far. How to move the rest and add languages: [TRANSLATION.md](TRANSLATION.md).
+- **Settings:** `components/Settings.tsx`, a cog that opens a native
+  `<dialog>`, on the career screen and in the game header (fits at 375px:
+  the phone button still ends 16px from the edge).
+- **Checked in the browser (light):** career choice, the Week screen, Work,
+  World (map stays dark), the phone, the week's results, Settings. Dark
+  unchanged. Not checked screen by screen: every Physician panel and the
+  five "Coming soon" careers in light.
+- **Tests:** engine checks "Settings: the look and the language" (the boot
+  script against a stand-in page, detection, fallback, every language has
+  the English keys); browser tests "the look can be switched to light and
+  stays light" and "System follows the device's light or dark setting".
+
+### 29 Nov 2026 — Claude (Claude Code): your name and your people
+
+Branch `feature/life-layer`, the third piece of the beta.17 batch. The
+owner: relationships and "a reputation to hold", the same in every career;
+asked whether they carry over between careers: "No, per career".
+
+- **What existed:** the Physician has a six-part reputation
+  (`lib/game/reputation.ts`), the Physician and the Solicitor a cast with
+  warmth, trust and respect (`lib/game/people.ts`), and every career a work
+  standing in `s.r.reputation` (Reviews, Standing, Profile, Professional
+  credibility), `s.r.burnout` and a `rest` activity. None of that changed.
+- **The new layer:** `lib/game/life.ts`, `RunState.life` (optional).
+  - **Your name** (0-100) moves a fifth of the way to a target each week:
+    75% work standing, 25% how close your people are, minus 10 at burnout
+    85 or more. Each move is logged with its reason (`life.log`, 12 kept).
+    Titles: Admired 80+, Well regarded 65+, Known 45+, Talked about 30+,
+    Whispered about.
+  - **Your people:** your family (72 at the start, −1 a week without rest)
+    and an old friend (64, −2 a week), named from the seed without drawing
+    from it. Every rest block is +4 each. Below 30 they say so once in the
+    log. Average 70+ eases burnout by 1 a week; under 30 adds 1.
+  - Called by the engine after `driftPeople`, with no random draws (an
+    engine check proves the week's dice are unchanged). An old save has no
+    `life`; it starts on its next week, and the screens read `lifeOf`, which
+    never writes. `validLife` checks it on load.
+- **On screen:** `components/overview/LifeCard.tsx`, a fold on the Week
+  screen of every career (open from 1024px) with your name, its last
+  reason, and your people's closeness; and a line in the week's results
+  when your name moved ("Your name rose 2: Your work is being talked
+  about.").
+- **Balance:** `scripts/cities.ts 12` before and after: all balance
+  contracts hold.
+- **Not done yet:** what a good or bad name *opens* (homes, invitations)
+  belongs to the Life tab piece; who says what to you belongs to the
+  conversations piece. The Physician's existing Life tab (lifestyle that
+  eases burnout) is the natural base for the shared Life tab.
+- **Tests:** engine checks "Your name and your people" (16); browser test
+  "every career shows your name and your people". The e2e helper
+  `openFold` now checks and retries: a fold marked `openOnDesktop` opens
+  itself just after load, and a click in the same moment closed it again
+  (one failure seen on "plain labels over jargon").
+
+### 29 Nov 2026 — Claude (Claude Code): clearer conversations
+
+Branch `feature/conversations`, the fourth piece of the beta.17 batch. The
+owner: make talking to employees and other people "more understandable".
+
+- **What each reply changes.** `lib/ui/replyEffects.ts`: `effectChips`
+  turns a reply's `PostEffect` into labels ("Trust +2", "Scrutiny +6"),
+  green when good, red when bad (scrutiny and burnout going up are bad).
+  Standing uses the career's own word (Reviews, Standing, Profile…). Read
+  from the effect itself, so a label cannot promise what a reply does not
+  do. Shown under every reply in Messages, and under the answer once given.
+- **A card per person.** In `components/phone/MessagesApp.tsx` the face and
+  the name open a card: title and bio for cast members (`career.cast`,
+  matched by name) with Feeling / Trust / Respect and what they remember
+  (`PersonState.recent`); closeness for your family and friend; for other
+  senders, a line on what their role means (journalist: "Assume anything
+  you say may be printed"). Then every message between you and your
+  answers.
+- **Your family and your friend write to you**, in every career
+  (`lib/game/life.ts`, `LifeState.messages`, 10 kept). Family from week 4,
+  friend from week 8, then every 9 weeks, from three authored notes each
+  (Sunday lunch, a birthday, "are you eating?"; drinks, moving flat, "do you
+  remember me?"), and once when someone drifts below 30. Replies move
+  closeness and sometimes burnout. Answered by `runCommand` in the engine
+  (`answerLife`, `readLife`), not by each career. The phone badge, the
+  Messages badge and "Waiting for you" count them.
+- **Checks:** engine checks for all seven careers (they write by week 10,
+  answering moves closeness by the reply's amount, answered once, opening
+  reads them, saves load) and for the labels; browser test "messages show
+  what each reply changes, and who people are". Balance: all contracts
+  hold (`scripts/cities.ts 12`).
+- **Found, not fixed:** in a Physician run several senders, a competitor
+  among them, send the same line ("Just so you know — you made time for
+  them…"). Listed in WORKING_PLAN.md.
+
+### 30 Nov 2026 — Claude (Claude Code): a Life tab in every career
+
+Branch `feature/life-tab`, the fifth piece of the beta.17 batch. The
+owner: "not much opportunity to buy mansions, buy houses"; BitLife as an
+example, "similar but not that similar".
+
+- **What existed:** the Physician's Life tab (`components/medical/LifePanel.tsx`)
+  with homes, cars, services and collectibles from `lib/game/medical/lifestyle.ts`,
+  most of them with art, kept in `MedicalState.lifestyle`. Unchanged.
+- **The other six now have the same**, from one catalogue:
+  `lib/game/lifestyle.ts` (`SHARED_LIFESTYLE`) is the Physician's list
+  without anything that adds a time block (chauffeur, helicopter) or the
+  medical library, plus **"A flat of your own"** ($65,000, $180/wk; the
+  Physician's first home costs $180,000). Owned items live in
+  `RunState.life.owned` (optional, validated against the catalogue).
+  - Buying and selling go through the engine's `runCommand`
+    (`buyLifestyle` / `sellLifestyle`) for every career but the Physician;
+    one home and one car at a time, the old one traded in at its retained
+    value.
+  - Upkeep is a ledger line, "Your home and comforts", in `advanceWeek`.
+  - Effects in `tickLife`: `restBonus` more burnout off per rest block,
+    `burnoutRelief` every week, and your name's target +1 per 3 status
+    (at most +12).
+  - Personal, not the business's: the cash leaves the business, and each
+    career's worth is unchanged; the Life tab shows "Worth if sold".
+- **Screens:** a Life destination for all six (`LIFE` in
+  `lib/ui/navigation.ts`); `components/careers/SharedLifeScreen.tsx`: your
+  name and your people, where you live (upkeep, worth if sold, rest bonus,
+  name), then the same `PurchaseShelf` the Physician uses (`narrow`: two
+  columns beside the week's planner). `lib/ui/purchases.ts` lists the
+  shared catalogue for the six; "Standing — better recruits" reads "Your
+  name +n" for them.
+- **Also:** the lowest name title is "Unknown" (was "Whispered about",
+  which read as a scandal for a new run starting low).
+- **Checks:** engine checks for six careers (buy, trade in, no cash no
+  sale, sell, upkeep on the ledger, name), rest bonus, the Physician keeps
+  its own; the navigation checks now expect Life in every bar; browser test
+  "every career has a Life tab with homes to buy".
+- **Not done (part two):** a partner, invented celebrities, life events,
+  holidays; art for the first flat.
+
+### 30 Nov 2026 — Claude (Claude Code): life, part two
+
+Branch `feature/life-part-two`, the sixth piece of the beta.17 batch. The
+owner said "Life part two": a partner, invented celebrities, life events,
+holidays.
+
+- **Everything arrives as a message** in the phone with replies that show
+  what they cost and change, so nothing happens to the player without a
+  choice. `lib/game/lifeEvents.ts` makes the week's notes; `life.ts` sends
+  them (`sendNote`) and `answerLife` applies the new effects: `cash`
+  (refused without the cash: `canAfford`; the reply is greyed out with "Not
+  enough cash"), `name` with a `why` for the log, `join` (a partner),
+  `stage` (dating → together → married), `meet` (a celebrity).
+- **A partner.** Single at week 12, then every 12 weeks, your friend offers
+  to set you up with someone (named from the seed). Saying yes adds them to
+  your people (closeness 60, drifts 3 a week, the most of anyone). From 8
+  weeks and closeness 75: "should we live together?"; from 20 weeks,
+  living together and closeness 85: a proposal, with a small wedding
+  ($12,000, name +2) or a big one ($45,000, name +6). Every 7 weeks a note
+  of their own (dinner, "I miss you", meeting their parents), and a "this
+  isn't working" if they drift below 30.
+- **Invented celebrities** (`CELEBRITIES`, eight, none real): with your name
+  at 65 or more, an invitation every 10 weeks from week 6; going is name +3,
+  burnout +2, and they join "People you've met" on the Life card.
+- **Holidays:** every 15 weeks from week 14, from your partner or your
+  friend: a week away ($3,500, burnout −14), a long weekend ($1,000, −6), or
+  not.
+- **At home** (the six shared-home careers): a party every 12 weeks from
+  week 9 with a home worth $400,000 or more and a name of 55+; a burglary at
+  2.5% a week with any home of your own, drawn from its own stream
+  (`seed ^ week * 0x2545f491`), so no other roll moves.
+- **On screen:** Messages shows world senders by name and tag
+  ("Invitation", "Your home"); new labels for cash, your name, "Start seeing
+  …", "Live together", "Married", "Meet …"; the person card says "Your
+  partner; you live together" and so on; the Life card shows the partner's
+  stage and the people you've met.
+- **Balance:** the bots never answer messages and never buy homes, so
+  nothing here reaches them; `scripts/cities.ts 12`: all contracts hold.
+- **Checks:** 19 engine checks walk the whole story (set up, dating, drift,
+  move in, proposal, a wedding refused without cash, invitations only with
+  a good name, holidays, the party needs a big home, burglaries with a home
+  and never without); browser test "a friend can set you up, and a partner
+  joins your people" (plays 12 weeks).
+- **Trap, again:** a test regex lost its backslash when a script wrote it
+  (`/^open\s*chef/` became `/^opens*chef/`). Fixed with the Edit tool.
+
+### 30 Nov 2026 — Claude (Claude Code): testers: a fuller tutorial, and "What now"
+
+Branch `feature/full-tutorial`. The owner's testers: the game is good and
+teaches something, but "a little bit confusing", "not much visuals", and the
+tutorial does not say "what should we do or what can we do"; some want
+French. The owner: plan it all and do it step by step, without asking
+between steps; all of it in 0.9.0-beta.17. Plan: the tutorial and "What
+now" (this entry), then French for the first session, then visuals, then a
+final check of the batch.
+
+- **One real task in the practice week.** `Game.tsx` reads the most urgent
+  alert with a screen of its own when the practice opens (`firstTask`,
+  frozen so doing it does not shift the steps): for a new Chef, "Nothing in
+  the larder" → Larder. Three steps before the commit: what it is, the
+  screen itself ("Here: Order produce", opened by the tour), and back to the
+  week, whose plan has followed what the player did.
+- **Every tab, shown.** After the commit the tour visits each destination
+  but Week (`sectionsFor`), opening its first screen while the mentor
+  explains it: a line per section (`SECTION_LINE`) and each screen's own
+  purpose from `lib/ui/navigation.ts` (Life has its own three points); then
+  the phone (`data-tour="phone"`), "Whenever you're lost", "Now for real".
+  `TourStep.screen` opens a screen as its step comes up. The Chef's tour is
+  19 steps; a career without an urgent first task has 3 fewer.
+- **What now.** `components/nav/WhatNow.tsx`, under the header on every
+  screen but the Week (which has "Needs you"): the first critical alert,
+  else a warning, else the plan's next step, else "Plan the week", with a
+  button that goes there ("It is on this screen." when you are there).
+- **Tests:** the practice-week test now walks the first task and checks
+  every tab is visited (counts are no longer fixed); new test "every screen
+  says what to do now, and takes you there".
+- **Trap, again:** two test regexes lost their backslashes when a script
+  wrote them; fixed with the Edit tool.
+
+### 30 Nov 2026 — Claude (Claude Code): French
+
+Branch `feature/french`, the testers' second request.
+
+- **The language system changed to English keys.** `lib/i18n/core.ts`:
+  `tr("English", vars)` looks the sentence up in the language in use
+  (`setCurrentLanguage`, set by the provider), `trx` for values that may not
+  be strings, `translate(lang, …)` for tests. Missing → English. Changing
+  language redraws the app (`Fragment key={lang}` in `lib/i18n/index.tsx`).
+  `messages/en.ts` is gone; Settings uses English keys.
+- **Wrapping:** a one-off script (TypeScript parser) wrapped on-screen text
+  in 37 screen files (407 places) and readable text built at render time in
+  `Game.tsx` (the tour), `lib/ui/alerts.ts`, `guidance.ts`, `recommend.ts`,
+  `purchases.ts`, `replyEffects.ts`, `orientation.ts` (170). Fixed by hand:
+  the week's first sentence (`weekVerdict`), "Week {week} closed", the
+  shop's headlines, the tour's joined lines ("{label}: {line}", the planned
+  activities), the plan card, the hero title, the commit bar's label, the
+  name titles and closeness words (`life.ts`). Three HTML entities the
+  script had left as text (`&rarr;`, quotes) became characters.
+- **"Close" meant two things** (close a window; close to someone): the
+  closeness word is now "Very close".
+- **`lib/i18n/messages/fr.ts`:** about 700 entries, written by Claude in the
+  game's voice with "vous". Collected by playing a first session of each
+  open career in French and reading `window.__untranslated`.
+- **Checked in the browser:** French at 375px (no sideways scroll); the
+  Chef's and the Physician's practice week, tour, Week screen, results,
+  phone and Life. **Still English:** stories (events, messages, news), most
+  Work detail panels, joined lines with numbers, the "Coming soon" careers.
+  Listed in [TRANSLATION.md](TRANSLATION.md).
+- **Tests:** engine checks (English is its own key, French reads its own
+  words, a French phone gets French, missing stays English, numbers go in,
+  every translation keeps its placeholders) and browser test "the game
+  speaks French, and Settings switches language".
+- **Trap, again:** heredoc scripts lost backslashes in regexes twice more;
+  scripts now go through the Write tool.
+
+### 30 Nov 2026 — Claude (Claude Code): visuals
+
+Branch `feature/visuals`, the testers' third point: "not much visuals".
+
+- **Pictures in the tour.** `lib/ui/tourArt.ts` picks a picture for each
+  screen the tour opens: a hand-picked scene for the Chef's, Solicitor's and
+  some Physician screens, else the screen's banner (`sectionVisual`), else
+  the illustrated careers' screen art, else the career's own picture. The
+  bubble shows it at the top (`TourStep.image`, `GuidedTour.tsx`). Checked
+  in the browser: the Larder stop shows the larder.
+- **New prompts in [VISUALS.md](VISUALS.md):** Batch 4 (Life: the first
+  flat, being set up, moving in, the wedding, an invitation, a holiday, a
+  party, a burglary) and Batch 5 (faces: ten partners, eight invented
+  celebrities), each with where it goes and how to wire it in. Claude cannot
+  make images; these are for the owner's ChatGPT runs.
+- **Not done:** the images themselves, and wiring them (both wait on the
+  art).
+

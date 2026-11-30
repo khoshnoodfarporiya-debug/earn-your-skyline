@@ -1,5 +1,8 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
+import { weekVerdict } from "@/lib/ui/whatChanged";
+import { lifeOf } from "@/lib/game/life";
 import { useEffect, useRef } from "react";
 import type { GameEventDef, LedgerLine, RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -26,6 +29,7 @@ export function WeekReview({
   event,
   state,
   changes,
+  practice = false,
   onChoose,
   onNavigate,
   onClose,
@@ -37,6 +41,8 @@ export function WeekReview({
   state: RunState;
   /** What moved and why, diffed against the state before the week resolved. */
   changes: WeekChanges;
+  /** The practice week: say that none of it counts. */
+  practice?: boolean;
   /** Closes the dialog and goes to the screen that deals with a change. */
   onNavigate: (screen: ScreenId) => void;
   onChoose: (index: number) => void;
@@ -112,9 +118,31 @@ export function WeekReview({
       >
         <div className="form-head sticky top-0 z-10 flex items-baseline justify-between px-5 py-3">
           <h2 id={headingId} className="sign text-[12px] text-clinical">
-            Week {week} closed
+            {tr("Week {week} closed", { week })}
           </h2>
-          <p className="num text-[11.5px] text-ink-faint">RESULTS</p>
+          <p className="num text-[11.5px] text-ink-faint">{tr("RESULTS")}</p>
+        </div>
+
+        {/* The week in one plain sentence, first (owner, 29 Nov 2026: make
+            it feel human). */}
+        <div className="border-b border-rule px-5 py-3">
+          <p className="text-[15px] font-semibold leading-snug text-ink">
+            {weekVerdict(ledger)}
+          </p>
+          {(() => {
+            /* Your name, when it moved this week (lib/game/life.ts). */
+            const moved = lifeOf(state).log[0];
+            return moved && moved.week === week ? (
+              <p className={`mt-1 text-[13.5px] ${moved.delta > 0 ? "text-good" : "text-alarm"}`}>
+                {tr("Your name")} {moved.delta > 0 ? "rose" : "fell"} {Math.abs(moved.delta)}: {trx(moved.why)}
+              </p>
+            ) : null;
+          })()}
+          {practice && (
+            <p className="mt-1 text-[13px] text-gold">
+              {tr("Practice week: none of this counts. Your real week 1 is waiting.")}
+            </p>
+          )}
         </div>
 
         {/*
@@ -130,7 +158,7 @@ export function WeekReview({
           <div className="border-b border-rule px-5 py-4">
             {changeGroups(changes).map((group) => (
               <section key={group.title} className="mb-4 last:mb-0">
-                <h3 className="t-label text-ink-faint">{group.title}</h3>
+                <h3 className="t-label text-ink-faint">{trx(group.title)}</h3>
                 <ul className="mt-2 space-y-2.5">
                   {group.items.map((c, i) => (
                     <li key={`${c.label}-${i}`}>
@@ -150,19 +178,19 @@ export function WeekReview({
         )}
 
         <div className="px-5 py-4">
-          <h3 className="t-label mb-2 text-ink-faint">Every line</h3>
+          <h3 className="t-label mb-2 text-ink-faint">{tr("Every line")}</h3>
           <table className="w-full">
             <caption className="sr-only">
-              Income and expenses for week {week}
+              {tr("Income and expenses for week")} {week}
             </caption>
             <tbody>
               {ledger.map((line, i) => (
                 <tr key={i} className="border-b border-rule-soft last:border-0">
                   <td className="py-2.5 pr-3 align-top">
-                    <span className="text-[14.5px] text-ink">{line.label}</span>
+                    <span className="text-[14.5px] text-ink">{trx(line.label)}</span>
                     {line.note && (
                       <span className="num block text-[12.5px] text-ink-soft">
-                        {line.note}
+                        {trx(line.note)}
                       </span>
                     )}
                   </td>
@@ -183,7 +211,7 @@ export function WeekReview({
             <tfoot>
               <tr className="border-t-2 border-rule">
                 <td className="pt-3 text-[14px] font-semibold">
-                  Net for the week
+                  {tr("Net for the week")}
                 </td>
                 <td className="pt-3 text-right">
                   <span
@@ -227,14 +255,14 @@ export function WeekReview({
                 }`}
               >
                 {event.def.tone === "bad"
-                  ? "Bad news"
+                  ? tr("Bad news")
                   : event.def.tone === "good"
-                    ? "Good news"
-                    : "Something came up"}
+                    ? tr("Good news")
+                    : tr("Something came up")}
               </p>
-              <h3 className="display mt-2 text-xl">{event.def.title}</h3>
+              <h3 className="display mt-2 text-xl">{trx(event.def.title)}</h3>
               <p className="mt-2 text-[14.5px] leading-relaxed text-ink-soft">
-                {event.body}
+                {trx(event.body)}
               </p>
 
               <div className="mt-4 space-y-2">
@@ -259,14 +287,14 @@ export function WeekReview({
                       <span
                         className={`block text-[14.5px] font-semibold ${ok ? "text-ink" : "text-ink-faint"}`}
                       >
-                        {choice.label}
+                        {trx(choice.label)}
                       </span>
                       <span className="num block text-[12.5px] text-ink-soft">
-                        {choice.detail}
+                        {trx(choice.detail)}
                         {!ok && (
                           <span className="text-caution">
                             {" "}
-                            — you cannot afford this
+                            {tr("— you cannot afford this")}
                           </span>
                         )}
                       </span>
@@ -288,14 +316,14 @@ export function WeekReview({
                 things that had gone wrong. */}
             <p className="text-[14.5px] leading-relaxed text-ink-soft">
               {isQuiet(changes)
-                ? "A quiet week. Nothing went wrong, which is its own kind of result."
-                : "No event to decide this week. Everything above happened on its own."}
+                ? tr("A quiet week. Nothing went wrong, which is its own kind of result.")
+                : tr("No event to decide this week. Everything above happened on its own.")}
             </p>
             <button
               onClick={onClose}
               className="btn btn-primary btn-lg mt-4 w-full"
             >
-              Continue
+              {tr("Continue")}
             </button>
           </div>
         )}
@@ -327,7 +355,7 @@ function ChangeLine({
   return (
     <div className="flex flex-wrap items-baseline gap-x-2">
       <span className="text-[13.5px] font-semibold text-ink">
-        {change.label}
+        {trx(change.label)}
       </span>
       <span className={`num text-[13.5px] ${tone}`}>{change.value}</span>
       <p className="w-full text-[13px] leading-snug text-ink-soft">
@@ -339,7 +367,7 @@ function ChangeLine({
           onClick={() => onGo(change.go!.destination)}
           className="btn btn-secondary mt-1"
         >
-          {change.go.label}
+          {trx(change.go.label)}
         </button>
       )}
     </div>

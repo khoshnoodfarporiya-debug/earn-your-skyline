@@ -163,7 +163,25 @@ const WORLD_MAP_ONLY: SectionDef = {
  * Life is now Week / Work / World / Career / Life, the same frame every other
  * career uses. Nothing behind the destinations moved.
  */
-export const SECTIONS: SectionDef[] = [
+export /**
+ * LIFE: homes, cars, comforts, your name and your people. Every career has it
+ * since 30 Nov 2026 (the Physician's own panel; the others share one,
+ * components/careers/SharedLifeScreen.tsx).
+ */
+const LIFE: SectionDef = {
+  id: "life",
+  label: "Life",
+  icon: "home",
+  screens: [
+    {
+      id: "life",
+      label: "Life",
+      purpose: "What the money is for, and what it costs you to keep.",
+    },
+  ],
+};
+
+const SECTIONS: SectionDef[] = [
   WEEK,
   {
     id: "work",
@@ -267,18 +285,7 @@ export const SECTIONS: SectionDef[] = [
       },
     ],
   },
-  {
-    id: "life",
-    label: "Life",
-    icon: "home",
-    screens: [
-      {
-        id: "life",
-        label: "Life",
-        purpose: "What the money is for, and what it costs you to keep.",
-      },
-    ],
-  },
+  LIFE,
 ];
 
 /**
@@ -408,6 +415,7 @@ const CHEF_SECTIONS: SectionDef[] = [
       },
     ],
   },
+  LIFE,
 ];
 
 /**
@@ -458,6 +466,7 @@ const LAWYER_SECTIONS: SectionDef[] = [
     ],
   },
   WORLD_MAP_ONLY,
+  LIFE,
 ];
 
 /**
@@ -509,6 +518,7 @@ const FOUNDER_SECTIONS: SectionDef[] = [
     ],
   },
   WORLD_MAP_ONLY,
+  LIFE,
 ];
 
 /**
@@ -560,6 +570,7 @@ const POLITICIAN_SECTIONS: SectionDef[] = [
     ],
   },
   WORLD_MAP_ONLY,
+  LIFE,
 ];
 
 /**
@@ -607,6 +618,7 @@ const ARCHITECT_SECTIONS: SectionDef[] = [
     ],
   },
   WORLD_MAP_ONLY,
+  LIFE,
 ];
 
 /**
@@ -640,6 +652,7 @@ const ENGINEER_SECTIONS: SectionDef[] = [
     ],
   },
   WORLD_MAP_ONLY,
+  LIFE,
 ];
 
 export function sectionsFor(careerId: string): SectionDef[] {

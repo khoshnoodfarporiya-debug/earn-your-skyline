@@ -131,8 +131,13 @@ async function openFold(page: Page, label: RegExp) {
     .getByRole("main")
     .locator("details", { has: page.locator("summary", { hasText: label }) })
     .first();
-  if ((await fold.getAttribute("open")) === null) {
+  /* A fold marked openOnDesktop opens itself just after the page loads;
+     a click that lands in the same moment closes it again, so check
+     and retry rather than trusting a single click. */
+  for (let i = 0; i < 3; i++) {
+    if ((await fold.getAttribute("open")) !== null) return;
     await fold.locator("summary").click();
+    await page.waitForTimeout(150);
   }
 }
 
@@ -6886,12 +6891,12 @@ test.describe("guidance in every career", () => {
   }
 
   /**
-   * The first-run tour: the mentor points at the money, the plan, the other
-   * plans, the commit button and the career's screens, one at a time. The
-   * commit step waits for the commit itself. Every other test starts with
-   * the tours taken (see `beforeEach`); this one clears that.
+   * The practice week: the mentor's tour plays on a copy of the run, and
+   * when it ends the real week 1 comes back untouched (owner, 29 Nov 2026:
+   * the tutorial must not use up the first week). Every other test starts
+   * with the tours taken (see `beforeEach`); this one clears that.
    */
-  test("a new run is shown around by its mentor, once", async ({ page }) => {
+  test("a new run starts with a practice week that does not count", async ({ page }) => {
     const problems = watchConsole(page);
     await page.goto("/");
     /* As a real player arrives: no tour taken, and the week planned. */
@@ -6908,7 +6913,11 @@ test.describe("guidance in every career", () => {
 
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText("Luc Moreau");
-    await expect(bubble).toContainText("1 of 11");
+    await expect(bubble).toContainText(/1 of \d+/);
+    await expect(bubble).toContainText(/Nothing you do here counts/);
+    const banner = page.getByRole("note").filter({ hasText: /Practice week/ });
+    await expect(banner).toBeVisible();
+    await expect(page.locator("header")).toContainText("Practice week");
     /* One teaching voice at a time: the week's lesson waits. */
     const lesson = page.getByRole("heading", {
       name: /A week is six blocks, and the food is already ageing/i,
@@ -6921,7 +6930,7 @@ test.describe("guidance in every career", () => {
     const seen: string[] = [];
     for (let n = 2; n <= 8; n++) {
       await next.click();
-      await expect(bubble).toContainText(`${n} of 11`);
+      await expect(bubble).toContainText(new RegExp(`${n} of \\d+`));
       seen.push((await bubble.textContent()) ?? "");
     }
     const all = seen.join(" ");
@@ -6932,19 +6941,51 @@ test.describe("guidance in every career", () => {
     expect(all).toMatch(/Prep/);
     /* Back re-reads the step before. */
     await bubble.getByRole("button", { name: /^Back$/ }).click();
-    await expect(bubble).toContainText("7 of 11");
+    await expect(bubble).toContainText(/7 of \d+/);
+    await next.click();
+    /* One real task first (30 Nov 2026): the larder is empty, so the tour
+       takes the Chef there, then back to the week. */
+    await expect(bubble).toContainText(/Before you play: one thing/);
+    await expect(bubble).toContainText(/Nothing in the larder/);
+    await next.click();
+    await expect(bubble).toContainText(/Here: Order produce/);
+    await expect(page.getByRole("main")).toContainText(/Larder|larder/);
+    await next.click();
+    await expect(bubble).toContainText(/Back to your week/);
     await next.click();
     /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
     await commitButton(page).click();
+    /* The review opens on one plain sentence, and says it was practice. */
+    const review = page.locator('[role="dialog"]:not(.tour-bubble)');
+    await expect(review).toContainText(/^.*A (good|hard|quiet) week|You broke even/);
+    await expect(review).toContainText(/none of this counts/);
     await dismissReview(page);
-    await expect(bubble).toContainText("9 of 11");
-    await expect(bubble).toContainText(/That was your first week/);
-    await next.click();
-    await next.click();
-    await expect(bubble).toContainText("11 of 11");
-    await bubble.getByRole("button", { name: /^Done$/ }).click();
+    await expect(bubble).toContainText(/That was your practice week/);
+    /* Then every tab, each opened while the mentor talks about it. */
+    const visited: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await next.click();
+      const text = (await bubble.textContent()) ?? "";
+      visited.push(text);
+      if (/Now for real/.test(text)) break;
+    }
+    const tour = visited.join(" ");
+    for (const tab of [/Work: where the job happens/, /World: the city around you/, /Career: you, rather than the business/, /Life: what the money is for/, /Your phone: the people/]) {
+      expect(tour).toMatch(tab);
+    }
+    await expect(bubble).toContainText(/Now for real/);
+    await bubble.getByRole("button", { name: /^Start for real$/ }).click();
     await expect(bubble).toHaveCount(0);
+    /* The real run: week 1, nothing played, no banner. */
+    await expect(banner).toHaveCount(0);
+    await expect(page.locator("header")).toContainText("Week 1");
+    const saved = await page.evaluate((id) => {
+      const raw = window.localStorage.getItem(`career-tycoon:p.${id}:save:v11`);
+      return raw ? JSON.parse(raw) : null;
+    }, TEST_PLAYER_ID);
+    expect(saved?.week).toBe(1);
+    expect(saved?.history ?? []).toHaveLength(0);
     /* The "a week is six blocks" lesson does not come back afterwards: the
        player has now committed a week, which is what it teaches. */
     await expect(lesson).toHaveCount(0);
@@ -6961,6 +7002,200 @@ test.describe("guidance in every career", () => {
     expect(problems).toEqual([]);
   });
 
+  /**
+   * SETTINGS: the look (System, Light, Dark) and the language (owner, 29 Nov
+   * 2026). The choice is kept on the device and applied before the page
+   * paints.
+   */
+  test("the look can be switched to light and stays light", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const html = page.locator("html");
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    await page.getByRole("button", { name: /^Settings$/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Settings" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /^Light$/ }).click();
+    await expect(html).toHaveAttribute("data-theme", "light");
+    await expect(dialog.getByRole("button", { name: /^Light$/ })).toHaveAttribute("aria-pressed", "true");
+    /* The page really is paper now, not navy. */
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).toBe("rgb(245, 241, 233)");
+    await expect(dialog.getByLabel("Language")).toHaveValue("en");
+    await dialog.getByRole("button", { name: /^Close$/ }).click();
+
+    await page.reload();
+    await expect(html).toHaveAttribute("data-theme", "light");
+
+    /* In the game too, from the header. */
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await page.locator("header").getByRole("button", { name: /^Settings$/ }).click();
+    await page.getByRole("dialog", { name: "Settings" }).getByRole("button", { name: /^Dark$/ }).click();
+    await expect(html).toHaveAttribute("data-theme", "dark");
+    expect(problems).toEqual([]);
+  });
+
+  /**
+   * YOUR NAME AND YOUR PEOPLE: the same panel on the Week screen of every
+   * career, and a line in the week's results when your name moves.
+   */
+  test("every career shows your name and your people", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    const life = page.getByRole("region", { name: "Your name and your people" });
+    await expect(life).toBeVisible();
+    await expect(life).toContainText(/\d+ · (Admired|Well regarded|Known|Talked about|Unknown)/);
+    await openFold(page, /^Your name and your people/);
+    await expect(life.getByText("Your family")).toBeVisible();
+    await expect(life.getByRole("meter", { name: "Your name" })).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  /**
+   * CLEARER CONVERSATIONS: every reply says what it changes, a face opens
+   * the person's card, and your family writes to you, in every career.
+   */
+  test("messages show what each reply changes, and who people are", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    for (let i = 0; i < 4; i++) {
+      await commitButton(page).click();
+      await dismissReview(page);
+    }
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await phone.getByRole("button", { name: /^Messages/ }).first().click();
+    const family = phone.getByRole("listitem").filter({ hasText: /Sunday lunch/ });
+    await expect(family).toBeVisible();
+    const go = family.getByRole("button", { name: /^I'll be there/ });
+    await expect(go).toContainText("Close to your family +12");
+    await expect(go).toContainText("Burnout −3");
+    await go.click();
+    await expect(family).toContainText("Save me the crispy bits");
+    await family.getByRole("button", { name: "About Your family" }).click();
+    await expect(phone.getByText("How close")).toBeVisible();
+    await expect(phone).toContainText("You: I'll be there.");
+    await phone.getByRole("button", { name: /^← Messages$/ }).click();
+    await expect(family).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  /** FRENCH (testers, 30 Nov 2026): a French player sees French, and
+      Settings switches back. */
+  test("the game speaks French, and Settings switches language", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:lang:v1", "fr"));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.getByRole("heading", { name: "Choisissez une carrière" })).toBeVisible();
+    await page.getByRole("button", { name: /^Paramètres$/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Paramètres" });
+    await dialog.getByLabel("Langue").selectOption("en");
+    await expect(page.getByRole("heading", { name: "Pick a career" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(problems).toEqual([]);
+  });
+
+  /** WHAT NOW: on every screen but the Week, the most urgent thing and a
+      button that goes there (owner's testers, 30 Nov 2026). */
+  test("every screen says what to do now, and takes you there", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await expect(page.getByRole("status", { name: "What now" })).toHaveCount(0);
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .last()
+      .getByRole("button")
+      .filter({ hasText: /World/ })
+      .first()
+      .click();
+    const now = page.getByRole("status", { name: "What now" });
+    await expect(now).toContainText("Nothing in the larder");
+    await now.getByRole("button", { name: /^Order produce/ }).click();
+    await expect(now).toContainText("It is on this screen.");
+    expect(problems).toEqual([]);
+  });
+
+  /** LIFE: homes, cars and comforts, in every career (30 Nov 2026). */
+  test("every career has a Life tab with homes to buy", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .last()
+      .getByRole("button")
+      .filter({ hasText: /Life/ })
+      .first()
+      .click();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: "What it is all for" })).toBeVisible();
+    await expect(main.getByText("A rented room")).toBeVisible();
+    await expect(main.getByText("A flat of your own")).toBeVisible();
+    await expect(main.getByText("Town house")).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  /** LIFE, PART TWO: your friend sets you up, and you can say yes. */
+  test("a friend can set you up, and a partner joins your people", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    for (let i = 0; i < 12; i++) {
+      await commitButton(page).click();
+      await dismissReview(page);
+    }
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await phone.getByRole("button", { name: /^Messages/ }).first().click();
+    const setup = phone.getByRole("listitem").filter({ hasText: /There's someone I think you'd like/ });
+    await expect(setup).toBeVisible();
+    const yes = setup.getByRole("button", { name: /^Go and meet/ });
+    await expect(yes).toContainText(/Start seeing \w+/);
+    await yes.click();
+    await expect(setup).toContainText("If this is a disaster I'm blaming you.");
+    await phone.getByRole("button", { name: /^Close phone$/ }).click();
+    await openFold(page, /^Your name and your people/);
+    await expect(page.getByRole("region", { name: "Your name and your people" })).toContainText("seeing each other");
+    expect(problems).toEqual([]);
+  });
+
+  test("System follows the device's light or dark setting", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:theme:v1", "system"));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  });
+
   test("the tour can be skipped at any step", async ({ page }) => {
     await page.goto("/");
     await page.evaluate((key) => {
@@ -6974,8 +7209,9 @@ test.describe("guidance in every career", () => {
     await page.getByRole("button", { name: /^Begin in / }).first().click();
     const bubble = page.locator(".tour-bubble");
     await bubble.getByRole("button", { name: /^Next$/ }).click();
-    await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
+    await bubble.getByRole("button", { name: /^Skip practice$/ }).click();
     await expect(bubble).toHaveCount(0);
+    await expect(page.getByRole("note").filter({ hasText: /Practice week/ })).toHaveCount(0);
     await page.reload();
     await page.getByRole("button", { name: /continue your run/i }).click();
     await expect(page.locator(".tour-bubble")).toHaveCount(0);
@@ -7001,8 +7237,11 @@ test.describe("guidance in every career", () => {
     await expect(page.locator(".tour-bubble")).toContainText(/^.*1 of \d+/);
   });
 
-  test("the tour can be started again from the mentor's advice", async ({ page }) => {
+  test("a practice week can be started again, and leaves the run as it was", async ({ page }) => {
     await page.goto("/");
+    /* The week arrives planned, so the practice can be committed as it is. */
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
     const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
     await card.click();
     await card.click();
@@ -7010,11 +7249,16 @@ test.describe("guidance in every career", () => {
     /* Taken already (see beforeEach): nothing starts by itself. */
     await expect(page.locator(".tour-bubble")).toHaveCount(0);
     await openFold(page, /^Advice from Luc Moreau/);
-    await page.getByRole("button", { name: /^Show me around again$/ }).click();
+    await page.getByRole("button", { name: /^Practice a week again$/ }).click();
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText(/1 of \d+/);
-    await bubble.getByRole("button", { name: /^Skip tour$/ }).click();
+    /* A practice commit does not move the real run on. */
+    await expect(page.locator("header")).toContainText("Practice week");
+    await commitButton(page).click();
+    await dismissReview(page);
+    await bubble.getByRole("button", { name: /^Skip practice$/ }).click();
     await expect(bubble).toHaveCount(0);
+    await expect(page.locator("header")).toContainText("Week 1");
   });
 
   /**

@@ -194,6 +194,11 @@ import {
 import { CAREER_PREVIEWS, CAREERS } from "../lib/game/careers";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { APP_VERSION, CHANGELOG } from "../lib/version";
+import { THEME_BOOT_SCRIPT, THEME_KEY } from "../lib/ui/theme";
+import { initialLife, lifeOf, tickLife, validLife, unreadLife } from "../lib/game/life";
+import { effectChips } from "../lib/ui/replyEffects";
+import { SHARED_LIFESTYLE_BY_ID, nameFromThings, ownedIds } from "../lib/game/lifestyle";
+import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
 import { FLAGS } from "../lib/flags";
 import { join } from "node:path";
 
@@ -11523,7 +11528,8 @@ console.log("\nNavigation per career\n" + "────────────�
   check(
     "the Chef has one restaurant, not a second business in the bar",
     sectionsFor("chef").filter((s) => s.id === "work").length === 1 &&
-      sectionsFor("chef").length === 4,
+      /* Week, Work, World, Career, and Life (every career since 30 Nov 2026). */
+      sectionsFor("chef").length === 5,
     sectionsFor("chef")
       .map((s) => s.label)
       .join(" / "),
@@ -11543,9 +11549,9 @@ console.log("\nNavigation per career\n" + "────────────�
     "the Chef's screens are its own — nothing medical, nothing generic",
     !chefScreens.includes("operation") &&
       chefScreens
-        .filter((id) => id !== "overview")
+        .filter((id) => id !== "overview" && id !== "life")
         .every((id) => !medicalScreens.includes(id)),
-    chefScreens.filter((id) => id !== "overview" && medicalScreens.includes(id)).join(", "),
+    chefScreens.filter((id) => id !== "overview" && id !== "life" && medicalScreens.includes(id)).join(", "),
   );
   check(
     "the room, the larder, the menu, the pass, the brigade and the money",
@@ -11558,7 +11564,8 @@ console.log("\nNavigation per career\n" + "────────────�
   const lawyerScreens = screensOf(sectionsFor("lawyer"));
   check(
     "the Solicitor has one practice, not a second firm in the bar",
-    sectionsFor("lawyer").length === 3,
+    /* Week, Work, World, and Life (every career since 30 Nov 2026). */
+    sectionsFor("lawyer").length === 4,
     sectionsFor("lawyer")
       .map((s) => s.label)
       .join(" / "),
@@ -11579,13 +11586,14 @@ console.log("\nNavigation per career\n" + "────────────�
     "the Solicitor's screens are its own — nothing medical, nothing the Chef's",
     !lawyerScreens.includes("operation") &&
       lawyerScreens
-        .filter((id) => id !== "overview" && id !== "home")
+        .filter((id) => id !== "overview" && id !== "home" && id !== "life")
         .every((id) => !medicalScreens.includes(id) && !chefScreens.includes(id)),
     lawyerScreens
       .filter(
         (id) =>
           id !== "overview" &&
           id !== "home" &&
+          id !== "life" &&
           (medicalScreens.includes(id) || chefScreens.includes(id)),
       )
       .join(", "),
@@ -17406,14 +17414,14 @@ console.log("\nEvery career is organised\n" + "─".repeat(52));
    * sub-navigation then renders the wrong tabs, or none.
    */
   check(
-    "no two careers share a screen id, apart from the two they all share",
+    "no two careers share a screen id, apart from the three they all share",
     (() => {
       const seen = new Map<string, string>();
       const clashes: string[] = [];
       for (const c of CAREERS) {
         for (const s of sectionsFor(c.id)) {
           for (const x of s.screens) {
-            if (x.id === "overview" || x.id === "home") continue;
+            if (x.id === "overview" || x.id === "home" || x.id === "life") continue;
             const owner = seen.get(x.id);
             if (owner && owner !== c.id) clashes.push(`${x.id}: ${owner}/${c.id}`);
             else seen.set(x.id, c.id);
@@ -17823,6 +17831,272 @@ async function transferChecks() {
   check(
     "a browser that refuses the write keeps what it had",
     threw && full.getItem("career-tycoon:p.old:save:v11") === "old save" && full.getItem("career-tycoon:players:v1") === "old",
+  );
+}
+
+/* ------------------------------------------------ settings: look, language */
+{
+  console.log("\nSettings: the look and the language\n" + "─".repeat(52));
+  /* The boot script runs before React, with nothing imported: run it
+     against a stand-in page and check what it chooses. */
+  const boot = (stored: string | null, prefersLight: boolean) => {
+    const attrs: Record<string, string> = {};
+    const fn = new Function("localStorage", "window", "document", THEME_BOOT_SCRIPT);
+    fn(
+      { getItem: (k: string) => (k === THEME_KEY ? stored : null) },
+      { matchMedia: () => ({ matches: prefersLight }) },
+      { documentElement: { setAttribute: (k: string, v: string) => (attrs[k] = v) } },
+    );
+    return attrs["data-theme"];
+  };
+  check("with nothing chosen the game is dark", boot(null, true) === "dark");
+  check("Light is light", boot("light", false) === "light");
+  check("Dark is dark on a light-mode phone", boot("dark", true) === "dark");
+  check("System follows the device", boot("system", true) === "light" && boot("system", false) === "dark");
+  check("an unknown stored value is dark", boot("purple", true) === "dark");
+
+  check("English is the fallback for a language the game lacks", detectLanguage(["zz-ZZ", "xx"]) === "en");
+  check("a regional tag finds its language", detectLanguage(["en-GB"]) === "en");
+  check("English is its own key", translate("en", "Settings") === "Settings");
+  check("French reads its own words", translate("fr", "Settings") === "Paramètres");
+  check("a French phone gets French", detectLanguage(["fr-FR", "en"]) === "fr");
+  check("an unknown language falls back to English", translate("zz", "Close") === "Close");
+  check("untranslated text stays English rather than breaking", translate("fr", "zz no such text zz") === "zz no such text zz");
+  check("numbers go into their places", translate("en", "{n} blocks free", { n: 3 }) === "3 blocks free");
+  /* Which placeholders, not how often: French can need the plural "s" twice. */
+  const holes = (x: string) => [...new Set(x.match(/\{\w+\}/g) ?? [])].sort().join();
+  check(
+    "every translation keeps the English text's {placeholders}",
+    LANGUAGES.every((l) => Object.entries(l.messages).every(([k, v]) => holes(k) === holes(v))),
+    LANGUAGES.flatMap((l) => Object.entries(l.messages).filter(([k, v]) => holes(k) !== holes(v)).map(([k]) => k)).slice(0, 5).join(" | "),
+  );
+  check(
+    "no message is empty",
+    LANGUAGES.every((l) => Object.values(l.messages).every((v) => v.trim().length > 0)),
+  );
+}
+
+/** Burnout after one week of your people and your home, nothing else. */
+function tickLifeOnly(s: import("../lib/game/types").RunState, rest: number): number {
+  const t = structuredClone(s);
+  t.life = t.life ?? initialLife(t);
+  tickLife(t, { rest });
+  return t.r.burnout;
+}
+
+/* ------------------------------------------- your name and your people */
+{
+  console.log("\nYour name and your people\n" + "─".repeat(52));
+  /* The same layer in every career, from one start. */
+  for (const c of CAREERS) {
+    const s0 = startRun(c, 4242);
+    let s = s0;
+    for (let i = 0; i < 4; i++) s = advanceWeek(c, s, {}).state;
+    check(
+      `${c.id}: a run has a name and people after a few weeks`,
+      !!s.life && s.life.circle.length === 2 && validLife(s.life),
+    );
+  }
+  const base = startRun(doctor, 7);
+  const lone = (() => {
+    const s = structuredClone(base);
+    s.life = initialLife(s);
+    for (let w = 0; w < 30; w++) tickLife(s, {});
+    return s;
+  })();
+  check(
+    "weeks without rest let people drift",
+    lone.life!.circle.every((p) => p.closeness < initialLife(base).circle.find((q) => q.id === p.id)!.closeness),
+  );
+  const s1 = structuredClone(base);
+  s1.life = initialLife(s1);
+  const before = s1.life.circle.map((p) => p.closeness);
+  tickLife(s1, { rest: 2 });
+  check(
+    "a rest block is time with them",
+    s1.life.circle.every((p, i) => p.closeness === Math.min(100, before[i] + 8)),
+  );
+  const s2 = structuredClone(base);
+  s2.life = initialLife(s2);
+  s2.life.circle = s2.life.circle.map((p) => ({ ...p, closeness: 31 }));
+  const said = [tickLife(s2, {}), tickLife(s2, {}), tickLife(s2, {}), tickLife(s2, {})].flat();
+  check("someone says they miss you once, not every week", said.filter((l) => /Your family/.test(l)).length === 1, said.join(" | "));
+  const s3 = structuredClone(base);
+  s3.life = initialLife(s3);
+  s3.life.circle = s3.life.circle.map((p) => ({ ...p, closeness: 10 }));
+  s3.r.burnout = 40;
+  tickLife(s3, {});
+  check("drifting apart adds to burnout", s3.r.burnout === 41, String(s3.r.burnout));
+  const s4 = structuredClone(base);
+  s4.life = { ...initialLife(s4), name: 20 };
+  s4.r.reputation = 90;
+  tickLife(s4, {});
+  check(
+    "your name follows your work, with a reason",
+    s4.life.name > 20 && s4.life.log[0]?.why === "Your work is being talked about.",
+    JSON.stringify(s4.life.log[0]),
+  );
+  const s5 = structuredClone(base);
+  s5.life = { ...initialLife(s5), name: 70 };
+  s5.r.burnout = 95;
+  tickLife(s5, {});
+  check("running on empty is seen", s5.life.name < 70 && /running on empty/.test(s5.life.log[0]?.why ?? ""));
+  const old = structuredClone(base);
+  delete old.life;
+  check("a save from before it still loads, and reads a fresh one", validLife(old.life) && lifeOf(old).circle.length === 2);
+  check("a broken one is refused", !validLife({ name: "high", circle: [], log: [] }));
+  /* No random draws: two careers' weeks are the same with or without it. */
+  const a = advanceWeek(doctor, base, { clinic: 3 });
+  const b = advanceWeek(doctor, { ...base, life: initialLife(base) }, { clinic: 3 });
+  check("it draws nothing from the week's dice", a.event?.def.id === b.event?.def.id && a.state.r.cash === b.state.r.cash);
+
+  /* Their messages, answered through the engine in every career. */
+  for (const c of CAREERS) {
+    let s = startRun(c, 99);
+    for (let i = 0; i < 9; i++) s = advanceWeek(c, s, {}).state;
+    const msgs = s.life?.messages ?? [];
+    check(
+      `${c.id}: your family and your friend have written by week 10`,
+      msgs.some((m) => m.from === "family") && msgs.some((m) => m.from === "friend"),
+      msgs.map((m) => m.id).join(),
+    );
+    const fam = msgs.find((m) => m.from === "family")!;
+    const before = s.life!.circle.find((p) => p.id === "family")!.closeness;
+    const after = runCommand(c, s, "answerLife", `${fam.id}|0`);
+    const got = after.life!.messages!.find((m) => m.id === fam.id)!;
+    check(
+      `${c.id}: answering moves closeness by what the reply says`,
+      got.answered === 0 &&
+        after.life!.circle.find((p) => p.id === "family")!.closeness ===
+          Math.min(100, before + (fam.choices[0].effect.closeness ?? 0)),
+    );
+    const twice = runCommand(c, after, "answerLife", `${fam.id}|2`);
+    check(`${c.id}: a message is answered once`, twice.life!.messages!.find((m) => m.id === fam.id)!.answered === 0);
+    check(`${c.id}: opening Messages reads them`, unreadLife(runCommand(c, s, "readLife", "")) === 0 && unreadLife(s) > 0);
+    check(`${c.id}: a save with messages loads`, validLife(after.life));
+  }
+  check(
+    "a reply's labels say what it changes, scrutiny up as bad",
+    JSON.stringify(effectChips("doctor", { trust: 2, scrutiny: 6 })) ===
+      JSON.stringify([
+        { label: "Trust", value: "+2", good: true },
+        { label: "Scrutiny", value: "+6", good: false },
+      ]),
+  );
+  /* Homes, cars and comforts in every career but the Physician. */
+  for (const c of CAREERS.filter((x) => x.id !== "doctor")) {
+    let s = startRun(c, 5);
+    s = { ...s, r: { ...s.r, cash: 500_000 } };
+    const flat = SHARED_LIFESTYLE_BY_ID.get("first_flat")!;
+    const town = SHARED_LIFESTYLE_BY_ID.get("townhouse")!;
+    const a = runCommand(c, s, "buyLifestyle", "first_flat");
+    check(`${c.id}: a first flat can be bought`, ownedIds(a).includes("first_flat") && a.r.cash === 500_000 - flat.cost);
+    const b = runCommand(c, a, "buyLifestyle", "townhouse");
+    check(
+      `${c.id}: a new home trades the old one in`,
+      ownedIds(b).join() === "townhouse" &&
+        b.r.cash === 500_000 - flat.cost + Math.round(flat.cost * flat.retention) - town.cost,
+    );
+    const poor = runCommand(c, { ...s, r: { ...s.r, cash: 100 } }, "buyLifestyle", "first_flat");
+    check(`${c.id}: nothing is bought without the cash`, ownedIds(poor).length === 0 && poor.r.cash === 100);
+    const sold = runCommand(c, b, "sellLifestyle", "townhouse");
+    check(`${c.id}: selling returns what it still holds`, ownedIds(sold).length === 0 && sold.r.cash === b.r.cash + Math.round(town.cost * town.retention));
+    const wk = advanceWeek(c, b, {});
+    check(
+      `${c.id}: a home's upkeep is on the week's ledger`,
+      wk.ledger.some((l) => l.label === "Your home and comforts" && l.amount === -town.upkeep),
+    );
+    check(`${c.id}: what you own raises your name`, nameFromThings(b) > 0 && validLife(b.life));
+  }
+  {
+    const lawyerCareer = CAREERS.find((x) => x.id === "lawyer")!;
+    let s = startRun(lawyerCareer, 6);
+    s = { ...s, r: { ...s.r, cash: 900_000, burnout: 60 } };
+    const withHome = runCommand(lawyerCareer, s, "buyLifestyle", "townhouse");
+    const rested = tickLifeOnly(withHome, 2);
+    const plain = tickLifeOnly({ ...s, life: initialLife(s) }, 2);
+    check("a home eases more burnout on each rest block", rested < plain, `${rested} vs ${plain}`);
+  }
+  /* Life, part two: a partner, invitations, holidays, your home. */
+  {
+    const chefC = CAREERS.find((x) => x.id === "chef")!;
+    const at = (s: import("../lib/game/types").RunState, week: number) => {
+      const t = structuredClone(s);
+      t.week = week;
+      t.life = t.life ?? initialLife(t);
+      tickLife(t, {});
+      return t;
+    };
+    const msgOf = (s: import("../lib/game/types").RunState, key: string) =>
+      s.life?.messages?.find((m) => m.id.includes(`-${key}`));
+    const s0 = { ...startRun(chefC, 31), r: { ...startRun(chefC, 31).r, cash: 100_000 } };
+    const w12 = at(s0, 12);
+    const setup = msgOf(w12, "setup12");
+    check("week 12, single: your friend offers to set you up", !!setup && setup.from === "friend");
+    const dating = runCommand(chefC, w12, "answerLife", `${setup!.id}|0`);
+    const partner = dating.life!.circle.find((p) => p.id === "partner");
+    check(
+      "saying yes brings a partner into your life",
+      !!partner && partner.since === 12 && dating.life!.partnerStage === "dating" && validLife(dating.life),
+    );
+    const drift = at(dating, 13).life!.circle.find((p) => p.id === "partner")!.closeness;
+    check("a partner needs more of you than anyone", drift === partner!.closeness - 3, String(drift));
+    const close = structuredClone(dating);
+    close.life!.circle.find((p) => p.id === "partner")!.closeness = 90;
+    const w20 = at(close, 20);
+    const movein = msgOf(w20, "movein");
+    check("after a while, they ask to move in", !!movein && movein.from === "partner");
+    const together = runCommand(chefC, w20, "answerLife", `${movein!.id}|0`);
+    check("and saying yes means you live together", together.life!.partnerStage === "together");
+    const near = structuredClone(together);
+    near.life!.circle.find((p) => p.id === "partner")!.closeness = 95;
+    const w32 = at(near, 32);
+    const propose = msgOf(w32, "propose");
+    check("later still, they propose", !!propose);
+    const broke = structuredClone(w32);
+    broke.r.cash = 1_000;
+    const refused = runCommand(chefC, broke, "answerLife", `${propose!.id}|1`);
+    check("a big wedding is refused without the cash", refused.life!.partnerStage === "together" && refused.r.cash === 1_000);
+    const wed = runCommand(chefC, w32, "answerLife", `${propose!.id}|1`);
+    check(
+      "a big wedding costs money, marries you, and is talked about",
+      wed.life!.partnerStage === "married" &&
+        wed.r.cash === w32.r.cash - 45_000 &&
+        wed.life!.log[0]?.why === "Your wedding was the talk of the city.",
+    );
+
+    const famous = structuredClone(s0);
+    famous.life = { ...initialLife(famous), name: 70 };
+    const w16 = at(famous, 16);
+    const invite = w16.life!.messages!.find((m) => m.from === "world" && m.tag === "Invitation");
+    check("a good name brings invitations", !!invite && !!invite.sender);
+    const went = runCommand(chefC, w16, "answerLife", `${invite!.id}|0`);
+    check("going means you have met them, and your name rises", (went.life!.met ?? []).includes(invite!.sender!) && went.life!.name > w16.life!.name);
+    const nobody = structuredClone(s0);
+    nobody.life = { ...initialLife(nobody), name: 40 };
+    check("an unknown name gets no invitations", !at(nobody, 16).life!.messages?.some((m) => m.tag === "Invitation"));
+
+    const w14 = at(s0, 14);
+    const holiday = msgOf(w14, "holiday14");
+    check("a week away is suggested, and costs money", !!holiday && holiday.choices[0].effect.cash! < 0 && holiday.choices[0].effect.burnout! < -10);
+
+    const rich = runCommand(chefC, { ...s0, r: { ...s0.r, cash: 2_000_000 } }, "buyLifestyle", "suburban_house");
+    rich.life = { ...rich.life!, name: 60 };
+    check("a big enough home makes you the obvious venue", !!msgOf(at(rich, 21), "party21"));
+    check("a small one does not", !msgOf(at(s0, 21), "party21"));
+    let burgled = 0;
+    let burgledHomeless = 0;
+    for (let w = 2; w < 400; w++) {
+      if (at(rich, w).life!.messages?.some((m) => m.id.includes("burglary"))) burgled++;
+      if (at(s0, w).life!.messages?.some((m) => m.id.includes("burglary"))) burgledHomeless++;
+    }
+    check("with a home, burglaries happen now and then", burgled > 0 && burgled < 40, String(burgled));
+    check("without one, never", burgledHomeless === 0);
+  }
+  check("the Physician keeps its own lifestyle", ownedIds(runCommand(doctor, { ...base, r: { ...base.r, cash: 900_000 } }, "buyLifestyle", "townhouse")).length === 0);
+  check(
+    "standing takes the career's own word",
+    effectChips("chef", { reputation: 1 })[0]?.label === "Reviews",
   );
 }
 

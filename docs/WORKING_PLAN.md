@@ -156,7 +156,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
   - [ ] Mark which of its P1s are fixed (not re-checked when archived)
 - [x] Split the 1,800-line README: a 9 KB front page, and the design
       record moved whole to `docs/DESIGN.md` (27 Nov 2026)
-- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.12`), and tag
+- [x] Tag each release on `main` (`v0.9.0-beta.1` to `v0.9.0-beta.12`, then `v0.9.0-beta.16`), and tag
       every release from now on
 - [ ] Split `scripts/commands.ts` (17k lines) by domain, e.g. `scripts/checks/<career>.ts`
 - [ ] Split `e2e/app.spec.ts` (7.3k lines) into one spec per career
@@ -590,6 +590,54 @@ screen at a time:
    - [x] **A richer start-city screen** (branch `feature/city-picker`): the
      chosen city's photograph as the hero, a map that zooms to it with a
      beacon and an arc, twinkling cities, a photo on every city card.
+   - **The beta.17 batch** (owner, 29 Nov 2026). All of it ships as ONE
+     version, 0.9.0-beta.17, in ONE pull request to `main` (see
+     COMMUNICATION.md, rule 10). In order:
+     - [x] **A practice week** (branch `feature/practice-week`): the tour
+       plays on a throwaway copy of the run; real week 1 is untouched. Plus
+       a one-sentence summary at the top of the week's results.
+     - [x] **Settings** (branch `feature/settings`): light / dark /
+       system theme, and the language system with a picker (English only).
+       Our own small module, not next-intl; see [TRANSLATION.md](TRANSLATION.md).
+       Next for languages: move the text into `lib/i18n/messages/en.ts`
+       screen by screen.
+     - [x] **Your name and your people** (branch `feature/life-layer`):
+       the same reputation and relationships in every career, kept per run
+       (owner's answer, 29 Nov 2026: "No, per career": nothing carries over
+       to another career). `lib/game/life.ts`.
+     - [x] **Clearer conversations** (branch `feature/conversations`):
+       every reply shows what it changes; a card per person; messages from
+       your family and friend in every career. Not done: "what they want"
+       on the card (needs authored wants per cast member).
+     - [ ] **Found, not fixed:** several different senders (a competitor
+       among them) send the same line, "Just so you know — you made time for
+       them. It was noticed…" (seen in a Physician run, weeks 2-5).
+     - [x] **The Life tab, part one** (branch `feature/life-tab`): every
+       career has Life, with homes (a rented room, then a first flat to a
+       country estate), cars, comforts and collectibles, from the
+       Physician's catalogue and art. `lib/game/lifestyle.ts`.
+     - [x] **The Life tab, part two** (branch `feature/life-part-two`): a
+       partner (set up by your friend; dating, living together, married),
+       invented celebrities, holidays, a party at a big home, burglaries.
+       `lib/game/lifeEvents.ts`.
+     - [ ] **Still to come for Life:** art for "A flat of your own" (a
+       building icon stands in); portraits for the partner and the invented
+       celebrities; home events for the Physician (its home lives in its own
+       state); children, and getting older, if the owner wants them.
+     - [x] **Testers' feedback (30 Nov 2026): a fuller tutorial and "What
+       now"** (branch `feature/full-tutorial`).
+     - [x] **French, first session** (branch `feature/french`): see
+       [TRANSLATION.md](TRANSLATION.md). About 700 entries.
+     - [ ] **French, the rest:** the Chef's and the Physician's stories
+       (events, messages, news), the Work screens' detail panels, joined text
+       with numbers. A French speaker to read `fr.ts` over.
+     - [x] **Visuals, part one** (branch `feature/visuals`): a picture in
+       every tour stop from existing art (`lib/ui/tourArt.ts`); prompts for
+       Life (Batch 4: the first flat and seven life moments) and faces for
+       Life (Batch 5: ten partners, eight invented celebrities) in
+       [VISUALS.md](VISUALS.md).
+     - [ ] **Visuals, the owner's step:** make Batches 4 and 5 with ChatGPT;
+       then wire them in (steps under each batch in VISUALS.md).
    - [x] **Unfinished careers locked as "Coming soon"** (branch
      `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
      Architect, Engineer. Each opens again when it reaches the Physician's

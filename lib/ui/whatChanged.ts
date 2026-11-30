@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { LedgerLine, RunState } from "../game/types";
 import { med } from "../game/careers/doctor";
 import { REP_BY_ID, recentRepChanges } from "../game/reputation";
@@ -303,3 +304,29 @@ export const changeGroups = (
     { title: "You and your team", items: c.people },
     { title: "New", items: c.opportunities },
   ].filter((g) => g.items.length > 0);
+
+/**
+ * The week in one plain sentence, for every career: how it went, and the
+ * biggest money line behind it. Read from the ledger only, so it never says
+ * anything the lines below do not show.
+ */
+export function weekVerdict(ledger: LedgerLine[]): string {
+  const net = ledger.reduce((n, l) => n + (l.amount ?? 0), 0);
+  const lines = ledger.filter((l) => (l.amount ?? 0) !== 0);
+  if (lines.length === 0) return tr("A quiet week: no money came in or went out.");
+  const income = lines
+    .filter((l) => (l.amount ?? 0) > 0)
+    .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))[0];
+  const cost = lines
+    .filter((l) => (l.amount ?? 0) < 0)
+    .sort((a, b) => (a.amount ?? 0) - (b.amount ?? 0))[0];
+  if (Math.abs(net) < 1) return tr("You broke even this week.");
+  if (net > 0) {
+    return income
+      ? tr("A good week: you made {v0}, most of it from {v1}.", { v0: money(net), v1: tr(income.label).toLowerCase() })
+      : tr("A good week: you made {v0}.", { v0: money(net) });
+  }
+  return cost
+    ? tr("A hard week: you lost {v0}. The biggest cost was {v1}.", { v0: money(-net), v1: tr(cost.label).toLowerCase() })
+    : tr("A hard week: you lost {v0}.", { v0: money(-net) });
+}

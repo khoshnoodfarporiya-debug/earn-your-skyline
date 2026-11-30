@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   CareerDef,
@@ -21,7 +22,7 @@ import {
   saveLastPlan,
   saveTaught,
 } from "@/lib/game/save";
-import { lessonFor, lessonStatus } from "@/lib/ui/onboarding";
+import { lessonFor, lessonOrderFor, lessonStatus } from "@/lib/ui/onboarding";
 import { glossaryFor } from "@/lib/ui/glossary";
 import { LessonCard } from "./onboarding/LessonCard";
 import { GuidedTour, type TourStep } from "./onboarding/GuidedTour";
@@ -34,7 +35,7 @@ import { SectionBanner } from "./visuals/SectionBanner";
 import { titleFor } from "@/lib/game/medical/progression";
 import { deriveAlerts } from "@/lib/ui/alerts";
 import { nextStep } from "@/lib/ui/guidance";
-import { sectionOf, type ScreenId, type SectionId } from "@/lib/ui/navigation";
+import { sectionOf, screenOf, type ScreenId, type SectionId } from "@/lib/ui/navigation";
 import { CareerBadge } from "./Icons";
 import { MedIcon } from "./visuals/MedIcon";
 import { PrimaryNav } from "./nav/PrimaryNav";
@@ -88,9 +89,14 @@ import { netWorth } from "@/lib/game/careers/doctor";
 import { cityOf } from "@/lib/game/medical/cities";
 import { GrowthPanel } from "./medical/GrowthPanel";
 import { LifePanel } from "./medical/LifePanel";
+import { SharedLifeScreen } from "./careers/SharedLifeScreen";
 import { phoneOf, unreadTotalIn } from "@/lib/ui/phoneAccess";
+import { unreadLife } from "@/lib/game/life";
 import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
+import { Settings } from "./Settings";
+import { WhatNow } from "./nav/WhatNow";
+import { tourArt } from "@/lib/ui/tourArt";
 
 /** Handset glyph for the shell button. */
 function PhoneIcon() {
@@ -112,6 +118,18 @@ function PhoneIcon() {
   );
 }
 
+/** Each tab in a few words, for the tour of every tab. */
+const SECTION_LINE: Partial<Record<SectionId, string>> = {
+  work: "where the job happens",
+  world: "the city around you",
+  career: "you, rather than the business",
+  life: "what the money is for",
+};
+
+/** A screen's name and what it is for, from the navigation. */
+const screenLabel = (id: ScreenId) => tr("the {label} screen", { label: trx(screenOf(id).label) });
+const screenPurpose = (id: ScreenId) => trx(screenOf(id).purpose);
+
 interface PendingWeek {
   week: number;
   ledger: LedgerLine[];
@@ -126,23 +144,101 @@ interface PendingWeek {
   changes: WeekChanges;
 }
 
-/**
- * Shell only: routing, the week transaction, and the header. Every screen is
- * its own component so this file stays a map of the game rather than the game
- * itself.
- */
-export function Game({
-  career,
-  state,
-  setState,
-  onMenu,
-  onRestart,
-}: {
+interface GameProps {
   career: CareerDef;
   state: RunState;
   setState: (s: RunState) => void;
   onMenu: () => void;
   onRestart: () => void;
+}
+
+/**
+ * A throwaway copy of the run for the practice week. A different seed, so
+ * practising does not show the player what their real week 1 will bring.
+ */
+function practiceCopy(state: RunState): RunState {
+  const copy = structuredClone(state);
+  copy.seed = (state.seed ^ 0x5bd1e995) >>> 0;
+  return copy;
+}
+
+/**
+ * THE PRACTICE WEEK (owner, 29 Nov 2026: the tutorial "should not waste the
+ * first week"). A new run's tour plays on a copy of the run that is never
+ * saved; when it ends ("Start for real", Skip, or the banner), the real run
+ * comes back exactly as it was, week 1 untouched. "Practice a week again"
+ * on the Week screen does the same from wherever the run is.
+ *
+ * The two are separate mounts of `GameScreen` (`key`), so the plan, the
+ * open screen and the tour all start clean when the real run returns.
+ */
+export function Game(props: GameProps) {
+  const { state } = props;
+  const [practice, setPractice] = useState<RunState | null>(null);
+  /* Decided once, after mount: the taught list lives in the browser's
+     storage, which the server render cannot read. */
+  const [decided, setDecided] = useState(false);
+  useEffect(() => {
+    const first =
+      !!mentorFor(state.careerId) &&
+      state.history.length === 0 &&
+      !loadTaught().includes(mentorLessonId(state.careerId));
+    if (first) setPractice(practiceCopy(state));
+    setDecided(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const endPractice = () => {
+    /* Taught: the tour, and the career's "first week" lesson the tour has
+       just covered, so real week 1 does not teach it a second time. */
+    const first = lessonOrderFor(state.careerId)[0];
+    const ids = [mentorLessonId(state.careerId), ...(first ? [first] : [])];
+    saveTaught([...new Set([...loadTaught(), ...ids])]);
+    setPractice(null);
+  };
+  if (!decided) return null;
+  if (practice) {
+    return (
+      <GameScreen
+        key="practice"
+        {...props}
+        state={practice}
+        setState={setPractice}
+        practice
+        onEndPractice={endPractice}
+      />
+    );
+  }
+  return (
+    <GameScreen
+      key="real"
+      {...props}
+      onPractice={
+        mentorFor(state.careerId) ? () => setPractice(practiceCopy(state)) : undefined
+      }
+    />
+  );
+}
+
+/**
+ * Shell only: routing, the week transaction, and the header. Every screen is
+ * its own component so this file stays a map of the game rather than the game
+ * itself.
+ */
+function GameScreen({
+  career,
+  state,
+  setState,
+  onMenu,
+  onRestart,
+  practice = false,
+  onEndPractice,
+  onPractice,
+}: GameProps & {
+  /** This mount is the practice week: a copy, never saved. */
+  practice?: boolean;
+  onEndPractice?: () => void;
+  /** Start a practice week from the real run. */
+  onPractice?: () => void;
 }) {
   const [alloc, setAlloc] = useState<Allocation>({});
   /*
@@ -205,12 +301,8 @@ export function Game({
    * the server and client markup disagree and hydration fails.
    */
   const [taught, setTaught] = useState<string[]>([]);
-  /* Whether the taught list has been read yet: the tour must not start
-     before it is known whether this player has already had it. */
-  const [taughtReady, setTaughtReady] = useState(false);
   useEffect(() => {
     setTaught(loadTaught());
-    setTaughtReady(true);
   }, []);
   const teach = (id: string) => {
     const next = [...new Set([...taught, id])];
@@ -280,39 +372,45 @@ export function Game({
     [screen, state, teachCtx, taught],
   );
   /*
-   * THE FIRST-RUN TOUR. The mentor walks a new run's first week by pointing:
-   * where the money is, the plan, how to change it, the commit button, and
-   * where the career's own screens are (`GuidedTour`). Filed in the taught
-   * list under the mentor's id, so it runs once per career for this player
-   * and needs nothing in the save. A run that has already played a week
-   * never starts it; the mentor's lines stay under "More this week".
+   * THE TOUR. The mentor walks the practice week by pointing: where the
+   * money is, the plan, how to change it, the commit button (`GuidedTour`).
+   * It only runs in the practice week (see `Game`), which is filed in the
+   * taught list under the mentor's id when it ends, so it starts by itself
+   * once per career for this player.
    */
   const mentor = mentorFor(state.careerId);
   const mentorId = mentorLessonId(state.careerId);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  /*
+   * THE PRACTICE WEEK'S ONE REAL TASK (owner's testers, 30 Nov 2026: the
+   * tutorial did not say "what should we do or what can we do"). The most
+   * urgent thing the game can see on arrival, with a screen to fix it on:
+   * a new Chef's empty larder. Read once, when the practice opens, so doing
+   * it does not shift the steps under the player's feet.
+   */
+  const [firstTask] = useState(() => {
+    if (!practice) return null;
+    return (
+      deriveAlerts(state).find(
+        (a) => a.severity === "critical" && a.destination !== "overview",
+      ) ?? null
+    );
+  });
   const tourWeek = useRef<number | null>(null);
   useEffect(() => {
-    if (!taughtReady || tourWeek.current !== null) return;
-    if (mentor && state.history.length === 0 && !taught.includes(mentorId)) {
+    if (practice && mentor) {
       tourWeek.current = state.week;
       setTourStep(0);
-    } else {
-      tourWeek.current = -1;
     }
-    // Decided once, when the taught list is known.
+    // Once, when the practice week opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [taughtReady]);
+  }, []);
+  /* Ending the tour ends the practice: the real run comes back. */
   const endTour = () => {
     setTourStep(null);
-    teach(mentorId);
+    if (practice) onEndPractice?.();
+    else teach(mentorId);
   };
-  /* "Show me around again": the same tour, from the top, on this week. */
-  const replayTour = () => {
-    tourWeek.current = state.week;
-    setScreen("overview");
-    setTourStep(0);
-  };
-  const workSection = sectionsFor(state.careerId)[1];
   /*
    * THE TOUR'S STEPS (longer since 29 Nov 2026: the owner found six one-line
    * steps taught nothing). Every sentence is either this career's own words
@@ -326,23 +424,28 @@ export function Game({
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .map(([id, n]) => {
       const label = career.actions.find((a) => a.id === id)?.label ?? id;
-      return `${n} × ${label}`;
+      return `${n} × ${tr(label)}`;
     });
   const tourSteps: TourStep[] = mentor
     ? [
         {
-          title: `Hi, I'm ${mentor.name}`,
-          text: "I've done this job. I'll walk you through your first week, one thing at a time. You can go back, or skip, whenever you like.",
+          title: tr("Hi, I'm {name}", { name: mentor.name }),
+          text: tr("I've done this job. Let's play a practice week together, one thing at a time."),
+          points: [
+            "This is a copy of your game. Nothing you do here counts, so try things.",
+            "When it's over, your real week starts exactly as it is now: same cash, nothing spent.",
+            "You can go back, or skip, whenever you like.",
+          ],
         },
         {
           target: "status",
-          title: "What you're playing for",
+          title: tr("What you're playing for"),
           text: career.objective(state).text,
         },
         {
           target: "status",
-          title: "Your numbers",
-          text: "This strip stays at the top of every screen.",
+          title: tr("Your numbers"),
+          text: tr("This strip stays at the top of every screen."),
           points: [
             "Cash is what you can spend right now. Every week some of it goes on fixed costs, even in a quiet week.",
             "What you owe is part of your goal: clear it and keep growing.",
@@ -351,7 +454,7 @@ export function Game({
         },
         {
           target: "plan",
-          title: `A week is ${budget} blocks of your time`,
+          title: tr("A week is {budget} blocks of your time", { budget: budget }),
           text: plannedLines.length
             ? "I've planned this one for you. Each block is one thing you do this week:"
             : "Each block is one thing you do this week. Put them into the activities below.",
@@ -359,8 +462,8 @@ export function Game({
         },
         {
           target: "choices",
-          title: "Other ways to spend the week",
-          text: "One tap swaps the whole plan:",
+          title: tr("Other ways to spend the week"),
+          text: tr("One tap swaps the whole plan:"),
           points: [
             "Steady week: a balance of work and rest. Good most weeks.",
             (state.careerId === "politician" ? "Campaign hard" : "Push for money") + ": more work, more to show for it, more burnout.",
@@ -369,43 +472,110 @@ export function Game({
           ],
         },
         {
-          title: "The one rule of this job",
+          title: tr("The one rule of this job"),
           text: career.distinctRule,
         },
         {
-          title: "What to focus on",
+          title: tr("What to focus on"),
           text: mentor.lines[1],
           points: mentor.focus,
         },
-        {
-          target: "commit",
-          title: "Play the week",
-          text: "Happy with the plan? Commit the week. It plays out, and you see exactly what happened.",
-          waitFor: "Tap Commit week",
-        },
-        {
-          title: "That was your first week",
-          text: "The review you just read is how you learn this job. Every week, look at what changed and why.",
-          points: [mentor.lines[2], "Your next week is already planned. Change it if the review showed you a problem."],
-        },
-        {
-          title: "Whenever you need me",
-          text: "My advice stays under \"Advice from\" on the Week screen, with \"Show me around again\" to replay this tour.",
-        },
-        ...(workSection
+        ...(firstTask
           ? [
               {
-                target: `nav-${workSection.id}`,
-                title: `${workSection.label}: where you grow`,
-                text: `Between weeks, ${workSection.label} is where you buy, hire and build. Have a look, then come back to Week and plan the next one.`,
+                title: tr("Before you play: one thing"),
+                text: `${firstTask.title}. ${firstTask.detail}`,
+                points: [
+                  "I'll take you to the screen where you fix it. Try it there: it's practice.",
+                  "Then press Next, and I'll bring you back to plan the week.",
+                ],
+              },
+              {
+                screen: firstTask.destination,
+                title: tr("Here: {actionLabel}", { actionLabel: trx(firstTask.actionLabel) }),
+                text: tr("This is {v0}. {v1}", { v0: screenLabel(firstTask.destination), v1: screenPurpose(firstTask.destination) }),
+                points: ["Do it now, then press Next."],
+              },
+              {
+                screen: "overview",
+                title: tr("Back to your week"),
+                text: tr("Your plan has caught up with what you just did. Have a look, then play the week."),
               },
             ]
           : []),
+        {
+          target: "commit",
+          title: tr("Play the week"),
+          text: tr("Happy with the plan? Commit the week. It plays out, and you see exactly what happened and why. It's practice, so don't worry about getting it right."),
+          waitFor: "Tap Commit week",
+        },
+        {
+          title: tr("That was your practice week"),
+          text: tr("The review you just read is how you learn this job. Every week, look at what changed and why."),
+          points: [
+            mentor.lines[2],
+            "The top line of the review says in one sentence how the week went.",
+            "Each week arrives planned. Change the plan when the review shows you a problem.",
+          ],
+        },
+        /* WHAT YOU CAN DO: a visit to every tab, each shown while I talk
+           about it, with what each of its screens is for. */
+        ...sectionsFor(state.careerId)
+          .filter((sec) => sec.id !== "week")
+          .map((sec) => ({
+            target: `nav-${sec.id}`,
+            screen: sec.screens[0].id,
+            title: tr("{label}: {line}", {
+              label: tr(sec.label),
+              line: tr(SECTION_LINE[sec.id] ?? "more of your career"),
+            }),
+            text: sec.screens.length > 1 ? tr("Its screens, along the top:") : tr(sec.screens[0].purpose ?? ""),
+            points:
+              sec.id === "life"
+                ? [
+                    "Your name: what people say about you. It has to be held.",
+                    "Your people: rest blocks are time with them; they write to you on the phone.",
+                    "Homes, cars and comforts: each eases burnout and raises your name, and costs upkeep every week.",
+                  ]
+                : sec.screens.length > 1
+                  ? sec.screens
+                      .slice(0, 6)
+                      .map((sc) => tr("{label}: {line}", { label: tr(sc.label), line: tr(sc.purpose) }))
+                  : undefined,
+          })),
+        ...(phoneOf(state)
+          ? [
+              {
+                target: "phone",
+                screen: "overview",
+                title: tr("Your phone: the people"),
+                text: tr("Messages from people who want something from you, the news, and your public posts."),
+                points: [
+                  "Every reply shows what it changes before you pick it.",
+                  "Tap someone's face to see who they are and how they feel about you.",
+                  "Your family and friends write too. Rest blocks are time with them.",
+                ],
+              },
+            ]
+          : []),
+        {
+          title: tr("Whenever you're lost"),
+          text: tr("My advice stays under \"Advice from\" on the Week screen, with \"Practice a week again\" to replay all of this."),
+          points: ["\"Needs you\" at the top of the Week screen always says what is most urgent, with a button that goes there."],
+        },
+        {
+          title: tr("Now for real"),
+          text: tr("Your real career starts now, with everything as it was before the practice: your full cash, and week 1 still to play."),
+        },
       ]
     : [];
   /* The step that waits for the commit; the steps after it happen once the
      week has played. */
   const COMMIT_STEP = tourSteps.findIndex((t) => t.waitFor);
+  /* A picture of each screen the tour opens (lib/ui/tourArt.ts). */
+  for (const st of tourSteps) {
+    if (st.screen && st.screen !== "overview" && !st.image) st.image = tourArt(state.careerId, st.screen) ?? undefined;
+  }
   /* The commit step waits for the commit itself: the week moving on. */
   useEffect(() => {
     if (tourStep === COMMIT_STEP && tourWeek.current !== null && state.week > tourWeek.current) {
@@ -414,11 +584,13 @@ export function Game({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.week]);
-  /* The last step points at the career's screens: going there finishes it. */
+  /* A step that shows a screen opens it (the tour of every tab). */
   useEffect(() => {
-    if (tourStep !== null && tourStep > COMMIT_STEP && screen !== "overview") endTour();
+    const want = tourStep !== null ? tourSteps[tourStep]?.screen : undefined;
+    if (want && want !== screen) setScreen(want as ScreenId);
+    // Only when the step changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [screen]);
+  }, [tourStep]);
   const showMentor = tourStep !== null;
   const step = useMemo(() => {
     const s = nextStep(state, alloc, spent, budget, state.history.length > 0);
@@ -432,7 +604,7 @@ export function Game({
     const result = advanceWeek(career, state, alloc);
     setState(result.state);
     setLastWeek(alloc);
-    saveLastPlan(career.id, alloc);
+    if (!practice) saveLastPlan(career.id, alloc);
     setAlloc({});
     setPending({
       week: state.week,
@@ -501,7 +673,8 @@ export function Game({
      button, the badge and the handset. One without one gets nothing, which
      is absence rather than breakage. */
   const phone = phoneOf(state);
-  const unread = phone ? unreadTotalIn(phone) : 0;
+  /* With your family's and friend's messages (lib/game/life.ts). */
+  const unread = (phone ? unreadTotalIn(phone) : 0) + unreadLife(state);
   const hasGlossary = glossaryFor(state.careerId).length > 0;
 
   // Route alerts to the destination that fixes them, so a badge on a nav
@@ -549,7 +722,7 @@ export function Game({
         !phoneOpen &&
         !glossaryOpen &&
         !planOpen &&
-        (screen === "overview" || tourStep > COMMIT_STEP) && (
+        (screen === "overview" || tourStep > COMMIT_STEP || !!tourSteps[tourStep]?.screen) && (
           <GuidedTour
             mentor={mentor}
             steps={tourSteps}
@@ -564,8 +737,29 @@ export function Game({
                 : undefined
             }
             onSkip={endTour}
+            skipLabel={practice ? tr("Skip practice") : undefined}
+            doneLabel={practice ? tr("Start for real") : undefined}
           />
         )}
+
+      {practice && (
+        <div
+          role="note"
+          className="mb-3 flex items-center gap-3 rounded-form border border-gold/40 bg-gold-tint px-3 py-2"
+        >
+          <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink">
+            <span className="sign mr-1.5 text-[11px] text-gold">{tr("Practice week")}</span>
+            {tr("A copy of your game. Nothing here is saved.")}
+          </p>
+          <button
+            type="button"
+            onClick={endTour}
+            className="btn btn-sm btn-secondary shrink-0"
+          >
+            {tr("Start for real")}
+          </button>
+        </div>
+      )}
 
       {retireSummary && (
         <RetirementDialog
@@ -589,18 +783,18 @@ export function Game({
           </span>
           <span className="min-w-0">
             <span className="display block truncate text-[15px] leading-tight">
-              {career.label}
+              {trx(career.label)}
             </span>
             {/* Where and when, in one line under the name. The Week screen's
                 hero used to repeat both; this is now the one place they live,
                 and it is on every screen, not only the Week. */}
             <span className="num block truncate text-[12px] text-ink-soft">
               {m && <span className="hidden text-clinical sm:inline">{titleFor(m)} · </span>}
-              Week {state.week}
+              {practice ? tr("Practice week") : tr("Week {week}", { week: state.week })}
               {homeCityName ? ` · ${homeCityName}` : ""}
             </span>
           </span>
-          <span className="sr-only">Back to career select</span>
+          <span className="sr-only">{tr("Back to career select")}</span>
         </button>
 
         <BetaBadge className="shrink-0" compact />
@@ -625,29 +819,40 @@ export function Game({
             className="ml-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-form border border-rule bg-card text-ink-soft transition hover:border-clinical hover:text-clinical lg:ml-3"
           >
             <MedIcon name="certificate" className="h-5 w-5" />
-            <span className="sr-only">What the words mean</span>
+            <span className="sr-only">{tr("What the words mean")}</span>
           </button>
         )}
+
+        {/* Settings: the look and the language. Pushed right when there is no
+            glossary button to do it. */}
+        <Settings className={hasGlossary ? "" : "ml-auto lg:ml-3"} />
 
         {phone && (
           <button
             ref={phoneButtonRef}
+            data-tour="phone"
             onClick={() => openPhoneOn()}
             aria-haspopup="dialog"
             className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-form border border-rule bg-card text-ink-soft transition hover:border-clinical hover:text-clinical"
           >
             <PhoneIcon />
             {unread > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-alarm px-1 text-[12px] font-bold leading-none text-[#2A0808]">
+              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-alarm px-1 text-[12px] font-bold leading-none text-on-alarm">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}
             <span className="sr-only">
-              {unread > 0 ? `Open phone — ${unread} unread` : "Open phone"}
+              {unread > 0 ? tr("Open phone — {unread} unread", { unread: unread }) : tr("Open phone")}
             </span>
           </button>
         )}
       </header>
+
+      {/* What now: the most urgent thing, on every screen but the Week,
+          which has "Needs you" (owner's testers, 30 Nov 2026). */}
+      {screen !== "overview" && (
+        <WhatNow screen={screen} alerts={alerts} step={step} onNavigate={setScreen} />
+      )}
 
       {screen !== "overview" && (
         <SectionNav
@@ -730,7 +935,7 @@ export function Game({
             onNavigate={setScreen}
             onDismissStep={(id) => setDismissed((d) => [...d, id])}
             onPayLoan={() => dispatch("payLoan", "")}
-            onShowAround={mentor ? replayTour : undefined}
+            onShowAround={practice ? undefined : onPractice}
           />
         )}
 
@@ -774,6 +979,8 @@ export function Game({
           onCall={openPhoneOn}
         />
         {screen === "home" && <HomeMap state={state} />}
+        {/* Life, for every career but the Physician, whose own is below. */}
+        {!m && screen === "life" && <SharedLifeScreen state={state} dispatch={dispatch} />}
 
         {m && (
           <>
@@ -801,41 +1008,41 @@ export function Game({
             {screen === "staff" && (
               <SectionBanner
                 section="staff"
-                kicker="Work"
-                title="Your people"
-                status={`${m.staff.length} on the payroll · ${money(weeklyCosts(state))}/wk in fixed costs`}
+                kicker={tr("Work")}
+                title={tr("Your people")}
+                status={tr("{length} on the payroll · {v1}/wk in fixed costs", { length: m.staff.length, v1: money(weeklyCosts(state)) })}
               />
             )}
             {screen === "caseload" && (
               <SectionBanner
                 section="caseload"
-                kicker="Work"
-                title="The caseload"
-                status={`${m.lastCases.reduce((n, c) => n + c.arrived, 0)} cases arrived last week`}
+                kicker={tr("Work")}
+                title={tr("The caseload")}
+                status={tr("{v0} cases arrived last week", { v0: m.lastCases.reduce((n, c) => n + c.arrived, 0) })}
               />
             )}
             {screen === "career" && (
               <SectionBanner
                 section="career"
-                kicker="Career"
-                title="Your credentials"
-                status={`${m.qualifications.length} held · ${Math.round(state.r.cpd)} learning points banked`}
+                kicker={tr("Career")}
+                title={tr("Your credentials")}
+                status={tr("{length} held · {v1} learning points banked", { length: m.qualifications.length, v1: Math.round(state.r.cpd) })}
               />
             )}
             {screen === "life" && (
               <SectionBanner
                 section="life"
-                kicker="Life"
-                title="What it is all for"
-                status={`${m.lifestyle.length} thing${m.lifestyle.length === 1 ? "" : "s"} bought · burnout ${Math.round(state.r.burnout)}`}
+                kicker={tr("Life")}
+                title={tr("What it is all for")}
+                status={tr("{length} thing{v1} bought · burnout {v2}", { length: m.lifestyle.length, v1: m.lifestyle.length === 1 ? "" : "s", v2: Math.round(state.r.burnout) })}
               />
             )}
             {screen === "growth" && (
               <SectionBanner
                 section="growth"
-                kicker="World"
-                title="Growth"
-                status={`${m.campaigns.length} campaign${m.campaigns.length === 1 ? "" : "s"} running`}
+                kicker={tr("World")}
+                title={tr("Growth")}
+                status={tr("{length} campaign{v1} running", { length: m.campaigns.length, v1: m.campaigns.length === 1 ? "" : "s" })}
               />
             )}
 
@@ -1001,6 +1208,7 @@ export function Game({
           ledger={pending.ledger}
           event={pending.event}
           changes={pending.changes}
+          practice={practice}
           onNavigate={setScreen}
           state={state}
           onChoose={resolveChoice}

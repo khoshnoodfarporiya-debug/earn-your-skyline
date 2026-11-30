@@ -91,7 +91,7 @@ export function PracticeEvolution({
                 style={{ width: `${stage.to - stage.from}%` }}
               >
                 {!owned && (
-                  <div className="absolute inset-0 bg-[#070E19]/80 backdrop-grayscale" />
+                  <div className="absolute inset-0 bg-void/80 backdrop-grayscale" />
                 )}
                 {isCurrent && (
                   <>
@@ -109,7 +109,7 @@ export function PracticeEvolution({
 
         {/* Readability scrim under the caption — kept shallow so it darkens
             the text band and not the building above it. */}
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#0B1526] via-[#0B1526]/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-paper via-paper/70 to-transparent" />
 
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 p-3.5">
           <p className="display text-[17px] leading-tight text-ink sm:text-xl">

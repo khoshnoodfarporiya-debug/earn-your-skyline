@@ -45,7 +45,7 @@ export function HomeMap({ state }: { state: RunState }) {
     <div className="space-y-4">
       <section
         aria-labelledby="home-map-h"
-        className="overflow-hidden rounded-lg border border-rule bg-card"
+        className="keep-dark overflow-hidden rounded-lg border border-rule bg-card"
       >
         <div className="border-b border-rule px-4 py-3">
           <h2 id="home-map-h" className="text-sm font-semibold text-ink">

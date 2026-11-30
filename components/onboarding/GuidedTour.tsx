@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Mentor } from "@/lib/ui/mentors";
@@ -33,6 +34,10 @@ export interface TourStep {
   points?: readonly string[];
   /** Waits for the player to do the thing, instead of offering Next. */
   waitFor?: string;
+  /** The screen to show while this step is up (the tour of every tab). */
+  screen?: string;
+  /** A picture of that screen, at the top of the bubble. */
+  image?: { src: string; width: number; height: number; focus: string };
 }
 
 export function GuidedTour({
@@ -42,7 +47,12 @@ export function GuidedTour({
   onNext,
   onBack,
   onSkip,
+  skipLabel = "Skip tour",
+  doneLabel = "Done",
 }: {
+  /** The words on Skip and on the last step's button. */
+  skipLabel?: string;
+  doneLabel?: string;
   mentor: Mentor;
   steps: TourStep[];
   step: number;
@@ -189,6 +199,19 @@ export function GuidedTour({
         className="tour-bubble form fixed z-[71] overflow-y-auto border border-clinical/40 p-4 shadow-lift"
         style={{ top, left, width: w, maxHeight: (view.h || 812) - 24 }}
       >
+        {/* A picture of the screen the step is about (lib/ui/tourArt.ts). */}
+        {s.image && (
+          <div key={`img-${step}`} className="swap-in -mx-4 -mt-4 mb-3 h-24 overflow-hidden rounded-t-[14px] sm:h-28">
+            <Image
+              src={s.image.src}
+              alt=""
+              width={s.image.width}
+              height={s.image.height}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: s.image.focus }}
+            />
+          </div>
+        )}
         <div key={step} className="swap-in flex items-start gap-3">
           <Image
             src={mentor.portrait}
@@ -201,17 +224,17 @@ export function GuidedTour({
             <p className="sign text-[11px] text-clinical">{mentor.name}</p>
             <div id="tour-text" aria-live="polite">
               {s.title && (
-                <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-ink">{s.title}</p>
+                <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-ink">{trx(s.title)}</p>
               )}
               <p className={`mt-0.5 leading-snug ${s.title ? "text-[14px] text-ink-soft" : "text-[15px] text-ink"}`}>
-                {s.text}
+                {trx(s.text)}
               </p>
               {s.points && s.points.length > 0 && (
                 <ul className="mt-2 space-y-1.5">
                   {s.points.map((pt) => (
                     <li key={pt} className="flex gap-2 text-[13.5px] leading-snug text-ink">
                       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-clinical" />
-                      <span>{pt}</span>
+                      <span>{trx(pt)}</span>
                     </li>
                   ))}
                 </ul>
@@ -221,15 +244,15 @@ export function GuidedTour({
         </div>
         <div className="mt-3 flex items-center gap-2">
           <p className="num text-[12px] text-ink-faint">
-            {step + 1} of {steps.length}
+            {step + 1} {tr("of")} {steps.length}
           </p>
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onSkip} className="btn btn-sm btn-quiet">
-              Skip tour
+              {skipLabel}
             </button>
             {onBack && (
               <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
-                Back
+                {tr("Back")}
               </button>
             )}
             {s.waitFor ? (
@@ -243,7 +266,7 @@ export function GuidedTour({
                 onClick={onNext}
                 className="btn btn-sm btn-secondary"
               >
-                {step === steps.length - 1 ? "Done" : "Next"}
+                {step === steps.length - 1 ? doneLabel : tr("Next")}
               </button>
             )}
           </div>

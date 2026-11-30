@@ -56,7 +56,7 @@ export function PostComposer<C>({
 
   if (!canPost) {
     return (
-      <div className="border-b border-rule/60 bg-[#101C31] px-4 py-3.5">
+      <div className="border-b border-rule/60 bg-card-high px-4 py-3.5">
         <p className="sign text-[11.5px] text-ink-faint">Composer</p>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
           You have already posted this week. One meaningful post a week —
@@ -68,7 +68,7 @@ export function PostComposer<C>({
 
   if (posts.length === 0) {
     return (
-      <div className="border-b border-rule/60 bg-[#101C31] px-4 py-3.5">
+      <div className="border-b border-rule/60 bg-card-high px-4 py-3.5">
         <p className="sign text-[11.5px] text-ink-faint">Composer</p>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
           {emptyLine}
@@ -124,7 +124,7 @@ export function PostComposer<C>({
       </div>
 
       {chosen && (
-        <div className="mt-3 rounded-form border border-rule bg-[#0B1526] p-3">
+        <div className="mt-3 rounded-form border border-rule bg-paper p-3">
           <p className="text-[14.5px] leading-relaxed text-ink">
             &ldquo;{chosen.body(context)}&rdquo;
           </p>

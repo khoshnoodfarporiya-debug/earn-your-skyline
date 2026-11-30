@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { med } from "../game/careers/doctor";
 import {
@@ -28,6 +29,12 @@ import {
 import { cityOf } from "../game/medical/cities";
 import { FLEET, crewNeeded, crewOn } from "../game/medical/fleet";
 import { money } from "../game/format";
+import {
+  SHARED_LIFESTYLE,
+  SHARED_LIFESTYLE_BY_ID,
+  ownedIds,
+  sharedSupersedes,
+} from "../game/lifestyle";
 import { purchaseArt, type PurchaseArt } from "./purchaseArt";
 import type { MedIconName } from "../../components/visuals/MedIcon";
 
@@ -211,25 +218,25 @@ function facilityItems(state: RunState): PurchaseItem[] {
       art: purchaseArt(f.id),
       price,
       upkeep: f.upkeep,
-      headline: `${f.slots} treatment slots · room for ${f.departmentSlots} department${f.departmentSlots === 1 ? "" : "s"}`,
+      headline: tr("{slots} treatment slots · room for {departmentSlots} department{v2}", { slots: f.slots, departmentSlots: f.departmentSlots, v2: f.departmentSlots === 1 ? "" : "s" }),
       effects: [
         {
-          label: "Treatment slots",
+          label: tr("Treatment slots"),
           value: `+${f.slots}`,
           tone: "good" as const,
         },
         {
-          label: "Department slots",
+          label: tr("Department slots"),
           value: `+${f.departmentSlots}`,
           tone: "good" as const,
         },
         {
-          label: "Upkeep",
+          label: tr("Upkeep"),
           value: `${money(f.upkeep)}/wk`,
           tone: "cost" as const,
         },
         {
-          label: "Priced for",
+          label: tr("Priced for"),
           value: cityOf(city).name,
           tone: "neutral" as const,
         },
@@ -249,7 +256,7 @@ function facilityItems(state: RunState): PurchaseItem[] {
       categoryWord: "Premises",
       tradeIn: null,
       comparison: {
-        label: "Treatment slots across the network",
+        label: tr("Treatment slots across the network"),
         now: `${Math.round(facilitySlots(m))}`,
         after: `${Math.round(facilitySlots(m)) + f.slots}`,
       },
@@ -327,22 +334,22 @@ function departmentItems(state: RunState): PurchaseItem[] {
       headline: identity.purpose,
       effects: [
         {
-          label: "Case types it takes",
+          label: tr("Case types it takes"),
           value: `${identity.cases.length}`,
           tone: "good" as const,
         },
         {
-          label: "Hardest case",
-          value: `severity ${identity.maxSeverity}`,
+          label: tr("Hardest case"),
+          value: tr("severity {maxSeverity}", { maxSeverity: identity.maxSeverity }),
           tone: "neutral" as const,
         },
         {
-          label: "Department slots",
-          value: `1 of your ${max}`,
+          label: tr("Department slots"),
+          value: tr("1 of your {max}", { max: max }),
           tone: "cost" as const,
         },
         {
-          label: "Upkeep",
+          label: tr("Upkeep"),
           value: sp.upkeep > 0 ? `${money(sp.upkeep)}/wk` : "None",
           tone: sp.upkeep > 0 ? ("cost" as const) : ("neutral" as const),
         },
@@ -361,7 +368,7 @@ function departmentItems(state: RunState): PurchaseItem[] {
       comparison: open
         ? null
         : {
-            label: "Departments open",
+            label: tr("Departments open"),
             now: `${used}`,
             after: `${used + 1}`,
           },
@@ -403,25 +410,25 @@ function equipmentItems(state: RunState): PurchaseItem[] {
       art: purchaseArt(e.id),
       price: e.cost,
       upkeep: e.upkeep,
-      headline: `+${Math.round(e.qualityBonus * 100)}% chance a case that needs it goes well`,
+      headline: tr("+{v0}% chance a case that needs it goes well", { v0: Math.round(e.qualityBonus * 100) }),
       effects: [
         {
-          label: "Outcome quality",
+          label: tr("Outcome quality"),
           value: `+${Math.round(e.qualityBonus * 100)}%`,
           tone: "good" as const,
         },
         {
-          label: "Unlocks cases",
+          label: tr("Unlocks cases"),
           value: casesNeeding(e.id),
           tone: "neutral" as const,
         },
         {
-          label: "Upkeep",
+          label: tr("Upkeep"),
           value: `${money(e.upkeep)}/wk`,
           tone: "cost" as const,
         },
         {
-          label: "Staffing",
+          label: tr("Staffing"),
           value: e.needsTechnician ? "Needs a technician" : "Runs itself",
           tone: e.needsTechnician ? ("cost" as const) : ("good" as const),
         },
@@ -443,7 +450,7 @@ function equipmentItems(state: RunState): PurchaseItem[] {
       categoryWord: e.needsTechnician ? "Staffed" : "Equipment",
       tradeIn: null,
       comparison: {
-        label: "Machines installed",
+        label: tr("Machines installed"),
         now: `${m.equipment.length}`,
         after: `${m.equipment.length + (owned ? 0 : 1)}`,
       },
@@ -507,15 +514,15 @@ function fleetItems(state: RunState): PurchaseItem[] {
       art: purchaseArt(v.id),
       price: v.cost,
       upkeep: v.upkeep,
-      headline: `Reaches ${Math.round(v.reach * 100)}% more of the population around you`,
+      headline: tr("Reaches {v0}% more of the population around you", { v0: Math.round(v.reach * 100) }),
       effects: [
         {
-          label: "Catchment",
+          label: tr("Catchment"),
           value: `+${Math.round(v.reach * 100)}%`,
           tone: "good" as const,
         },
         {
-          label: "Case mix",
+          label: tr("Case mix"),
           value:
             v.acuity > 0
               ? `+${Math.round(v.acuity * 100)}% toward serious cases`
@@ -523,18 +530,18 @@ function fleetItems(state: RunState): PurchaseItem[] {
           tone: v.acuity > 0 ? ("neutral" as const) : ("good" as const),
         },
         {
-          label: "Crew",
-          value: `${v.crew} paramedic${v.crew === 1 ? "" : "s"}`,
+          label: tr("Crew"),
+          value: tr("{crew} paramedic{v1}", { crew: v.crew, v1: v.crew === 1 ? "" : "s" }),
           tone: "cost" as const,
         },
         {
-          label: "Upkeep",
+          label: tr("Upkeep"),
           value: `${money(v.upkeep)}/wk`,
           tone: "cost" as const,
         },
         {
-          label: "Net worth",
-          value: `holds ${Math.round(v.retention * 100)}% of what you paid`,
+          label: tr("Net worth"),
+          value: tr("holds {v0}% of what you paid", { v0: Math.round(v.retention * 100) }),
           tone: "cost" as const,
         },
       ],
@@ -548,7 +555,7 @@ function fleetItems(state: RunState): PurchaseItem[] {
       categoryWord: "Vehicle",
       tradeIn: null,
       comparison: {
-        label: "Crew needed",
+        label: tr("Crew needed"),
         now: `${needed}`,
         after: `${neededAfter}`,
       },
@@ -575,56 +582,61 @@ function casesNeeding(id: string): string {
 /* -------------------------------------------------------------- lifestyle */
 
 function lifestyleItems(state: RunState): PurchaseItem[] {
-  const m = med(state);
+  /* The Physician keeps its own; every other career buys from the shared
+     catalogue in the life layer (lib/game/lifestyle.ts). Same shop. */
+  const shared = state.careerId !== "doctor";
+  const m = shared ? null : med(state);
+  const catalogue = shared ? SHARED_LIFESTYLE : LIFESTYLE;
+  const byId = shared ? SHARED_LIFESTYLE_BY_ID : LIFESTYLE_BY_ID;
 
-  return LIFESTYLE.map((l) => {
-    const owned = m.lifestyle.includes(l.id);
+  return catalogue.map((l) => {
+    const owned = shared ? ownedIds(state).includes(l.id) : m!.lifestyle.includes(l.id);
     const affordable = state.r.cash >= l.cost;
-    const replaced = supersedes(m, l)
-      .map((id) => LIFESTYLE_BY_ID.get(id))
+    const replaced = (shared ? sharedSupersedes(state, l) : supersedes(m!, l))
+      .map((id) => byId.get(id))
       .filter((x): x is NonNullable<typeof x> => !!x)[0];
     const loss = l.cost - l.cost * l.retention;
 
     const effects: Effect[] = [];
     if (l.restBonus)
       effects.push({
-        label: "Rest blocks",
-        value: `+${l.restBonus} burnout each`,
+        label: tr("Rest blocks"),
+        value: tr("+{restBonus} burnout each", { restBonus: l.restBonus }),
         tone: "good",
       });
     if (l.burnoutRelief)
       effects.push({
-        label: "Every week",
-        value: `−${l.burnoutRelief} burnout`,
+        label: tr("Every week"),
+        value: tr("−{burnoutRelief} burnout", { burnoutRelief: l.burnoutRelief }),
         tone: "good",
       });
     if (l.timeBlocks)
       effects.push({
-        label: "Your week",
-        value: `+${l.timeBlocks} time block`,
+        label: tr("Your week"),
+        value: tr("+{timeBlocks} time block", { timeBlocks: l.timeBlocks }),
         tone: "good",
       });
     if (l.status)
-      effects.push({
-        label: "Standing",
-        value: `+${l.status} — better recruits`,
-        tone: "good",
-      });
+      effects.push(
+        shared
+          ? { label: tr("Your name"), value: `+${Math.max(1, Math.round(l.status / 3))}`, tone: "good" }
+          : { label: tr("Standing"), value: tr("+{status} — better recruits", { status: l.status }), tone: "good" },
+      );
     effects.push({
-      label: "Upkeep",
+      label: tr("Upkeep"),
       value: l.upkeep > 0 ? `${money(l.upkeep)}/wk` : "None",
       tone: l.upkeep > 0 ? "cost" : "neutral",
     });
     effects.push(
       l.retention >= 1
         ? {
-            label: "Net worth",
-            value: `holds ${Math.round(l.retention * 100)}% of what you paid`,
+            label: tr("Net worth"),
+            value: tr("holds {v0}% of what you paid", { v0: Math.round(l.retention * 100) }),
             tone: "good",
           }
         : {
-            label: "Net worth",
-            value: `${money(loss)} written off`,
+            label: tr("Net worth"),
+            value: tr("{v0} written off", { v0: money(loss) }),
             tone: "cost",
           },
     );
@@ -640,8 +652,11 @@ function lifestyleItems(state: RunState): PurchaseItem[] {
       upkeep: l.upkeep,
       headline: headlineFor(l),
       effects,
-      caveats:
-        l.retention < 1 && l.cost >= 100_000
+      caveats: shared
+        ? l.cost >= 100_000
+          ? [`Yours, not the business's: ${money(l.cost)} leaves the business's cash, and the business is worth that much less.`]
+          : []
+        : l.retention < 1 && l.cost >= 100_000
           ? [
               `Half the win condition is net worth. This one takes ${money(loss)} out of it the moment you buy it.`,
             ]
@@ -699,13 +714,13 @@ function lifestyleGroup(category: string, retention: number): PurchaseGroupId {
 }
 
 function headlineFor(l: (typeof LIFESTYLE)[number]): string {
-  if (l.timeBlocks) return `A seventh block of time, every week`;
+  if (l.timeBlocks) return tr("A seventh block of time, every week");
   if (l.burnoutRelief && l.restBonus)
-    return `−${l.burnoutRelief}/wk and +${l.restBonus} per rest block`;
-  if (l.burnoutRelief) return `−${l.burnoutRelief} burnout every week`;
-  if (l.restBonus) return `+${l.restBonus} burnout off every rest block`;
-  if (l.retention >= 1) return `Appreciates — worth more each year`;
-  return `+${l.status ?? 0} standing, and nothing else`;
+    return tr("−{relief}/wk and +{rest} per rest block", { relief: l.burnoutRelief, rest: l.restBonus });
+  if (l.burnoutRelief) return tr("−{relief} burnout every week", { relief: l.burnoutRelief });
+  if (l.restBonus) return tr("+{rest} burnout off every rest block", { rest: l.restBonus });
+  if (l.retention >= 1) return tr("Appreciates — worth more each year");
+  return tr("+{status} standing, and nothing else", { status: l.status ?? 0 });
 }
 
 /* ------------------------------------------------------------------ groups */
@@ -777,7 +792,9 @@ const GROUP_ORDER: PurchaseGroupId[] = [
 
 /** Every purchasable item in the game, in one list. */
 export function allPurchases(state: RunState): PurchaseItem[] {
-  if (state.careerId !== "doctor") return [];
+  /* Every other career buys only homes, cars and comforts, from the shared
+     catalogue (lib/game/lifestyle.ts). */
+  if (state.careerId !== "doctor") return lifestyleItems(state);
   return [
     ...facilityItems(state),
     ...departmentItems(state),

@@ -7,6 +7,8 @@ import type {
 } from "./types";
 import { makeRng, weekRng } from "./rng";
 import { driftPeople, initialPerson } from "./people";
+import { answerLife, initialLife, readLife, tickLife } from "./life";
+import { buyShared, sellShared, sharedUpkeep, usesSharedLifestyle } from "./lifestyle";
 import { mark } from "./timeline";
 import { takeDue } from "./consequences";
 import {
@@ -270,6 +272,25 @@ export function runCommand(
   cmd: string,
   arg: string,
 ): RunState {
+  /* Your family and your friend: the same in every career, so answered
+     here rather than by each career (lib/game/life.ts). */
+  if (cmd === "answerLife" || cmd === "readLife") {
+    const s = cloneState(state);
+    if (cmd === "answerLife") answerLife(s, arg);
+    else readLife(s);
+    clampResources(career, s);
+    return s;
+  }
+  /* Homes, cars and comforts for every career but the Physician, who keeps
+     its own in its own command (lib/game/lifestyle.ts). */
+  if ((cmd === "buyLifestyle" || cmd === "sellLifestyle") && usesSharedLifestyle(state)) {
+    const s = cloneState(state);
+    s.life = s.life ?? initialLife(s);
+    if (cmd === "buyLifestyle") buyShared(s, arg);
+    else sellShared(s, arg);
+    clampResources(career, s);
+    return s;
+  }
   if (!career.command) return state;
   const s = cloneState(state);
   career.command(s, cmd, arg);
@@ -336,6 +357,16 @@ export function advanceWeek(
   }
   clampResources(career, s);
 
+  /* Your home and comforts, for the careers that keep them in the shared
+     layer. The Physician's are already in its own week. */
+  if (usesSharedLifestyle(s)) {
+    const living = sharedUpkeep(s);
+    if (living > 0) {
+      s.r.cash -= living;
+      ledger.push({ label: "Your home and comforts", amount: -living, kind: "expense" });
+    }
+  }
+
   // 3. Record the week. Done here rather than inside resolveWeek because the
   // outlay line is added above, so this is the first point the ledger is
   // complete and the net is the real one.
@@ -349,6 +380,9 @@ export function advanceWeek(
 
   // 4. People drift when you neglect them.
   driftPeople(s);
+  /* Your name and your people, the same in every career. No random draws. */
+  for (const line of tickLife(s, alloc)) pushLog(s, line, "bad");
+  clampResources(career, s);
 
   /*
    * 4b. And people arrive when the run finally gives them a reason to.

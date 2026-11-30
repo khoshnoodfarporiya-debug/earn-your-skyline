@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { PurchaseItem } from "@/lib/ui/purchases";
@@ -138,36 +139,36 @@ export function PurchaseDetail({
             onClick={onClose}
             className="absolute right-2.5 top-2.5 min-h-[44px] min-w-[44px] rounded-form bg-void/75 text-[13px] text-ink-soft transition hover:text-ink"
           >
-            Close
+            {tr("Close")}
           </button>
 
           <div className="absolute inset-x-0 bottom-0 p-5">
             <p className="t-label flex items-center gap-1.5 text-clinical">
               <MedIcon name={item.icon} className="h-3.5 w-3.5" />
-              {item.categoryWord}
+              {trx(item.categoryWord)}
               {item.active && (
-                <span className="text-ink-faint">· in service</span>
+                <span className="text-ink-faint">{tr("· in service")}</span>
               )}
               {item.owned && !item.active && (
-                <span className="text-ink-faint">· owned</span>
+                <span className="text-ink-faint">{tr("· owned")}</span>
               )}
             </p>
             <h2 id={headingId} className="display mt-1 text-2xl leading-tight">
-              {item.label}
+              {trx(item.label)}
             </h2>
           </div>
         </div>
 
         {/* ---------------------------------------------------- description */}
         <p className="px-5 pt-4 text-[14px] leading-relaxed text-ink-soft">
-          {item.blurb}
+          {trx(item.blurb)}
         </p>
 
         {/* -------------------------------------------------------- effects */}
         <dl className="mt-4 grid gap-px border-y border-rule bg-rule-soft sm:grid-cols-2">
           {item.effects.map((e) => (
             <div key={e.label} className="bg-card px-5 py-3">
-              <dt className="t-label text-ink-faint">{e.label}</dt>
+              <dt className="t-label text-ink-faint">{trx(e.label)}</dt>
               <dd
                 className={`num mt-0.5 text-[14px] ${
                   e.tone === "good"
@@ -187,24 +188,24 @@ export function PurchaseDetail({
         {item.coverage && (
           <div className="border-b border-rule px-5 py-3.5">
             <h3 className="t-label text-ink-faint">
-              {item.owned ? "How well it is covered" : "What it will need"}
+              {item.owned ? tr("How well it is covered") : tr("What it will need")}
             </h3>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-              {item.coverage.note}
+              {trx(item.coverage.note)}
             </p>
             <dl className="mt-2.5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
               <div>
-                <dt className="t-label text-ink-faint">Who can work it</dt>
+                <dt className="t-label text-ink-faint">{tr("Who can work it")}</dt>
                 <dd className="mt-0.5 text-[12.5px] text-ink-soft">
                   {item.coverage.staffing}
                 </dd>
               </div>
               <div>
-                <dt className="t-label text-ink-faint">Equipment it uses</dt>
+                <dt className="t-label text-ink-faint">{tr("Equipment it uses")}</dt>
                 <dd className="mt-0.5 text-[12.5px] text-ink-soft">
                   {item.coverage.missingEquipment.length === 0
-                    ? "Everything it needs is installed."
-                    : `Missing: ${item.coverage.missingEquipment.join(", ")}.`}
+                    ? tr("Everything it needs is installed.")
+                    : tr("Missing: {v0}.", { v0: item.coverage.missingEquipment.join(", ") })}
                 </dd>
               </div>
             </dl>
@@ -231,31 +232,30 @@ export function PurchaseDetail({
         {/* ------------------------------------------------ what you have now */}
         {item.comparison && !item.owned && (
           <div className="border-b border-rule px-5 py-3.5">
-            <h3 className="t-label text-ink-faint">Against what you have</h3>
+            <h3 className="t-label text-ink-faint">{tr("Against what you have")}</h3>
             <p className="mt-1.5 flex items-baseline gap-2.5 text-[13px]">
               <span className="num text-ink-soft">{item.comparison.now}</span>
               <span aria-hidden className="text-ink-faint">
-                &rarr;
+                →
               </span>
               <span className="num text-[16px] font-semibold text-good">
                 {item.comparison.after}
               </span>
-              <span className="text-ink-soft">{item.comparison.label}</span>
+              <span className="text-ink-soft">{trx(item.comparison.label)}</span>
             </p>
           </div>
         )}
 
         {item.tradeIn && !item.owned && (
           <div className="border-b border-rule px-5 py-3.5">
-            <h3 className="t-label text-ink-faint">Against what you have</h3>
+            <h3 className="t-label text-ink-faint">{tr("Against what you have")}</h3>
             <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-              You currently keep the{" "}
-              <span className="text-ink">{item.tradeIn.label}</span>. Buying
-              this replaces it and returns{" "}
+              {tr("You currently keep the")}{" "}
+              <span className="text-ink">{trx(item.tradeIn.label)}</span>{tr(". Buying this replaces it and returns")}{" "}
               <span className="num text-good">
                 {money(item.tradeIn.refund)}
               </span>{" "}
-              — you keep exactly one.
+              {tr("— you keep exactly one.")}
             </p>
           </div>
         )}
@@ -263,25 +263,25 @@ export function PurchaseDetail({
         {/* ----------------------------------------------------- the money */}
         <div className="px-5 pt-4">
           <dl className="space-y-1.5">
-            <Row label="Price" value={money(item.price)} strong />
+            <Row label={tr("Price")} value={money(item.price)} strong />
             {item.tradeIn && !item.owned && (
               <Row
-                label={`Trade in the ${item.tradeIn.label.toLowerCase()}`}
+                label={tr("Trade in the {v0}", { v0: item.tradeIn.label.toLowerCase() })}
                 value={`+${money(item.tradeIn.refund)}`}
                 tone="good"
               />
             )}
             {item.upkeep > 0 && (
               <Row
-                label="Every week afterwards"
+                label={tr("Every week afterwards")}
                 value={money(item.upkeep)}
                 tone="cost"
               />
             )}
-            <Row label="Cash now" value={money(cash)} />
+            <Row label={tr("Cash now")} value={money(cash)} />
             {!item.owned && (
               <Row
-                label="Cash after"
+                label={tr("Cash after")}
                 value={money(afterCash)}
                 tone={afterCash < 0 ? "cost" : undefined}
               />
@@ -324,7 +324,7 @@ export function PurchaseDetail({
                 disabled={busy}
                 className="btn btn-lg btn-secondary btn-danger flex-1"
               >
-                Sell for {money(item.sell.refund)}
+                {tr("Sell for")} {money(item.sell.refund)}
               </button>
             ) : (
               <button
@@ -333,7 +333,7 @@ export function PurchaseDetail({
                 disabled={!!blocker || busy}
                 className="btn btn-lg btn-primary flex-1"
               >
-                {busy ? "Buying…" : `Buy for ${money(item.price)}`}
+                {busy ? tr("Buying…") : tr("Buy for {v0}", { v0: money(item.price) })}
               </button>
             )}
             <button
@@ -341,7 +341,7 @@ export function PurchaseDetail({
               onClick={onClose}
               className="btn btn-lg btn-secondary"
             >
-              Not now
+              {tr("Not now")}
             </button>
           </div>
         </div>
