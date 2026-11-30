@@ -163,7 +163,9 @@ touched. Run the browser tests when you change a screen.
   "settings: a light theme and languages"); your name and your people
   (branch `feature/life-layer`, session-log entry "your name and your
   people"); clearer conversations (branch `feature/conversations`,
-  session-log entry "clearer conversations"). Not released yet.
+  session-log entry "clearer conversations"); a Life tab in every career
+  (branch `feature/life-tab`, session-log entry "a Life tab in every
+  career"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1843,4 +1845,45 @@ owner: make talking to employees and other people "more understandable".
 - **Found, not fixed:** in a Physician run several senders, a competitor
   among them, send the same line ("Just so you know — you made time for
   them…"). Listed in WORKING_PLAN.md.
+
+### 30 Nov 2026 — Claude (Claude Code): a Life tab in every career
+
+Branch `feature/life-tab`, the fifth piece of the beta.17 batch. The
+owner: "not much opportunity to buy mansions, buy houses"; BitLife as an
+example, "similar but not that similar".
+
+- **What existed:** the Physician's Life tab (`components/medical/LifePanel.tsx`)
+  with homes, cars, services and collectibles from `lib/game/medical/lifestyle.ts`,
+  most of them with art, kept in `MedicalState.lifestyle`. Unchanged.
+- **The other six now have the same**, from one catalogue:
+  `lib/game/lifestyle.ts` (`SHARED_LIFESTYLE`) is the Physician's list
+  without anything that adds a time block (chauffeur, helicopter) or the
+  medical library, plus **"A flat of your own"** ($65,000, $180/wk; the
+  Physician's first home costs $180,000). Owned items live in
+  `RunState.life.owned` (optional, validated against the catalogue).
+  - Buying and selling go through the engine's `runCommand`
+    (`buyLifestyle` / `sellLifestyle`) for every career but the Physician;
+    one home and one car at a time, the old one traded in at its retained
+    value.
+  - Upkeep is a ledger line, "Your home and comforts", in `advanceWeek`.
+  - Effects in `tickLife`: `restBonus` more burnout off per rest block,
+    `burnoutRelief` every week, and your name's target +1 per 3 status
+    (at most +12).
+  - Personal, not the business's: the cash leaves the business, and each
+    career's worth is unchanged; the Life tab shows "Worth if sold".
+- **Screens:** a Life destination for all six (`LIFE` in
+  `lib/ui/navigation.ts`); `components/careers/SharedLifeScreen.tsx`: your
+  name and your people, where you live (upkeep, worth if sold, rest bonus,
+  name), then the same `PurchaseShelf` the Physician uses (`narrow`: two
+  columns beside the week's planner). `lib/ui/purchases.ts` lists the
+  shared catalogue for the six; "Standing — better recruits" reads "Your
+  name +n" for them.
+- **Also:** the lowest name title is "Unknown" (was "Whispered about",
+  which read as a scandal for a new run starting low).
+- **Checks:** engine checks for six careers (buy, trade in, no cash no
+  sale, sell, upkeep on the ledger, name), rest bonus, the Physician keeps
+  its own; the navigation checks now expect Life in every bar; browser test
+  "every career has a Life tab with homes to buy".
+- **Not done (part two):** a partner, invented celebrities, life events,
+  holidays; art for the first flat.
 

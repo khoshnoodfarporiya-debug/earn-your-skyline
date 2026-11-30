@@ -28,6 +28,12 @@ import {
 import { cityOf } from "../game/medical/cities";
 import { FLEET, crewNeeded, crewOn } from "../game/medical/fleet";
 import { money } from "../game/format";
+import {
+  SHARED_LIFESTYLE,
+  SHARED_LIFESTYLE_BY_ID,
+  ownedIds,
+  sharedSupersedes,
+} from "../game/lifestyle";
 import { purchaseArt, type PurchaseArt } from "./purchaseArt";
 import type { MedIconName } from "../../components/visuals/MedIcon";
 
@@ -575,13 +581,18 @@ function casesNeeding(id: string): string {
 /* -------------------------------------------------------------- lifestyle */
 
 function lifestyleItems(state: RunState): PurchaseItem[] {
-  const m = med(state);
+  /* The Physician keeps its own; every other career buys from the shared
+     catalogue in the life layer (lib/game/lifestyle.ts). Same shop. */
+  const shared = state.careerId !== "doctor";
+  const m = shared ? null : med(state);
+  const catalogue = shared ? SHARED_LIFESTYLE : LIFESTYLE;
+  const byId = shared ? SHARED_LIFESTYLE_BY_ID : LIFESTYLE_BY_ID;
 
-  return LIFESTYLE.map((l) => {
-    const owned = m.lifestyle.includes(l.id);
+  return catalogue.map((l) => {
+    const owned = shared ? ownedIds(state).includes(l.id) : m!.lifestyle.includes(l.id);
     const affordable = state.r.cash >= l.cost;
-    const replaced = supersedes(m, l)
-      .map((id) => LIFESTYLE_BY_ID.get(id))
+    const replaced = (shared ? sharedSupersedes(state, l) : supersedes(m!, l))
+      .map((id) => byId.get(id))
       .filter((x): x is NonNullable<typeof x> => !!x)[0];
     const loss = l.cost - l.cost * l.retention;
 
@@ -605,11 +616,11 @@ function lifestyleItems(state: RunState): PurchaseItem[] {
         tone: "good",
       });
     if (l.status)
-      effects.push({
-        label: "Standing",
-        value: `+${l.status} — better recruits`,
-        tone: "good",
-      });
+      effects.push(
+        shared
+          ? { label: "Your name", value: `+${Math.max(1, Math.round(l.status / 3))}`, tone: "good" }
+          : { label: "Standing", value: `+${l.status} — better recruits`, tone: "good" },
+      );
     effects.push({
       label: "Upkeep",
       value: l.upkeep > 0 ? `${money(l.upkeep)}/wk` : "None",
@@ -640,8 +651,11 @@ function lifestyleItems(state: RunState): PurchaseItem[] {
       upkeep: l.upkeep,
       headline: headlineFor(l),
       effects,
-      caveats:
-        l.retention < 1 && l.cost >= 100_000
+      caveats: shared
+        ? l.cost >= 100_000
+          ? [`Yours, not the business's: ${money(l.cost)} leaves the business's cash, and the business is worth that much less.`]
+          : []
+        : l.retention < 1 && l.cost >= 100_000
           ? [
               `Half the win condition is net worth. This one takes ${money(loss)} out of it the moment you buy it.`,
             ]
@@ -777,7 +791,9 @@ const GROUP_ORDER: PurchaseGroupId[] = [
 
 /** Every purchasable item in the game, in one list. */
 export function allPurchases(state: RunState): PurchaseItem[] {
-  if (state.careerId !== "doctor") return [];
+  /* Every other career buys only homes, cars and comforts, from the shared
+     catalogue (lib/game/lifestyle.ts). */
+  if (state.careerId !== "doctor") return lifestyleItems(state);
   return [
     ...facilityItems(state),
     ...departmentItems(state),

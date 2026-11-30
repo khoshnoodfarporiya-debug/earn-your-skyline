@@ -197,6 +197,7 @@ import { APP_VERSION, CHANGELOG } from "../lib/version";
 import { THEME_BOOT_SCRIPT, THEME_KEY } from "../lib/ui/theme";
 import { initialLife, lifeOf, tickLife, validLife, unreadLife } from "../lib/game/life";
 import { effectChips } from "../lib/ui/replyEffects";
+import { SHARED_LIFESTYLE_BY_ID, nameFromThings, ownedIds } from "../lib/game/lifestyle";
 import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
 import { en } from "../lib/i18n/messages/en";
 import { FLAGS } from "../lib/flags";
@@ -11528,7 +11529,8 @@ console.log("\nNavigation per career\n" + "────────────�
   check(
     "the Chef has one restaurant, not a second business in the bar",
     sectionsFor("chef").filter((s) => s.id === "work").length === 1 &&
-      sectionsFor("chef").length === 4,
+      /* Week, Work, World, Career, and Life (every career since 30 Nov 2026). */
+      sectionsFor("chef").length === 5,
     sectionsFor("chef")
       .map((s) => s.label)
       .join(" / "),
@@ -11548,9 +11550,9 @@ console.log("\nNavigation per career\n" + "────────────�
     "the Chef's screens are its own — nothing medical, nothing generic",
     !chefScreens.includes("operation") &&
       chefScreens
-        .filter((id) => id !== "overview")
+        .filter((id) => id !== "overview" && id !== "life")
         .every((id) => !medicalScreens.includes(id)),
-    chefScreens.filter((id) => id !== "overview" && medicalScreens.includes(id)).join(", "),
+    chefScreens.filter((id) => id !== "overview" && id !== "life" && medicalScreens.includes(id)).join(", "),
   );
   check(
     "the room, the larder, the menu, the pass, the brigade and the money",
@@ -11563,7 +11565,8 @@ console.log("\nNavigation per career\n" + "────────────�
   const lawyerScreens = screensOf(sectionsFor("lawyer"));
   check(
     "the Solicitor has one practice, not a second firm in the bar",
-    sectionsFor("lawyer").length === 3,
+    /* Week, Work, World, and Life (every career since 30 Nov 2026). */
+    sectionsFor("lawyer").length === 4,
     sectionsFor("lawyer")
       .map((s) => s.label)
       .join(" / "),
@@ -11584,13 +11587,14 @@ console.log("\nNavigation per career\n" + "────────────�
     "the Solicitor's screens are its own — nothing medical, nothing the Chef's",
     !lawyerScreens.includes("operation") &&
       lawyerScreens
-        .filter((id) => id !== "overview" && id !== "home")
+        .filter((id) => id !== "overview" && id !== "home" && id !== "life")
         .every((id) => !medicalScreens.includes(id) && !chefScreens.includes(id)),
     lawyerScreens
       .filter(
         (id) =>
           id !== "overview" &&
           id !== "home" &&
+          id !== "life" &&
           (medicalScreens.includes(id) || chefScreens.includes(id)),
       )
       .join(", "),
@@ -17411,14 +17415,14 @@ console.log("\nEvery career is organised\n" + "─".repeat(52));
    * sub-navigation then renders the wrong tabs, or none.
    */
   check(
-    "no two careers share a screen id, apart from the two they all share",
+    "no two careers share a screen id, apart from the three they all share",
     (() => {
       const seen = new Map<string, string>();
       const clashes: string[] = [];
       for (const c of CAREERS) {
         for (const s of sectionsFor(c.id)) {
           for (const x of s.screens) {
-            if (x.id === "overview" || x.id === "home") continue;
+            if (x.id === "overview" || x.id === "home" || x.id === "life") continue;
             const owner = seen.get(x.id);
             if (owner && owner !== c.id) clashes.push(`${x.id}: ${owner}/${c.id}`);
             else seen.set(x.id, c.id);
@@ -17867,6 +17871,14 @@ async function transferChecks() {
   );
 }
 
+/** Burnout after one week of your people and your home, nothing else. */
+function tickLifeOnly(s: import("../lib/game/types").RunState, rest: number): number {
+  const t = structuredClone(s);
+  t.life = t.life ?? initialLife(t);
+  tickLife(t, { rest });
+  return t.r.burnout;
+}
+
 /* ------------------------------------------- your name and your people */
 {
   console.log("\nYour name and your people\n" + "─".repeat(52));
@@ -17966,6 +17978,41 @@ async function transferChecks() {
         { label: "Scrutiny", value: "+6", good: false },
       ]),
   );
+  /* Homes, cars and comforts in every career but the Physician. */
+  for (const c of CAREERS.filter((x) => x.id !== "doctor")) {
+    let s = startRun(c, 5);
+    s = { ...s, r: { ...s.r, cash: 500_000 } };
+    const flat = SHARED_LIFESTYLE_BY_ID.get("first_flat")!;
+    const town = SHARED_LIFESTYLE_BY_ID.get("townhouse")!;
+    const a = runCommand(c, s, "buyLifestyle", "first_flat");
+    check(`${c.id}: a first flat can be bought`, ownedIds(a).includes("first_flat") && a.r.cash === 500_000 - flat.cost);
+    const b = runCommand(c, a, "buyLifestyle", "townhouse");
+    check(
+      `${c.id}: a new home trades the old one in`,
+      ownedIds(b).join() === "townhouse" &&
+        b.r.cash === 500_000 - flat.cost + Math.round(flat.cost * flat.retention) - town.cost,
+    );
+    const poor = runCommand(c, { ...s, r: { ...s.r, cash: 100 } }, "buyLifestyle", "first_flat");
+    check(`${c.id}: nothing is bought without the cash`, ownedIds(poor).length === 0 && poor.r.cash === 100);
+    const sold = runCommand(c, b, "sellLifestyle", "townhouse");
+    check(`${c.id}: selling returns what it still holds`, ownedIds(sold).length === 0 && sold.r.cash === b.r.cash + Math.round(town.cost * town.retention));
+    const wk = advanceWeek(c, b, {});
+    check(
+      `${c.id}: a home's upkeep is on the week's ledger`,
+      wk.ledger.some((l) => l.label === "Your home and comforts" && l.amount === -town.upkeep),
+    );
+    check(`${c.id}: what you own raises your name`, nameFromThings(b) > 0 && validLife(b.life));
+  }
+  {
+    const lawyerCareer = CAREERS.find((x) => x.id === "lawyer")!;
+    let s = startRun(lawyerCareer, 6);
+    s = { ...s, r: { ...s.r, cash: 900_000, burnout: 60 } };
+    const withHome = runCommand(lawyerCareer, s, "buyLifestyle", "townhouse");
+    const rested = tickLifeOnly(withHome, 2);
+    const plain = tickLifeOnly({ ...s, life: initialLife(s) }, 2);
+    check("a home eases more burnout on each rest block", rested < plain, `${rested} vs ${plain}`);
+  }
+  check("the Physician keeps its own lifestyle", ownedIds(runCommand(doctor, { ...base, r: { ...base.r, cash: 900_000 } }, "buyLifestyle", "townhouse")).length === 0);
   check(
     "standing takes the career's own word",
     effectChips("chef", { reputation: 1 })[0]?.label === "Reviews",

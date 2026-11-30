@@ -46,6 +46,7 @@ export function PurchaseShelf({
   groups,
   title,
   tabsLabel,
+  narrow = false,
 }: {
   state: RunState;
   dispatch: (cmd: string, arg: string) => void;
@@ -56,6 +57,8 @@ export function PurchaseShelf({
   title?: string | ((group: PurchaseGroupId) => string);
   /** What the tab strip is called, for a screen reader. */
   tabsLabel?: string;
+  /** Beside the week's planner: two columns at most, so names fit. */
+  narrow?: boolean;
 }) {
   const shown = purchaseGroups(state, groups);
   const [tab, setTab] = useState<PurchaseGroupId>(groups[0]);
@@ -189,7 +192,7 @@ export function PurchaseShelf({
        * Physician's Build screen about 13,300px tall on a phone. One column on
        * a phone, two from 640, three from 1024.
        */}
-      <div className="grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3">
+      <div className={`grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4 ${narrow ? "" : "lg:grid-cols-3"}`}>
         {active.items.map((item) => (
           <PurchaseCard
             key={item.id}
