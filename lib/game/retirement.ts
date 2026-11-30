@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "./types";
 
 /**
@@ -146,10 +147,10 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (rep("influence") >= 65) {
     return {
       kind: "mentor",
-      label: `${a.name} takes an interest`,
+      label: tr("{name} takes an interest", { name: a.name }),
       blurb:
-        "They have decided you are worth their time, which is not something they hand out.",
-      detail: "One senior contact who starts the run already respecting you.",
+        tr("They have decided you are worth their time, which is not something they hand out."),
+      detail: tr("One senior contact who starts the run already respecting you."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -157,9 +158,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (a.netWorth >= 1_500_000) {
     return {
       kind: "capital",
-      label: "A modest inheritance",
-      blurb: "Not enough to change what you must build. Enough to start sooner.",
-      detail: "$30,000 in starting cash.",
+      label: tr("A modest inheritance"),
+      blurb: tr("Not enough to change what you must build. Enough to start sooner."),
+      detail: tr("$30,000 in starting cash."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -167,9 +168,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (a.businesses >= 3) {
     return {
       kind: "property",
-      label: "A family premises",
-      blurb: "Somewhere to begin that you do not have to rent.",
-      detail: "Your first site, already yours.",
+      label: tr("A family premises"),
+      blurb: tr("Somewhere to begin that you do not have to rent."),
+      detail: tr("Your first site, already yours."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -177,9 +178,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (rep("ethics") >= 72) {
     return {
       kind: "recognition",
-      label: "The family name",
-      blurb: "People remember how they were treated, and by whom.",
-      detail: "+8 ethical standing and +5 patient trust at the start.",
+      label: tr("The family name"),
+      blurb: tr("People remember how they were treated, and by whom."),
+      detail: tr("+8 ethical standing and +5 patient trust at the start."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -187,9 +188,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (rep("credibility") >= 70) {
     return {
       kind: "skill",
-      label: "Brought up in it",
-      blurb: "You grew up around the work. It shows early and then stops mattering.",
-      detail: "+6 starting skill.",
+      label: tr("Brought up in it"),
+      blurb: tr("You grew up around the work. It shows early and then stops mattering."),
+      detail: tr("+6 starting skill."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -197,9 +198,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (a.milestones.length >= 6) {
     return {
       kind: "introduction",
-      label: "An introduction",
-      blurb: "A door held open exactly once.",
-      detail: "One useful contact who already knows your name.",
+      label: tr("An introduction"),
+      blurb: tr("A door held open exactly once."),
+      detail: tr("One useful contact who already knows your name."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -207,9 +208,9 @@ export function legacyFor(a: ArchivedCareer): LegacyOffer | null {
   if (a.weeks >= 60) {
     return {
       kind: "opportunity",
-      label: "Unfinished business",
-      blurb: "Something they started that somebody ought to finish.",
-      detail: "An early opportunity that would not normally be offered to you.",
+      label: tr("Unfinished business"),
+      blurb: tr("Something they started that somebody ought to finish."),
+      detail: tr("An early opportunity that would not normally be offered to you."),
       fromId: a.id,
       fromName: a.name,
     };
@@ -226,46 +227,46 @@ export function grantFor(offer: LegacyOffer): LegacyGrant {
         ...base,
         personId: "hallam",
         personBoost: { warmth: 15, trust: 12, respect: 20 },
-        note: `${offer.fromName} put in a word. Your supervisor already knows who you are.`,
+        note: tr("{fromName} put in a word. Your supervisor already knows who you are.", { fromName: offer.fromName }),
       };
     case "capital":
       return {
         ...base,
         cash: 30_000,
-        note: `A modest inheritance from ${offer.fromName}.`,
+        note: tr("A modest inheritance from {fromName}.", { fromName: offer.fromName }),
       };
     case "property":
       return {
         ...base,
         cash: 22_000,
-        note: `${offer.fromName} left premises the family still holds.`,
+        note: tr("{fromName} left premises the family still holds.", { fromName: offer.fromName }),
       };
     case "recognition":
       return {
         ...base,
         rep: { id: "ethics", amount: 8 },
         resource: { id: "repPatients", amount: 5 },
-        note: `People remember how ${offer.fromName} treated them.`,
+        note: tr("People remember how {fromName} treated them.", { fromName: offer.fromName }),
       };
     case "skill":
       return {
         ...base,
         resource: { id: "skill", amount: 6 },
-        note: `You grew up around ${offer.fromName}'s work.`,
+        note: tr("You grew up around {fromName}'s work.", { fromName: offer.fromName }),
       };
     case "introduction":
       return {
         ...base,
         personId: "duarte",
         personBoost: { warmth: 12, trust: 8, respect: 6 },
-        note: `${offer.fromName} made one introduction on your behalf.`,
+        note: tr("{fromName} made one introduction on your behalf.", { fromName: offer.fromName }),
       };
     case "opportunity":
     default:
       return {
         ...base,
         rep: { id: "influence", amount: 6 },
-        note: `${offer.fromName} left something unfinished, and people know your name because of it.`,
+        note: tr("{fromName} left something unfinished, and people know your name because of it.", { fromName: offer.fromName }),
       };
   }
 }
@@ -428,7 +429,7 @@ export function retire(
   s.retired = true;
   s.outcome = {
     kind: "won",
-    title: "You retired",
+    title: tr("You retired"),
     body: summary.highlights.join(" "),
   };
   return archive;

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
 import { burnoutRelief, restBonus } from "@/lib/game/medical/lifestyle";
@@ -64,7 +65,7 @@ export function BurnoutBalance({
       note:
         nurses > 0
           ? `Each nurse takes 0.6 off this. You have ${nurses}.`
-          : "Nurses take 0.6 off this each. You have none.",
+          : tr("Nurses take 0.6 off this each. You have none."),
     },
     { icon: "globe", label: "Growing the panel", value: 4, note: "Talks, screenings, referral work." },
     { icon: "clock", label: "Travelling", value: 3.5, note: "Being present in another city." },
@@ -122,10 +123,10 @@ export function BurnoutBalance({
     <section className="form" aria-labelledby="balance-title">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 id="balance-title" className="sign text-[11.5px] text-ink-soft">
-          What the week takes out of you
+          {tr("What the week takes out of you")}
         </h3>
         <span className="num text-[12px] text-ink-soft">
-          burnout {Math.round(burnout)}
+          {tr("burnout")} {Math.round(burnout)}
         </span>
       </div>
 
@@ -143,27 +144,27 @@ export function BurnoutBalance({
                 <p
                   className={`t-label mt-1 truncate ${active ? s.text : "text-ink-faint"}`}
                 >
-                  {s.label}
+                  {trx(s.label)}
                 </p>
               </li>
             );
           })}
         </ol>
         <p className="mt-2 text-[13px] leading-relaxed text-ink">
-          <span className={stage.text}>{stage.label}.</span>{" "}
-          <span className="text-ink-soft">{stage.detail}</span>
+          <span className={stage.text}>{trx(stage.label)}.</span>{" "}
+          <span className="text-ink-soft">{trx(stage.detail)}</span>
         </p>
       </div>
 
       {/* ----------------------------------------------- cost and recovery */}
       <div className="grid gap-px border-t border-rule bg-rule-soft sm:grid-cols-2">
         <Column
-          title="Adds to it, per block"
+          title={tr("Adds to it, per block")}
           lines={costs}
           tone="caution"
         />
         <Column
-          title="Takes it away"
+          title={tr("Takes it away")}
           lines={recoveries}
           tone="good"
           footer={`Without spending a single block you recover ${totalRecovery.toFixed(1)} a week.`}
@@ -172,13 +173,9 @@ export function BurnoutBalance({
 
       {/* --------------------------------------------------- the routes out */}
       <div className="border-t border-rule bg-paper px-5 py-4">
-        <h4 className="t-label text-ink-faint">If it is climbing</h4>
+        <h4 className="t-label text-ink-faint">{tr("If it is climbing")}</h4>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
-          A rest block is the fastest lever and the most expensive — it is a
-          sixth of the week. Hiring a nurse makes every clinic block cheaper
-          forever. Exercise is the only one that compounds. Buying somewhere
-          better to live raises the automatic recovery without costing a block
-          at all.
+          {tr("A rest block is the fastest lever and the most expensive — it is a sixth of the week. Hiring a nurse makes every clinic block cheaper forever. Exercise is the only one that compounds. Buying somewhere better to live raises the automatic recovery without costing a block at all.")}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <button
@@ -186,21 +183,21 @@ export function BurnoutBalance({
             onClick={() => onNavigate("staff")}
             className="btn btn-secondary"
           >
-            Hire a nurse
+            {tr("Hire a nurse")}
           </button>
           <button
             type="button"
             onClick={() => onNavigate("life")}
             className="btn btn-secondary"
           >
-            Look at how you live
+            {tr("Look at how you live")}
           </button>
           <button
             type="button"
             onClick={() => onNavigate("overview")}
             className="btn btn-primary"
           >
-            Plan rest into the week
+            {tr("Plan rest into the week")}
           </button>
         </div>
       </div>
@@ -238,7 +235,7 @@ function Column({
                 <span className="text-ink-faint">
                   <MedIcon name={l.icon} className="h-4 w-4" />
                 </span>
-                {l.label}
+                {trx(l.label)}
               </dt>
               <dd
                 className={`num text-[13px] font-semibold ${
@@ -256,7 +253,7 @@ function Column({
               />
             </div>
             <dd className="mt-1 text-[12px] leading-snug text-ink-faint">
-              {l.note}
+              {trx(l.note)}
             </dd>
           </div>
         ))}

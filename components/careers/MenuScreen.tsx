@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { Stat } from "./Shelf";
@@ -77,52 +78,50 @@ export function MenuScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="menu-h" className="text-sm font-semibold text-ink">
-          What is on
+          {tr("What is on")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          A cover orders one main and is tempted by the rest. Breadth earns
-          more a head and wastes more food; the price you set decides how many
-          of them come at all.
+          {tr("A cover orders one main and is tempted by the rest. Breadth earns more a head and wastes more food; the price you set decides how many of them come at all.")}
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-          <Stat label="Dishes" value={`${factors.dishes}`} />
+          <Stat label={tr("Dishes")} value={`${factors.dishes}`} />
           <Stat
-            label="Courses"
+            label={tr("Courses")}
             value={`${factors.variety}`}
             tone={factors.variety >= 3 ? "good" : undefined}
           />
           <Stat
-            label="Against the room"
+            label={tr("Against the room")}
             value={`${Math.round(factors.priceIndex * 100)}%`}
             tone={factors.priceIndex > 1.35 ? "bad" : "good"}
           />
           <Stat
-            label="Food cost"
+            label={tr("Food cost")}
             value={foodShare > 0 ? `${Math.round(foodShare * 100)}%` : "—"}
             tone={foodShare > 0.4 ? "bad" : "good"}
           />
         </dl>
         <ul className="mt-3 space-y-1 border-t border-rule-soft pt-3 text-xs text-ink-faint">
           <li>
-            Covers wanting a table:{" "}
+            {tr("Covers wanting a table:")}{" "}
             <span className={factors.demand >= 1 ? "text-good" : "text-caution"}>
               {Math.round(factors.demand * 100)}%
             </span>{" "}
-            of what an unpriced room would draw.
+            {tr("of what an unpriced room would draw.")}
           </li>
           <li>
-            Consistency on the plate:{" "}
+            {tr("Consistency on the plate:")}{" "}
             <span className={factors.quality >= 1 ? "text-good" : "text-caution"}>
               {Math.round(factors.quality * 100)}%
             </span>{" "}
-            — a short menu is a sharper kitchen.
+            {tr("— a short menu is a sharper kitchen.")}
           </li>
           <li>
-            Covers the brigade can plate:{" "}
+            {tr("Covers the brigade can plate:")}{" "}
             <span className={factors.prepLoad >= 1 ? "text-good" : "text-caution"}>
               {Math.round(factors.prepLoad * 100)}%
             </span>{" "}
-            — slow dishes eat the pass.
+            {tr("— slow dishes eat the pass.")}
           </li>
         </ul>
       </section>
@@ -133,12 +132,11 @@ export function MenuScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="on-h" className="text-sm font-semibold text-ink">
-          Tonight&rsquo;s menu
+          {tr("Tonight’s menu")}
         </h2>
         {menu.length === 0 ? (
           <p className="mt-3 rounded border border-dashed border-rule px-3 py-4 text-center text-xs text-ink-faint">
-            Nothing on. Every cover eats the staple crate and pays the room&rsquo;s
-            ordinary spend for it — add a dish below and you decide the price.
+            {tr("Nothing on. Every cover eats the staple crate and pays the room’s ordinary spend for it — add a dish below and you decide the price.")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -172,7 +170,7 @@ export function MenuScreen({
                       {recipeName(recipe, progress)}
                       {progress?.signature && (
                         <span className="sign ml-2 rounded-full border border-chef/60 px-1.5 py-0.5 text-[10.5px] text-chef">
-                          Signature
+                          {tr("Signature")}
                         </span>
                       )}
                     </span>
@@ -183,19 +181,19 @@ export function MenuScreen({
 
                   <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-ink-faint">
                     <span>
-                      Sells at <span className="text-ink">{money(entry.price)}</span>
+                      {tr("Sells at")} <span className="text-ink">{money(entry.price)}</span>
                     </span>
                     <span>
-                      Costs <span className="text-ink">{money(margin.cost)}</span>
+                      {tr("Costs")} <span className="text-ink">{money(margin.cost)}</span>
                     </span>
                     <span>
-                      Margin{" "}
+                      {tr("Margin")}{" "}
                       <span className={unprofitable ? "text-alarm" : "text-good"}>
                         {money(margin.profit)}
                       </span>
                     </span>
                     <span>
-                      Food cost{" "}
+                      {tr("Food cost")}{" "}
                       <span
                         className={
                           margin.foodCostShare > 0.4 ? "text-caution" : "text-ink"
@@ -205,8 +203,7 @@ export function MenuScreen({
                       </span>
                     </span>
                     <span>
-                      {recipe.prepTime} min · difficulty {recipe.difficulty} ·
-                      ordered by {recipe.popularity}%
+                      {recipe.prepTime} {tr("min · difficulty")} {trx(recipe.difficulty)} {tr("· ordered by")} {recipe.popularity}%
                     </span>
                   </div>
 
@@ -215,7 +212,7 @@ export function MenuScreen({
                       className={`mt-1.5 ${blocked ? "text-alarm" : "text-caution"}`}
                     >
                       {blocked ??
-                        `Not enough ${INGREDIENT_BY_ID.get(shortOf!.ingredient)?.name.toLowerCase()} to serve a full room — ${shortOf!.have} of the ${shortOf!.need} it needs.`}
+                        tr("Not enough {v0} to serve a full room — {have} of the {need} it needs.", { v0: INGREDIENT_BY_ID.get(shortOf!.ingredient)?.name.toLowerCase(), have: shortOf!.have, need: shortOf!.need })}
                     </p>
                   )}
 
@@ -225,7 +222,7 @@ export function MenuScreen({
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <PriceButton
                       label="−10%"
-                      title={`Drop the price of ${recipeName(recipe, progress)}`}
+                      title={tr("Drop the price of {v0}", { v0: recipeName(recipe, progress) })}
                       onClick={() =>
                         onCommand(
                           "priceDish",
@@ -235,7 +232,7 @@ export function MenuScreen({
                     />
                     <PriceButton
                       label="+10%"
-                      title={`Raise the price of ${recipeName(recipe, progress)}`}
+                      title={tr("Raise the price of {v0}", { v0: recipeName(recipe, progress) })}
                       onClick={() =>
                         onCommand(
                           "priceDish",
@@ -244,8 +241,8 @@ export function MenuScreen({
                       }
                     />
                     <PriceButton
-                      label="Suggested"
-                      title={`Price ${recipeName(recipe, progress)} as suggested`}
+                      label={tr("Suggested")}
+                      title={tr("Price {v0} as suggested", { v0: recipeName(recipe, progress) })}
                       onClick={() =>
                         onCommand(
                           "priceDish",
@@ -258,7 +255,7 @@ export function MenuScreen({
                       onClick={() => onCommand("dropDish", entry.recipe)}
                       className="btn btn-xs btn-quiet btn-danger"
                     >
-                      Take it off
+                      {tr("Take it off")}
                     </button>
                   </div>
                 </li>
@@ -274,12 +271,10 @@ export function MenuScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="book-h" className="text-sm font-semibold text-ink">
-          The book
+          {tr("The book")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          What you can cook, and what you could learn to. Developing a dish
-          costs money and a week&rsquo;s attention; refining one you already know
-          makes it better every time.
+          {tr("What you can cook, and what you could learn to. Developing a dish costs money and a week’s attention; refining one you already know makes it better every time.")}
         </p>
         <ul className="mt-3 space-y-2">
           {RECIPES.map((recipe) => (
@@ -367,10 +362,10 @@ function RecipeRow({
           {recipeName(recipe, progress)}
         </span>
         <span className="text-ink-faint">
-          {recipe.category} · {recipe.cuisine} · quality {Math.round(quality)}
+          {recipe.category} · {recipe.cuisine} {tr("· quality")} {Math.round(quality)}
         </span>
       </div>
-      <p className="mt-0.5 text-ink-faint">{recipe.blurb}</p>
+      <p className="mt-0.5 text-ink-faint">{trx(recipe.blurb)}</p>
       <p className="mt-1 text-ink-faint">
         {recipe.needs
           .map(
@@ -378,13 +373,13 @@ function RecipeRow({
               `${INGREDIENT_BY_ID.get(line.ingredient)?.name ?? line.ingredient} ${line.qty}`,
           )
           .join(" · ")}{" "}
-        · about {money(recipeCost(recipe))} a cover
+        {tr("· about")} {money(recipeCost(recipe))} {tr("a cover")}
       </p>
       {known && progress && (
         <p className="mt-1 text-ink-faint">
-          {progress.served} covers sent out · refined {progress.refined}{" "}
+          {progress.served} {tr("covers sent out · refined")} {progress.refined}{" "}
           {progress.refined === 1 ? "time" : "times"}
-          {progress.signature ? " · your signature" : ""}
+          {progress.signature ? tr(" · your signature") : ""}
         </p>
       )}
       {blocked && known && <p className="mt-1 text-alarm">{blocked}</p>}
@@ -398,7 +393,7 @@ function RecipeRow({
             onClick={() => onCommand("developRecipe", recipe.id)}
             className="btn btn-sm btn-secondary"
           >
-            {develop > 0 ? `Develop · ${money(develop)}` : "Develop"}
+            {develop > 0 ? tr("Develop · {v0}", { v0: money(develop) }) : tr("Develop")}
           </button>
         )}
         {known && !onMenu && (
@@ -407,10 +402,10 @@ function RecipeRow({
             onClick={() => onCommand("addDish", recipe.id)}
             className="btn btn-sm btn-secondary"
           >
-            Put it on
+            {tr("Put it on")}
           </button>
         )}
-        {known && onMenu && <span className="text-chef">On the menu</span>}
+        {known && onMenu && <span className="text-chef">{tr("On the menu")}</span>}
         {known && (
           <button
             type="button"
@@ -418,7 +413,7 @@ function RecipeRow({
             onClick={() => onCommand("refineRecipe", recipe.id)}
             className="btn btn-sm btn-quiet"
           >
-            Refine · {money(refine)}
+            {tr("Refine ·")} {money(refine)}
           </button>
         )}
         {known && !locked && (
@@ -463,7 +458,7 @@ function RenameControl({
       }}
       className="btn btn-sm btn-quiet"
     >
-      Rename
+      {tr("Rename")}
     </button>
   );
 }

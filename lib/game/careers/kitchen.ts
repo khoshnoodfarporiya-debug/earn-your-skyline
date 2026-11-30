@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 /* Type-only, and the dependency runs one way at runtime: `service.ts` is the
    pipeline that reads this model, and this file only names its stations. */
@@ -1225,9 +1226,9 @@ export function forecastFor(
   /* Booked work is agreed in advance: there is nothing to forecast. */
   if (sv.booked) {
     drivers.push({
-      label: "Agreed in advance",
+      label: tr("Agreed in advance"),
       effect: "flat",
-      note: "The covers are contracted. Nobody has to be attracted and nobody is turned away.",
+      note: tr("The covers are contracted. Nobody has to be attracted and nobody is turned away."),
     });
     return {
       service: sv.id,
@@ -1277,7 +1278,7 @@ export function forecastFor(
      priced the menu high needs to see the covers it cost them. */
   if (menu.dishes > 0 && Math.abs(menu.demand - 1) > 0.02) {
     drivers.push({
-      label: "Your menu",
+      label: tr("Your menu"),
       effect: menu.demand > 1 ? "up" : "down",
       note:
         menu.demand > 1
@@ -1302,7 +1303,7 @@ export function forecastFor(
   for (const driver of scene?.drivers ?? []) drivers.push(driver);
 
   drivers.push({
-    label: "Your standing",
+    label: tr("Your standing"),
     effect: reputation >= 45 ? "up" : reputation <= 20 ? "down" : "flat",
     note:
       reputation >= 45
@@ -1313,16 +1314,16 @@ export function forecastFor(
   });
   if ((k.phone?.social.followers ?? 0) >= 1_200) {
     drivers.push({
-      label: "Word travels online",
+      label: tr("Word travels online"),
       effect: "up",
-      note: `${Math.round(k.phone!.social.followers).toLocaleString("en-US")} people follow the kitchen, and some of them book.`,
+      note: tr("{v0} people follow the kitchen, and some of them book.", { v0: Math.round(k.phone!.social.followers).toLocaleString("en-US") }),
     });
   }
   if (k.streak > 0) {
     drivers.push({
-      label: "Word of mouth",
+      label: tr("Word of mouth"),
       effect: "up",
-      note: `${k.streak} week${k.streak === 1 ? "" : "s"} of turning people away. Nothing fills a dining room like not getting in.`,
+      note: tr("{streak} week{v1} of turning people away. Nothing fills a dining room like not getting in.", { streak: k.streak, v1: k.streak === 1 ? "" : "s" }),
     });
   }
 
@@ -1350,7 +1351,7 @@ export function forecastFor(
   });
   if (policy.noShow > 0 && reservations > 0) {
     drivers.push({
-      label: "No-shows",
+      label: tr("No-shows"),
       effect: "down",
       note:
         policy.deposit > 0

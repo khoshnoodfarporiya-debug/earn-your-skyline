@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -80,16 +81,16 @@ export function ReputationScreen({
           className="rounded-lg border border-alarm/50 bg-card p-4"
         >
           <h2 id={`cmp-${c.id}`} className="text-sm font-semibold text-ink">
-            {c.author} has complained, and it is being shared
+            {c.author} {tr("has complained, and it is being shared")}
           </h2>
           <p className="mt-1 text-xs text-ink-faint">
-            {reachWordFor(c.reach)} · raised in week {c.week}
+            {reachWordFor(c.reach)} {tr("· raised in week")} {c.week}
             {state.week > c.week
-              ? ` · ${state.week - c.week} week${state.week - c.week === 1 ? "" : "s"} unanswered`
+              ? tr(" · {v0} week{v1} unanswered", { v0: state.week - c.week, v1: state.week - c.week === 1 ? "" : "s" })
               : ""}
           </p>
           <blockquote className="mt-2.5 border-l-2 border-rule pl-3 text-xs italic leading-relaxed text-ink-soft">
-            {c.body}
+            {trx(c.body)}
           </blockquote>
           {/*
            * Whether it is true is *not* stated here, and that is the point of
@@ -98,8 +99,7 @@ export function ReputationScreen({
            * Reading it is the skill.
            */}
           <p className="mt-2 rounded border border-rule-soft px-3 py-1.5 text-xs text-ink-faint">
-            Check the service for week {c.week} before you answer. The pass
-            knows whether this happened.
+            {tr("Check the service for week")} {c.week} {tr("before you answer. The pass knows whether this happened.")}
           </p>
 
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -109,8 +109,8 @@ export function ReputationScreen({
                 className="flex flex-col justify-between gap-2 rounded border border-rule-soft p-3 text-xs"
               >
                 <div>
-                  <p className="font-medium text-ink">{r.label}</p>
-                  <p className="mt-0.5 text-ink-faint">{r.detail}</p>
+                  <p className="font-medium text-ink">{trx(r.label)}</p>
+                  <p className="mt-0.5 text-ink-faint">{trx(r.detail)}</p>
                   <p className="mt-1 text-ink-faint">{r.worksWhen}</p>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-2">
@@ -120,7 +120,7 @@ export function ReputationScreen({
                     onClick={() => onCommand("respondComplaint", `${c.id}|${r.id}`)}
                     className="btn btn-sm btn-secondary"
                   >
-                    {r.label}
+                    {trx(r.label)}
                   </button>
                   <span className="text-ink-faint">{r.cost}</span>
                 </div>
@@ -143,17 +143,15 @@ export function ReputationScreen({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id="standing-h" className="text-sm font-semibold text-ink">
-            What the city thinks
+            {tr("What the city thinks")}
           </h2>
           <p className="text-xs text-ink-faint">
-            Overall {Math.round(state.r.reputation)} ·{" "}
+            {tr("Overall")} {Math.round(state.r.reputation)} ·{" "}
             {standingWord(state.r.reputation)}
           </p>
         </div>
         <p className="mt-1 text-xs text-ink-faint">
-          Seven parts, because &ldquo;reputation 62&rdquo; never told you which
-          of your problems was the one costing you covers. Nothing here moves
-          without a reason, and the reason is underneath it.
+          {tr("Seven parts, because “reputation 62” never told you which of your problems was the one costing you covers. Nothing here moves without a reason, and the reason is underneath it.")}
         </p>
 
         <ul className="mt-3 space-y-2.5">
@@ -167,7 +165,7 @@ export function ReputationScreen({
                 className="rounded border border-rule-soft px-3 py-2 text-xs"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-ink">{def.label}</span>
+                  <span className="font-medium text-ink">{trx(def.label)}</span>
                   <span className="text-ink-faint">
                     {Math.round(value)} · {standingWord(value)}
                     {trend && Math.abs(trend.delta) >= 1 && (
@@ -178,8 +176,8 @@ export function ReputationScreen({
                       >
                         {" "}
                         {trend.delta > 0 ? "+" : ""}
-                        {Math.round(trend.delta)} over{" "}
-                        {(k.repTrend ?? []).length} weeks
+                        {Math.round(trend.delta)} {tr("over")}{" "}
+                        {(k.repTrend ?? []).length} {tr("weeks")}
                       </span>
                     )}
                   </span>
@@ -192,14 +190,14 @@ export function ReputationScreen({
                     style={{ width: `${Math.round(Math.max(2, value))}%` }}
                   />
                 </span>
-                <p className="mt-1 text-ink-faint">{def.hint}</p>
+                <p className="mt-1 text-ink-faint">{trx(def.hint)}</p>
                 {why && (
                   <p className="mt-1 text-ink-soft">
                     <span className="text-ink-faint">
-                      wk {why.week} {why.delta > 0 ? "+" : ""}
+                      {tr("wk")} {why.week} {why.delta > 0 ? "+" : ""}
                       {why.delta.toFixed(1)} —{" "}
                     </span>
-                    {why.why}.
+                    {trx(why.why)}.
                   </p>
                 )}
               </li>
@@ -208,10 +206,10 @@ export function ReputationScreen({
         </ul>
 
         <p className="mt-3 text-xs text-ink-faint">
-          In {cityOf(k).name} you are {ordinal(rank.rank)} of {rank.of}
-          {rank.above ? `, with ${rank.above} just above you` : ", at the top"}.
+          {tr("In")} {cityOf(k).name} {tr("you are")} {ordinal(rank.rank)} {tr("of")} {rank.of}
+          {rank.above ? tr(", with {above} just above you", { above: rank.above }) : tr(", at the top")}.
           {bar >= 5 &&
-            ` Expectations are ${Math.round(bar)} points above where they would otherwise be — every night is now judged against what you have promised.`}
+            tr(" Expectations are {v0} points above where they would otherwise be — every night is now judged against what you have promised.", { v0: Math.round(bar) })}
         </p>
       </section>
 
@@ -222,18 +220,16 @@ export function ReputationScreen({
           className="rounded-lg border border-caution/45 bg-card p-4"
         >
           <h2 id="problems-h" className="text-sm font-semibold text-ink">
-            What keeps coming up
+            {tr("What keeps coming up")}
           </h2>
           <p className="mt-1 text-xs text-ink-faint">
-            Counted across the {reviews.length} most recent reviews. One unhappy
-            table is a restaurant; the same complaint five times is a fault.
+            {tr("Counted across the")} {reviews.length} {tr("most recent reviews. One unhappy table is a restaurant; the same complaint five times is a fault.")}
           </p>
           <ul className="mt-2.5 space-y-2">
             {problems.map((p) => (
               <li key={p.tag} className="text-xs">
                 <p className="text-ink">
-                  <span className="font-medium">{p.label}</span> — {p.count} of
-                  the last {p.of}.
+                  <span className="font-medium">{trx(p.label)}</span> — {p.count} {tr("of the last")} {p.of}.
                 </p>
                 <p className="mt-0.5 text-ink-faint">{p.fix}</p>
               </li>
@@ -246,19 +242,19 @@ export function ReputationScreen({
       {(watch || verdicts.length > 0 || awards.length > 0) && (
         <ChefScene
           art={CRITIC_ART}
-          kicker="The press"
+          kicker={tr("The press")}
           title={
             watch && critic
-              ? "Somebody is going to review you"
+              ? tr("Somebody is going to review you")
               : verdicts.length > 0
-                ? "What has been written about you"
-                : "The press"
+                ? tr("What has been written about you")
+                : tr("The press")
           }
           note={
             watch && critic
               ? watchLine(watch, state.week)
               : verdicts[0]
-                ? `${CRITIC_BY_ID.get(verdicts[0].critic)?.outlet}, week ${verdicts[0].week}`
+                ? tr("{outlet}, week {week}", { outlet: CRITIC_BY_ID.get(verdicts[0].critic)?.outlet, week: verdicts[0].week })
                 : undefined
           }
           tone={watch ? "warning" : "quiet"}
@@ -267,13 +263,12 @@ export function ReputationScreen({
             {watch && critic && (
               <div>
                 <p className="text-ink">
-                  You do not know who, and you do not know which night. What you
-                  have heard:
+                  {tr("You do not know who, and you do not know which night. What you have heard:")}
                 </p>
                 <ul className="mt-1.5 space-y-1">
                   {watch.clues.map((clue, i) => (
                     <li key={i} className="text-ink-soft">
-                      &ldquo;{clue}&rdquo;
+                      “{clue}”
                     </li>
                   ))}
                 </ul>
@@ -282,18 +277,18 @@ export function ReputationScreen({
             {verdicts.slice(0, 2).map((v) => (
               <div key={v.id}>
                 <p className="font-medium text-ink">
-                  {CRITIC_BY_ID.get(v.critic)?.name} — {v.score} out of 100
+                  {CRITIC_BY_ID.get(v.critic)?.name} — {v.score} {tr("out of 100")}
                 </p>
-                <p className="mt-0.5 leading-relaxed text-ink-soft">{v.body}</p>
+                <p className="mt-0.5 leading-relaxed text-ink-soft">{trx(v.body)}</p>
               </div>
             ))}
             {awards.length > 0 && (
               <div>
-                <p className="font-medium text-ink">On the wall</p>
+                <p className="font-medium text-ink">{tr("On the wall")}</p>
                 <ul className="mt-0.5 space-y-0.5 text-ink-soft">
                   {awards.map((a) => (
                     <li key={`${a.week}-${a.label}`}>
-                      {a.label} <span className="text-ink-faint">· wk {a.week}</span>
+                      {trx(a.label)} <span className="text-ink-faint">{tr("· wk")} {a.week}</span>
                     </li>
                   ))}
                 </ul>
@@ -310,17 +305,17 @@ export function ReputationScreen({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id="reviews-h" className="text-sm font-semibold text-ink">
-            What people wrote
+            {tr("What people wrote")}
           </h2>
           {rating !== null && (
             <p className="text-xs text-ink-faint">
-              {rating} out of 5 across {reviews.length}
+              {rating} {tr("out of 5 across")} {reviews.length}
             </p>
           )}
         </div>
         {reviews.length === 0 ? (
           <p className="mt-3 rounded border border-dashed border-rule px-3 py-4 text-center text-xs text-ink-faint">
-            Nobody has written about you yet. Serve a night and they will.
+            {tr("Nobody has written about you yet. Serve a night and they will.")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2.5">
@@ -345,14 +340,14 @@ export function ReputationScreen({
                           : "text-ink-faint"
                     }
                   >
-                    {r.rating} / 5 · wk {r.week}
+                    {r.rating} {tr("/ 5 · wk")} {r.week}
                   </span>
                 </div>
-                <p className="mt-1 leading-relaxed text-ink-soft">{r.body}</p>
+                <p className="mt-1 leading-relaxed text-ink-soft">{trx(r.body)}</p>
                 {r.dish && (
                   <p className="mt-1 text-ink-faint">
-                    Ordered the {r.dish.toLowerCase()} · waited{" "}
-                    {Math.round(r.wait * 15)} minutes
+                    {tr("Ordered the")} {r.dish.toLowerCase()} {tr("· waited")}{" "}
+                    {Math.round(r.wait * 15)} {tr("minutes")}
                   </p>
                 )}
               </li>
@@ -394,30 +389,28 @@ function GuidePanel({ state }: { state: RunState }) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="guide-h" className="text-sm font-semibold text-ink">
-          The guide
+          {tr("The guide")}
         </h2>
         <p className="text-xs text-ink-faint">
-          {stars > 0 ? level.label : "Not in the guide"} · publishes in {away}{" "}
-          week{away === 1 ? "" : "s"}
+          {stars > 0 ? level.label : tr("Not in the guide")} {tr("· publishes in")} {away}{" "}
+          {tr("week")}{away === 1 ? "" : "s"}
         </p>
       </div>
       <p className="mt-1 text-xs text-ink-faint">
         {stars > 0
           ? level.blurb
-          : "It comes once a year, measures the same six things in every restaurant it visits, and gives no reasons."}
+          : tr("It comes once a year, measures the same six things in every restaurant it visits, and gives no reasons.")}
       </p>
 
       {stars > 0 && (
         <p className="mt-2 text-xs text-ink-soft">
-          A star fills the room and raises what a cover is worth — and it is a
-          standard you now have to hold. Every night is judged{" "}
-          {level.expectation} points harder than it would otherwise be.
+          {tr("A star fills the room and raises what a cover is worth — and it is a standard you now have to hold. Every night is judged")}{" "}
+          {level.expectation} {tr("points harder than it would otherwise be.")}
         </p>
       )}
       {risk && (
         <p className="mt-2 rounded border border-alarm/50 px-3 py-1.5 text-xs text-alarm">
-          On current form this is close to what the guide takes a star back
-          for. It gives no warning of its own.
+          {tr("On current form this is close to what the guide takes a star back for. It gives no warning of its own.")}
         </p>
       )}
 
@@ -425,7 +418,7 @@ function GuidePanel({ state }: { state: RunState }) {
         {score.parts.map((part) => (
           <li key={part.id} className="text-xs">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="text-ink">{part.label}</span>
+              <span className="text-ink">{trx(part.label)}</span>
               <span
                 className={
                   part.id === toward.weakest?.id ? "text-alarm" : "text-ink-faint"
@@ -442,7 +435,7 @@ function GuidePanel({ state }: { state: RunState }) {
                 style={{ width: `${Math.round(Math.max(2, part.value))}%` }}
               />
             </span>
-            <p className="mt-0.5 text-ink-faint">{part.note}</p>
+            <p className="mt-0.5 text-ink-faint">{trx(part.note)}</p>
           </li>
         ))}
       </ul>
@@ -450,10 +443,10 @@ function GuidePanel({ state }: { state: RunState }) {
       {toward.next && (
         <p className="mt-2.5 text-xs text-ink-faint">
           {toward.short === 0
-            ? `On current form ${toward.next.label.toLowerCase()} is within reach.`
-            : `${toward.short} points short of ${toward.next.label.toLowerCase()}.`}
+            ? tr("On current form {v0} is within reach.", { v0: toward.next.label.toLowerCase() })
+            : tr("{short} points short of {v1}.", { short: toward.short, v1: toward.next.label.toLowerCase() })}
           {toward.weakest &&
-            ` Their weakest note would be ${toward.weakest.label.toLowerCase()}.`}
+            tr(" Their weakest note would be {v0}.", { v0: toward.weakest.label.toLowerCase() })}
         </p>
       )}
 
@@ -461,7 +454,7 @@ function GuidePanel({ state }: { state: RunState }) {
         <ul className="mt-3 space-y-1 border-t border-rule pt-2.5 text-xs">
           {history.slice(0, 3).map((g) => (
             <li key={g.week}>
-              <span className="text-ink-faint">wk {g.week} — </span>
+              <span className="text-ink-faint">{tr("wk")} {g.week} — </span>
               <span
                 className={
                   g.to > g.from
@@ -471,7 +464,7 @@ function GuidePanel({ state }: { state: RunState }) {
                       : "text-ink-soft"
                 }
               >
-                {g.note}
+                {trx(g.note)}
               </span>
             </li>
           ))}

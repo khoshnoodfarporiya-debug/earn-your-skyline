@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { ReactNode } from "react";
 import Image from "next/image";
 import { money } from "@/lib/game/format";
@@ -202,7 +203,7 @@ export function ItemCard({
               </p>
               {short > 0 ? (
                 <p className="num mt-1 text-[11.5px] text-caution">
-                  {money(short)} short
+                  {money(short)} {tr("short")}
                 </p>
               ) : null}
             </>
@@ -234,13 +235,13 @@ export function ItemCard({
            value rather than merely sitting next to it. */
         <dl className="mt-2.5 space-y-1 border-t border-rule-soft pt-2">
           {consequence.now ? (
-            <ConsequenceRow label="Now" text={consequence.now} />
+            <ConsequenceRow label={tr("Now")} text={consequence.now} />
           ) : null}
           {consequence.later ? (
-            <ConsequenceRow label="Every week" text={consequence.later} />
+            <ConsequenceRow label={tr("Every week")} text={consequence.later} />
           ) : null}
           {consequence.risk ? (
-            <ConsequenceRow label="Risk" text={consequence.risk} caution />
+            <ConsequenceRow label={tr("Risk")} text={consequence.risk} caution />
           ) : null}
         </dl>
       ) : null}

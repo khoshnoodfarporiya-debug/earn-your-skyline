@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 /**
  * What the composer actually needs from a post, generic over the career's
@@ -57,10 +58,9 @@ export function PostComposer<C>({
   if (!canPost) {
     return (
       <div className="border-b border-rule/60 bg-card-high px-4 py-3.5">
-        <p className="sign text-[11.5px] text-ink-faint">Composer</p>
+        <p className="sign text-[11.5px] text-ink-faint">{tr("Composer")}</p>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
-          You have already posted this week. One meaningful post a week —
-          anything more and people stop reading.
+          {tr("You have already posted this week. One meaningful post a week — anything more and people stop reading.")}
         </p>
       </div>
     );
@@ -69,7 +69,7 @@ export function PostComposer<C>({
   if (posts.length === 0) {
     return (
       <div className="border-b border-rule/60 bg-card-high px-4 py-3.5">
-        <p className="sign text-[11.5px] text-ink-faint">Composer</p>
+        <p className="sign text-[11.5px] text-ink-faint">{tr("Composer")}</p>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
           {emptyLine}
         </p>
@@ -86,10 +86,10 @@ export function PostComposer<C>({
         className="flex w-full items-baseline justify-between gap-3 text-left"
       >
         <span className="sign text-[11.5px] text-clinical">
-          Compose · week {week}
+          {tr("Compose · week")} {week}
         </span>
         <span className="num text-[12px] text-ink-faint">
-          {posts.length} available
+          {posts.length} {tr("available")}
           <span aria-hidden className="ml-2 inline-block">
             {open ? "▴" : "▾"}
           </span>
@@ -98,7 +98,7 @@ export function PostComposer<C>({
 
       {!open && (
         <p className="mt-1 text-[13px] leading-snug text-ink-soft">
-          One post a week. Tap to see what is worth saying.
+          {tr("One post a week. Tap to see what is worth saying.")}
         </p>
       )}
 
@@ -112,7 +112,7 @@ export function PostComposer<C>({
               aria-pressed={active}
               className={`choice ${active ? "is-on" : ""}`}
             >
-              {p.label}
+              {trx(p.label)}
               {p.hazard !== undefined && (
                 <span aria-hidden className="ml-1.5 text-caution">
                   ⚠
@@ -126,7 +126,7 @@ export function PostComposer<C>({
       {chosen && (
         <div className="mt-3 rounded-form border border-rule bg-paper p-3">
           <p className="text-[14.5px] leading-relaxed text-ink">
-            &ldquo;{chosen.body(context)}&rdquo;
+            “{chosen.body(context)}”
           </p>
 
           <ul className="mt-3 space-y-1">
@@ -145,10 +145,10 @@ export function PostComposer<C>({
 
           {chosen.hazard !== undefined && (
             <p className="mt-3 rounded-form border border-caution/50 bg-caution-tint px-3 py-2 text-[13px] leading-snug text-caution">
-              <span className="sign mr-1.5 text-[11.5px]">Risk</span>
-              {Math.round(chosen.hazard * 100)}% chance this rebounds on you.
+              <span className="sign mr-1.5 text-[11.5px]">{tr("Risk")}</span>
+              {Math.round(chosen.hazard * 100)}{tr("% chance this rebounds on you.")}
               {chosen.category === "caseStudy" &&
-                " A safer, anonymised version of this post is always available."}
+                tr(" A safer, anonymised version of this post is always available.")}
             </p>
           )}
 
@@ -159,7 +159,7 @@ export function PostComposer<C>({
             }}
             className="btn btn-primary mt-3 w-full"
           >
-            Publish
+            {tr("Publish")}
           </button>
         </div>
       )}

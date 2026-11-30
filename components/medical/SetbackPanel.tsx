@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import {
   RECOVERY,
@@ -68,14 +69,14 @@ function SetbackCard({
       >
         <div className="absolute inset-x-0 bottom-0 px-5 py-3">
           <p className="sign text-[11px] text-alarm drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.95)]">
-            Active setback · recovery remains possible
+            {tr("Active setback · recovery remains possible")}
           </p>
         </div>
       </ArtFrame>
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 className="t-label text-alarm">{SETBACK_LABEL[sb.kind]}</h3>
         <span className="num text-[12px] text-ink-soft">
-          {gripWord(sb.grip)} · week {sb.weeks} of it
+          {gripWord(sb.grip)} {tr("· week")} {sb.weeks} {tr("of it")}
         </span>
       </div>
 
@@ -86,7 +87,7 @@ function SetbackCard({
           aria-valuenow={Math.round(sb.grip)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${SETBACK_LABEL[sb.kind]} severity`}
+          aria-label={tr("{v0} severity", { v0: SETBACK_LABEL[sb.kind] })}
         >
           <div
             className="h-full rounded-full bg-alarm transition-[width] duration-500"
@@ -98,15 +99,15 @@ function SetbackCard({
         </p>
         {/* The line that makes this not a game-over screen. */}
         <p className="num mt-2 text-[12.5px] text-clinical">
-          This does not end your career. It is going to take a while.
+          {tr("This does not end your career. It is going to take a while.")}
         </p>
       </div>
 
       <div className="border-t border-rule-soft px-5 py-3.5">
-        <p className="t-label text-ink-faint">The way back</p>
+        <p className="t-label text-ink-faint">{tr("The way back")}</p>
         {remaining.length === 0 ? (
           <p className="mt-2 text-[13px] text-ink-soft">
-            You have done everything available. What is left is time.
+            {tr("You have done everything available. What is left is time.")}
           </p>
         ) : (
           <ul className="mt-2 space-y-2">
@@ -120,10 +121,10 @@ function SetbackCard({
                   <p
                     className={`text-[14px] font-semibold ${ready ? "text-ink" : "text-ink-faint"}`}
                   >
-                    {step.label}
+                    {trx(step.label)}
                   </p>
                   <p className="num mt-0.5 text-[12.5px] text-ink-soft">
-                    {step.detail}
+                    {trx(step.detail)}
                   </p>
                   <div className="mt-2.5">
                     <ActionButton
@@ -132,7 +133,7 @@ function SetbackCard({
                       }
                       disabled={!ready}
                     >
-                      {ready ? "Do this" : "Not yet"}
+                      {ready ? tr("Do this") : tr("Not yet")}
                     </ActionButton>
                   </div>
                 </li>
@@ -143,7 +144,7 @@ function SetbackCard({
 
         {sb.done.length > 0 && (
           <p className="num mt-3 text-[12px] text-good">
-            Already done: {sb.done.length} of {steps.length}.
+            {tr("Already done:")} {sb.done.length} {tr("of")} {steps.length}.
           </p>
         )}
       </div>

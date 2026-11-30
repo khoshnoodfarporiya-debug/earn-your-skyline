@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { Stat } from "./Shelf";
@@ -90,19 +91,17 @@ export function PantryPanel({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="pantry-h" className="text-sm font-semibold text-ink">
-          The pantry
+          {tr("The pantry")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          What the menu is made of. Ingredients are drawn oldest first, and
-          nothing past its life can reach a plate — it is written off before
-          service, not served.
+          {tr("What the menu is made of. Ingredients are drawn oldest first, and nothing past its life can reach a plate — it is written off before service, not served.")}
         </p>
 
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-          <Stat label="Lines held" value={`${rows.length}`} />
-          <Stat label="Stock value" value={money(pantryValue(k, week))} />
+          <Stat label={tr("Lines held")} value={`${rows.length}`} />
+          <Stat label={tr("Stock value")} value={money(pantryValue(k, week))} />
           <Stat
-            label="Use this week"
+            label={tr("Use this week")}
             value={urgent.length > 0 ? `${urgent.length} line${urgent.length === 1 ? "" : "s"}` : "None"}
             tone={urgent.length > 0 ? "bad" : "good"}
           />
@@ -110,8 +109,7 @@ export function PantryPanel({
 
         {rows.length === 0 ? (
           <p className="mt-3 rounded border border-dashed border-rule px-3 py-4 text-center text-xs text-ink-faint">
-            Nothing but the staple crates. A dish on the menu with no
-            ingredients behind it cannot go out — order below.
+            {tr("Nothing but the staple crates. A dish on the menu with no ingredients behind it cannot go out — order below.")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -133,12 +131,12 @@ export function PantryPanel({
                 <span className={BAND[worst].cls}>
                   {BAND[worst].word}
                   {worst !== "spoiled" && soonest > 0
-                    ? ` · ${soonest} week${soonest === 1 ? "" : "s"} left`
+                    ? tr(" · {soonest} week{v1} left", { soonest: soonest, v1: soonest === 1 ? "" : "s" })
                     : ""}
                 </span>
                 <span className="w-full text-ink-faint">
-                  {ing.category} · kept {ing.storage}
-                  {!inSeason(ing, week) ? " · out of season, and dearer for it" : ""}
+                  {ing.category} {tr("· kept")} {ing.storage}
+                  {!inSeason(ing, week) ? tr(" · out of season, and dearer for it") : ""}
                 </span>
               </li>
             ))}
@@ -148,37 +146,35 @@ export function PantryPanel({
         {spoiled.length > 0 && (
           <div className="mt-3 rounded border border-alarm/45 bg-alarm-tint/40 px-3 py-2.5 text-xs">
             <p className="text-ink">
-              {spoiled.map((r) => r.ing.name).join(", ")} — past its life and
-              already out of use.
+              {spoiled.map((r) => r.ing.name).join(", ")} {tr("— past its life and already out of use.")}
             </p>
             <p className="mt-0.5 text-ink-faint">
-              The week clears it before service either way. Doing it now costs
-              the same and keeps the number honest.
+              {tr("The week clears it before service either way. Doing it now costs the same and keeps the number honest.")}
             </p>
             <button
               type="button"
               onClick={() => onCommand("dumpSpoiled", "")}
               className="btn btn-sm btn-secondary btn-danger mt-2"
             >
-              Throw it out
+              {tr("Throw it out")}
             </button>
           </div>
         )}
 
         {shortfalls.length > 0 && (
           <p className="mt-3 rounded border border-chef/40 px-3 py-2 text-xs text-ink">
-            Short of{" "}
+            {tr("Short of")}{" "}
             {(
               INGREDIENT_BY_ID.get(shortfalls[0].ingredient)?.name ??
               shortfalls[0].ingredient
             ).toLowerCase()}{" "}
-            for{" "}
+            {tr("for")}{" "}
             {shortfalls[0].dish.toLowerCase()}
             {shortfalls.length > 1
-              ? `, and ${shortfalls.length - 1} more like it.`
+              ? tr(", and {v0} more like it.", { v0: shortfalls.length - 1 })
               : "."}{" "}
             <span className="text-ink-faint">
-              Those covers fall through to the staple crate at a worse plate.
+              {tr("Those covers fall through to the staple crate at a worse plate.")}
             </span>
           </p>
         )}
@@ -193,12 +189,10 @@ export function PantryPanel({
           <ChefThumb art={SUPPLIER_ART} className="hidden w-28 shrink-0 sm:block" />
           <div className="min-w-0 flex-1">
             <h2 id="ingredients-h" className="text-sm font-semibold text-ink">
-              Order ingredients
+              {tr("Order ingredients")}
             </h2>
             <p className="mt-1 text-xs text-ink-faint">
-              One delivery at a time, at what this city charges and what the
-              season allows. A better supplier lands a box with more life in
-              it — the same trade the crates make.
+              {tr("One delivery at a time, at what this city charges and what the season allows. A better supplier lands a box with more life in it — the same trade the crates make.")}
             </p>
           </div>
         </div>
@@ -221,11 +215,11 @@ export function PantryPanel({
             return (
               <li key={sup.id} className="rounded border border-rule-soft p-3 text-xs">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-ink">{sup.label}</span>
+                  <span className="font-medium text-ink">{trx(sup.label)}</span>
                   <span className="text-ink-faint">
                     {shut
                       ? shut
-                      : `${Math.round(arrivalOdds(sup, standing) * 100)}% of orders arrive · standing ${Math.round(standing)}`}
+                      : tr("{v0}% of orders arrive · standing {v1}", { v0: Math.round(arrivalOdds(sup, standing) * 100), v1: Math.round(standing) })}
                   </span>
                 </div>
                 {!shut && (
@@ -249,11 +243,11 @@ export function PantryPanel({
                             {ing.name} · {money(price)}
                           </span>
                           <span className="block text-ink-faint">
-                            {ing.orderSize} {ing.unit} · {life} week
-                            {life === 1 ? "" : "s"} of life
-                            {!inSeason(ing, week) ? " · out of season" : ""}
+                            {ing.orderSize} {ing.unit} · {life} {tr("week")}
+                            {life === 1 ? "" : "s"} {tr("of life")}
+                            {!inSeason(ing, week) ? tr(" · out of season") : ""}
                             {tooSmall
-                              ? ` · under their ${money(sup.minimum)} minimum`
+                              ? tr(" · under their {v0} minimum", { v0: money(sup.minimum) })
                               : ""}
                           </span>
                         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import Image from "next/image";
 import type { MedicalState } from "@/lib/game/medical/types";
 import { FACILITY_BY_ID } from "@/lib/game/medical/data";
@@ -44,10 +45,10 @@ export function PracticeEvolution({
     <section className="form overflow-hidden">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 className="sign text-[11.5px] text-ink-faint">
-          Practice evolution
+          {tr("Practice evolution")}
         </h3>
         <p className="num text-[12px] text-ink-soft">
-          Stage {Math.max(1, current + 1)} of {PRACTICE_STAGES.length}
+          {tr("Stage")} {Math.max(1, current + 1)} {tr("of")} {PRACTICE_STAGES.length}
         </p>
       </div>
 
@@ -113,11 +114,11 @@ export function PracticeEvolution({
 
         <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-3 gap-y-1 p-3.5">
           <p className="display text-[17px] leading-tight text-ink sm:text-xl">
-            {currentStage?.label ?? "No premises yet"}
+            {currentStage?.label ?? tr("No premises yet")}
           </p>
           {nextStage && (
             <p className="num text-[12.5px] text-ink-faint">
-              Next: {nextStage.label}
+              {tr("Next:")} {trx(nextStage.label)}
             </p>
           )}
         </div>
@@ -139,7 +140,7 @@ export function PracticeEvolution({
        */}
       <details className="group border-t border-rule">
         <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 text-[12.5px] text-ink-soft transition hover:text-ink [&::-webkit-details-marker]:hidden">
-          Every stage, with what it costs
+          {tr("Every stage, with what it costs")}
           <span aria-hidden className="transition group-open:rotate-180">
             ▾
           </span>
@@ -181,7 +182,7 @@ export function PracticeEvolution({
                       <p
                         className={`text-[13.5px] font-semibold ${owned ? "text-ink" : "text-ink-faint"}`}
                       >
-                        {rung.label}
+                        {trx(rung.label)}
                       </p>
                       {/* The state as a word, always. The tint agrees with it
                         rather than carrying it. */}
@@ -197,12 +198,12 @@ export function PracticeEvolution({
                         }`}
                       >
                         {isCurrent
-                          ? "Where you are"
+                          ? tr("Where you are")
                           : owned
-                            ? "Built"
+                            ? tr("Built")
                             : isNext
-                              ? "Next"
-                              : "Later"}
+                              ? tr("Next")
+                              : tr("Later")}
                       </p>
                     </div>
 
@@ -212,14 +213,14 @@ export function PracticeEvolution({
 
                     {facility && (
                       <dl className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5">
-                        <Fact label="Slots" value={`${facility.slots}`} />
+                        <Fact label={tr("Slots")} value={`${facility.slots}`} />
                         <Fact
-                          label="Departments"
+                          label={tr("Departments")}
                           value={`${facility.departmentSlots}`}
                         />
-                        <Fact label="To buy" value={money(facility.cost)} />
+                        <Fact label={tr("To buy")} value={money(facility.cost)} />
                         <Fact
-                          label="Every week"
+                          label={tr("Every week")}
                           value={money(facility.upkeep)}
                           caution
                         />
@@ -229,15 +230,13 @@ export function PracticeEvolution({
                     {isNext && facility && (
                       <p className="mt-1.5 text-[12px] text-gold">
                         {cash >= facility.cost
-                          ? "Affordable now, at Lyon prices. Property costs more in richer markets."
-                          : `${money(facility.cost - cash)} short at Lyon prices.`}
+                          ? tr("Affordable now, at Lyon prices. Property costs more in richer markets.")
+                          : tr("{v0} short at Lyon prices.", { v0: money(facility.cost - cash) })}
                       </p>
                     )}
                     {isNext && !facility && (
                       <p className="mt-1.5 text-[12px] text-gold">
-                        Take a licence and build in a second market. Staff
-                        spread across the network; your own hours stay where you
-                        are.
+                        {tr("Take a licence and build in a second market. Staff spread across the network; your own hours stay where you are.")}
                       </p>
                     )}
                   </div>

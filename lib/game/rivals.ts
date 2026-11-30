@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng, RunState } from "./types";
 import { personIn, touchPerson } from "./people";
 
@@ -200,17 +201,17 @@ function makeMove(
         };
       }
       r.staff += 1;
-      return { week, kind: "growth", text: "hired another consultant" };
+      return { week, kind: "growth", text: tr("hired another consultant") };
 
     case "operator":
       if (r.sites < 6 && rng.chance(0.45)) {
         r.sites += 1;
         r.worth *= 1.12;
-        return { week, kind: "growth", text: "opened another site" };
+        return { week, kind: "growth", text: tr("opened another site") };
       }
       r.staff += 1 + rng.int(0, 2);
       r.worth *= 1.05;
-      return { week, kind: "growth", text: "expanded the payroll again" };
+      return { week, kind: "growth", text: tr("expanded the payroll again") };
 
     case "celebrity":
       if (rng.chance(0.6)) {
@@ -226,19 +227,19 @@ function makeMove(
         };
       }
       r.worth *= 1.08;
-      return { week, kind: "growth", text: "launched a branded clinic" };
+      return { week, kind: "growth", text: tr("launched a branded clinic") };
 
     case "consolidator":
       if (rng.chance(0.5)) {
         r.sites += 1;
         r.staff += 3;
         r.worth *= 1.16;
-        return { week, kind: "growth", text: "bought out a struggling practice" };
+        return { week, kind: "growth", text: tr("bought out a struggling practice") };
       }
       /* The only strategy that relocates: buying whatever is cheap means
          going where the trouble is. */
       r.city = rng.pick(cities.length ? cities : [r.city]);
-      return { week, kind: "move", text: "moved operations to a new market" };
+      return { week, kind: "move", text: tr("moved operations to a new market") };
 
     case "specialist":
     default:
@@ -281,7 +282,7 @@ export function recordContest(
     const beat: RivalMove = {
       week: s.week,
       kind: "clash",
-      text: `lost ${what} to you`,
+      text: tr("lost {what} to you", { what: what }),
     };
     r.history = [beat, ...r.history].slice(0, MAX_RIVAL_HISTORY);
     touchPerson(
@@ -298,7 +299,7 @@ export function recordContest(
     const beat: RivalMove = {
       week: s.week,
       kind: "clash",
-      text: `took ${what} ahead of you`,
+      text: tr("took {what} ahead of you", { what: what }),
     };
     r.history = [beat, ...r.history].slice(0, MAX_RIVAL_HISTORY);
     touchPerson(

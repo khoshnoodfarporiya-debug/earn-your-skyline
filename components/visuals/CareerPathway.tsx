@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useMemo } from "react";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
@@ -75,15 +76,13 @@ export function CareerPathway({ state }: { state: RunState }) {
     <section className="form" aria-labelledby="pathway-title">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 id="pathway-title" className="sign text-[11.5px] text-ink-soft">
-          The clinical ladder
+          {tr("The clinical ladder")}
         </h3>
         <span className="num text-[12px] text-ink-soft">{titleFor(m)}</span>
       </div>
 
       <p className="border-b border-rule-soft px-5 py-3 text-[13px] leading-relaxed text-ink-soft">
-        Every rung changes what you personally may treat — the same gate that
-        employing a consultant opens. Employing is faster; qualifying is cheaper
-        forever, and the academic rungs do things no hire can.
+        {tr("Every rung changes what you personally may treat — the same gate that employing a consultant opens. Employing is faster; qualifying is cheaper forever, and the academic rungs do things no hire can.")}
       </p>
 
       <div className="space-y-0">
@@ -93,7 +92,7 @@ export function CareerPathway({ state }: { state: RunState }) {
             className="border-b border-rule-soft px-5 py-4 last:border-0"
           >
             <h4 className="t-label text-ink-faint">
-              {TIER_NAME[tierIndex] ?? `Step ${tierIndex + 1}`}
+              {TIER_NAME[tierIndex] ?? tr("Step {v0}", { v0: tierIndex + 1 })}
             </h4>
 
             <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
@@ -169,13 +168,13 @@ export function CareerPathway({ state }: { state: RunState }) {
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h5 className="t-card text-ink">
-                          {q.label}
+                          {trx(q.label)}
                           <span className="num ml-2 text-[12px] font-normal text-ink-faint">
                             {q.postNominal}
                           </span>
                         </h5>
                         <p className="mt-0.5 text-[12px] leading-snug text-ink-soft">
-                          {q.blurb}
+                          {trx(q.blurb)}
                         </p>
                       </div>
                       <span
@@ -227,12 +226,12 @@ export function CareerPathway({ state }: { state: RunState }) {
                     {!isHeld && (
                       <dl className="mt-2.5 space-y-1 border-t border-rule-soft pt-2">
                         <Req
-                          label="Tuition"
+                          label={tr("Tuition")}
                           value={money(q.tuition)}
                           short={state.r.cash < q.tuition}
                         />
                         <Req
-                          label="CPD"
+                          label={tr("CPD")}
                           value={`${q.cpd} points`}
                           short={state.r.cpd < q.cpd}
                           gap={
@@ -242,7 +241,7 @@ export function CareerPathway({ state }: { state: RunState }) {
                           }
                         />
                         <Req
-                          label="Skill"
+                          label={tr("Skill")}
                           value={`${q.minSkill}`}
                           short={state.r.skill < q.minSkill}
                           gap={
@@ -253,7 +252,7 @@ export function CareerPathway({ state }: { state: RunState }) {
                         />
                         {q.requires.length > 0 && (
                           <Req
-                            label="After"
+                            label={tr("After")}
                             value={q.requires
                               .map(
                                 (r) =>
@@ -265,7 +264,7 @@ export function CareerPathway({ state }: { state: RunState }) {
                         )}
                         {blocker && (
                           <div className="pt-1">
-                            <dt className="sr-only">Blocked</dt>
+                            <dt className="sr-only">{tr("Blocked")}</dt>
                             <dd className="text-[12px] leading-snug text-caution">
                               {blocker}
                             </dd>

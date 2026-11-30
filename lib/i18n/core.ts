@@ -54,10 +54,10 @@ export function detectLanguage(preferred: readonly string[]): string {
   return "en";
 }
 
-const fill = (text: string, vars?: Record<string, string | number>) => {
+const fill = (text: string, vars?: Record<string, string | number | null | undefined>) => {
   if (!vars) return text;
   let out = text;
-  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
+  for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v ?? ""));
   return out;
 };
 
@@ -65,7 +65,7 @@ const fill = (text: string, vars?: Record<string, string | number>) => {
 export function translate(
   langId: string,
   english: string,
-  vars?: Record<string, string | number>,
+  vars?: Record<string, string | number | null | undefined>,
 ): string {
   const lang = LANGUAGES.find((l) => l.id === langId);
   return fill(lang?.messages[english] ?? english, vars);
@@ -86,7 +86,7 @@ const valuesOf = (l: Language) => {
 };
 
 /** English → the language in use. The one call the game makes. */
-export function tr(english: string, vars?: Record<string, string | number>): string {
+export function tr(english: string, vars?: Record<string, string | number | null | undefined>): string {
   if (current !== "en") {
     const lang = LANGUAGES.find((l) => l.id === current);
     if (lang && lang.messages[english] === undefined && english.trim() && !valuesOf(lang).has(english)) {

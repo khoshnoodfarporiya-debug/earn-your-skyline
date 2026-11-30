@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { Avatar } from "../ui/Avatar";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
@@ -31,12 +32,11 @@ export function RivalsPanel({ state }: { state: RunState }) {
   if (rivals.length === 0) {
     return (
       <Panel
-        title="The competition"
-        note="Nobody on your radar yet. They arrive with the run."
+        title={tr("The competition")}
+        note={tr("Nobody on your radar yet. They arrive with the run.")}
       >
         <p className="text-[14px] text-ink-soft">
-          Other people are building careers at the same time as you. You will
-          hear about them before you meet them.
+          {tr("Other people are building careers at the same time as you. You will hear about them before you meet them.")}
         </p>
       </Panel>
     );
@@ -46,14 +46,14 @@ export function RivalsPanel({ state }: { state: RunState }) {
 
   return (
     <Panel
-      title="The competition"
+      title={tr("The competition")}
       aside={`${rivals.filter((r) => r.stance === "enemy" || r.stance === "competitor").length} competing with you`}
-      note="They progress whether or not you are watching. Beating one to a contract is something they remember."
+      note={tr("They progress whether or not you are watching. Beating one to a contract is something they remember.")}
       flush
     >
       {/* Labelled so a screen reader announces what the list is when jumping
           into it, rather than "list, five items". */}
-      <ul aria-label="Rivals" className="divide-y divide-rule-soft">
+      <ul aria-label={tr("Rivals")} className="divide-y divide-rule-soft">
         {sorted.map((r) => {
           const def = CAST_BY_ID.get(r.id);
           if (!def) return null;
@@ -82,8 +82,8 @@ export function RivalsPanel({ state }: { state: RunState }) {
                   </span>
                   <span className="block text-[12.5px] text-ink-soft">
                     {r.history[0]
-                      ? `Week ${r.history[0].week}: ${r.history[0].text}`
-                      : `Based in ${cityOf(r.city as never).name}`}
+                      ? tr("Week {week}: {text}", { week: r.history[0].week, text: r.history[0].text })
+                      : tr("Based in {name}", { name: cityOf(r.city as never).name })}
                   </span>
                 </span>
 
@@ -107,20 +107,20 @@ export function RivalsPanel({ state }: { state: RunState }) {
                   </p>
 
                   <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-form bg-rule-soft sm:grid-cols-4">
-                    <Cell label="Standing" value={Math.round(r.standing)} />
-                    <Cell label="Sites" value={r.sites} />
-                    <Cell label="Business" value={money(r.worth)} />
+                    <Cell label={tr("Standing")} value={Math.round(r.standing)} />
+                    <Cell label={tr("Sites")} value={r.sites} />
+                    <Cell label={tr("Business")} value={money(r.worth)} />
                     <Cell
-                      label="Against you"
+                      label={tr("Against you")}
                       value={`${r.wins}–${r.losses}`}
-                      note="their wins–losses"
+                      note={tr("their wins–losses")}
                     />
                   </dl>
 
                   {person && (
                     <p className="num mt-2.5 text-[12.5px] text-ink-soft">
-                      Personally: {standingOf(person).toLowerCase()} · warmth{" "}
-                      {Math.round(person.warmth)} · respect{" "}
+                      {tr("Personally:")} {standingOf(person).toLowerCase()} {tr("· warmth")}{" "}
+                      {Math.round(person.warmth)} {tr("· respect")}{" "}
                       {Math.round(person.respect)}
                     </p>
                   )}
@@ -128,7 +128,7 @@ export function RivalsPanel({ state }: { state: RunState }) {
                   {r.history.length > 0 && (
                     <>
                       <p className="t-label mt-3 text-ink-faint">
-                        What they have been doing
+                        {tr("What they have been doing")}
                       </p>
                       <ul className="mt-1.5 space-y-1">
                         {r.history.slice(0, 6).map((h, i) => (
@@ -137,7 +137,7 @@ export function RivalsPanel({ state }: { state: RunState }) {
                             className="flex gap-2 text-[13px] leading-snug text-ink-soft"
                           >
                             <span className="num shrink-0 text-[11.5px] text-ink-faint">
-                              wk {h.week}
+                              {tr("wk")} {h.week}
                             </span>
                             <span
                               className={
@@ -148,7 +148,7 @@ export function RivalsPanel({ state }: { state: RunState }) {
                                     : undefined
                               }
                             >
-                              {h.text}
+                              {trx(h.text)}
                             </span>
                           </li>
                         ))}

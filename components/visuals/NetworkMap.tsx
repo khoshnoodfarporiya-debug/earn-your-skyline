@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CityId, MedicalState } from "@/lib/game/medical/types";
 import { OUTBREAK_BY_ID, oddsWords } from "@/lib/game/medical/outbreaks";
@@ -427,9 +428,9 @@ export function NetworkMap({
   return (
     <section className="keep-dark form overflow-hidden">
       <div className="form-head flex items-baseline justify-between gap-3 px-4 py-2.5 sm:px-5">
-        <h3 className="sign text-[11.5px] text-ink-faint">Network map</h3>
+        <h3 className="sign text-[11.5px] text-ink-faint">{tr("Network map")}</h3>
         <p className="num text-[12px] text-ink-faint">
-          {nodes.length} markets worldwide
+          {nodes.length} {tr("markets worldwide")}
         </p>
       </div>
 
@@ -437,14 +438,14 @@ export function NetworkMap({
       <dl className="grid grid-cols-2 gap-px border-b border-rule bg-rule-soft sm:grid-cols-4">
         {totals.map((t) => (
           <div key={t.label} className="bg-card px-4 py-2">
-            <dt className="sign text-[11.5px] text-ink-faint">{t.label}</dt>
+            <dt className="sign text-[11.5px] text-ink-faint">{trx(t.label)}</dt>
             <dd
               className={`num text-[18px] font-semibold leading-tight ${t.alarm ? "text-alarm" : "text-ink"}`}
             >
               {t.value}
             </dd>
             <dd className="text-[11.5px] leading-none text-ink-faint">
-              {t.sub}
+              {trx(t.sub)}
             </dd>
           </div>
         ))}
@@ -465,7 +466,7 @@ export function NetworkMap({
            */
           className="max-h-[56vh] overflow-auto overscroll-contain bg-paper lg:max-h-[700px]"
           role="group"
-          aria-label="World map. Arrow keys move between cities, Home returns to your base. Every city is also listed below the map."
+          aria-label={tr("World map. Arrow keys move between cities, Home returns to your base. Every city is also listed below the map.")}
           tabIndex={-1}
         >
         <div
@@ -696,7 +697,7 @@ export function NetworkMap({
               type="button"
               onClick={c.on}
               disabled={c.off}
-              aria-label={c.label}
+              aria-label={trx(c.label)}
               /* 40px, like the markers: these are the map's controls on a
                  phone and must be as tappable as the cities are. */
               className="flex h-11 w-11 items-center justify-center rounded-form border border-rule bg-card/95 text-[16px] text-ink-soft backdrop-blur-[2px] transition hover:border-clinical hover:text-clinical focus-visible:ring-2 focus-visible:ring-clinical disabled:opacity-35"
@@ -721,8 +722,8 @@ export function NetworkMap({
               aria-hidden
               className="pointer-events-none absolute left-2 top-2 rounded-full border border-rule bg-card/90 px-2.5 py-1 text-[11.5px] text-ink-soft"
             >
-              Drag to explore ·{" "}
-              <span className="text-clinical">or pick a city below</span>
+              {tr("Drag to explore ·")}{" "}
+              <span className="text-clinical">{tr("or pick a city below")}</span>
             </p>
           </>
         )}
@@ -732,11 +733,11 @@ export function NetworkMap({
 
       {/* -------------------------------------------------- city navigator */}
       <nav
-        aria-label="Cities"
+        aria-label={tr("Cities")}
         className="border-t border-rule bg-paper px-3 py-2.5 sm:px-4"
       >
         <p className="sign mb-1.5 text-[11.5px] text-ink-faint">
-          All markets — pick one to centre it on the map
+          {tr("All markets — pick one to centre it on the map")}
         </p>
         <ul className="flex flex-wrap gap-1.5">
           {nodes.map((n) => (
@@ -762,10 +763,10 @@ export function NetworkMap({
                 />
                 {n.name}
                 {n.isHome && (
-                  <span className="sign text-[11px] text-clinical">home</span>
+                  <span className="sign text-[11px] text-clinical">{tr("home")}</span>
                 )}
                 {n.outbreak && (
-                  <span className="sign text-[11px] text-alarm">outbreak</span>
+                  <span className="sign text-[11px] text-alarm">{tr("outbreak")}</span>
                 )}
               </button>
             </li>
@@ -815,7 +816,7 @@ function ClusterMarker({
       ref={register}
       type="button"
       onClick={onOpen}
-      aria-label={`${summary}: ${cluster.members.map((m) => m.name).join(", ")}. Zoom in to separate them.`}
+      aria-label={tr("{summary}: {v1}. Zoom in to separate them.", { summary: summary, v1: cluster.members.map((m) => m.name).join(", ") })}
       title={cluster.members.map((m) => m.name).join(" · ")}
       className="group absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-clinical focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A1220]"
       /* Percentages of the board box, exactly like a single marker — NOT
@@ -852,7 +853,7 @@ function ClusterMarker({
       </span>
       {/* The word, so the badge is not a bare number. */}
       <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap text-[11px] text-ink-soft drop-shadow-[0_1px_3px_rgb(var(--c-halo)/0.95)]">
-        markets
+        {tr("markets")}
       </span>
     </button>
   );
@@ -1040,7 +1041,7 @@ function Marker({
            * carries a person glyph, and the marker's accessible name and its
            * tooltip both say "patients" in full.
            */
-          title={`${node.panel.toLocaleString("en-US")} patients`}
+          title={tr("{v0} patients", { v0: node.panel.toLocaleString("en-US") })}
           className="num pointer-events-none absolute -right-1.5 -top-2 flex items-center gap-0.5 rounded-pill border border-clinical/70 bg-void px-1.5 py-px text-[11px] font-semibold leading-[14px] text-clinical"
         >
           <PatientGlyph className="h-2.5 w-2.5" />
@@ -1063,10 +1064,10 @@ function Marker({
         className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-form border border-rule bg-card px-2 py-1 text-[12px] text-ink opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 sm:block"
       >
         {node.state === "operating"
-          ? `${node.sites} site${node.sites === 1 ? "" : "s"} · ${node.panel.toLocaleString("en-US")} patients`
+          ? tr("{sites} site{v1} · {v2} patients", { sites: node.sites, v1: node.sites === 1 ? "" : "s", v2: node.panel.toLocaleString("en-US") })
           : node.state === "licensed"
-            ? "Licensed · nothing built"
-            : `Licence ${money(cityOf(node.id).entryCost)}`}
+            ? tr("Licensed · nothing built")
+            : tr("Licence {v0}", { v0: money(cityOf(node.id).entryCost) })}
       </span>
     </button>
   );
@@ -1094,7 +1095,7 @@ function Legend() {
       {items.map((i) => (
         <li key={i.text} className="flex items-center gap-1.5">
           <span aria-hidden className={`shrink-0 rounded-full ${i.cls}`} />
-          <span className="text-[12px] text-ink-soft">{i.text}</span>
+          <span className="text-[12px] text-ink-soft">{trx(i.text)}</span>
         </li>
       ))}
     </ul>

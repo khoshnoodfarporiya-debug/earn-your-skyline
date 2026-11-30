@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -55,7 +56,7 @@ export function AgencyApp({
   const header = (
     <AppHeader
       app="agency"
-      title="Brigade staffing"
+      title={tr("Brigade staffing")}
       blurb={
         live.length > 0
           ? "The agency came back with these three. Read them, then decide — they are only free for so long."
@@ -96,7 +97,7 @@ export function AgencyApp({
         {header}
 
         <p className="border-b border-rule/60 px-4 py-2 text-[12px] text-ink-faint">
-          Available until week {until}. After that they take other work.
+          {tr("Available until week")} {until}{tr(". After that they take other work.")}
         </p>
 
         <ul className="divide-y divide-rule/40">
@@ -116,23 +117,23 @@ export function AgencyApp({
                     {c.name}
                   </span>
                   <span className="num shrink-0 text-[11.5px] text-ink-faint">
-                    {money(c.salary)}/wk
+                    {money(c.salary)}{tr("/wk")}
                   </span>
                 </div>
-                <p className="text-[12.5px] text-ink-faint">{role?.label}</p>
+                <p className="text-[12.5px] text-ink-faint">{trx(role?.label)}</p>
 
                 {/* Skill, as a thing you can compare across three people at a
                     glance — which is the entire reason the shortlist exists. */}
                 <div className="mt-2 flex items-center gap-2">
                   <span className="sign shrink-0 text-[10.5px] text-ink-faint">
-                    Skill
+                    {tr("Skill")}
                   </span>
                   <span
                     role="meter"
                     aria-valuenow={c.skill}
                     aria-valuemin={0}
                     aria-valuemax={100}
-                    aria-label={`${c.name}'s skill`}
+                    aria-label={tr("{name}'s skill", { name: c.name })}
                     className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-rule-soft"
                   >
                     <span
@@ -156,7 +157,7 @@ export function AgencyApp({
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {speciality && (
                     <span className="rounded-full bg-chef-tint px-2 py-0.5 text-[11.5px] text-chef">
-                      Best on {speciality.label.toLowerCase()}
+                      {tr("Best on")} {speciality.label.toLowerCase()}
                     </span>
                   )}
                   {c.traits.map((id) => {
@@ -172,7 +173,7 @@ export function AgencyApp({
                             : "bg-caution-tint text-caution"
                         }`}
                       >
-                        {t.label}
+                        {trx(t.label)}
                       </span>
                     );
                   })}
@@ -186,11 +187,11 @@ export function AgencyApp({
                     onSpend={() => dispatch("hireCandidate", c.id)}
                     className="btn btn-secondary"
                   >
-                    Take them on · {money(placement)}
+                    {tr("Take them on ·")} {money(placement)}
                   </SpendButton>
                   {tooDear && (
                     <span className="text-[12px] text-ink-faint">
-                      You have {money(state.r.cash)}.
+                      {tr("You have")} {money(state.r.cash)}.
                     </span>
                   )}
                 </div>
@@ -200,8 +201,7 @@ export function AgencyApp({
         </ul>
 
         <p className="px-4 py-4 text-center text-[12.5px] leading-relaxed text-ink-faint">
-          None of them right? Brief the agency again below — it costs the fee
-          again, and you will see three different people.
+          {tr("None of them right? Brief the agency again below — it costs the fee again, and you will see three different people.")}
         </p>
 
         <BriefList state={state} dispatch={dispatch} again />
@@ -215,9 +215,7 @@ export function AgencyApp({
       {header}
       <BriefList state={state} dispatch={dispatch} />
       <p className="px-4 py-4 text-center text-[12.5px] leading-relaxed text-ink-faint">
-        The fee pays for the search, not the person. Taking one of them on
-        costs the placement fee on top — together, exactly what a hire has
-        always cost.
+        {tr("The fee pays for the search, not the person. Taking one of them on costs the placement fee on top — together, exactly what a hire has always cost.")}
       </p>
     </div>
   );
@@ -244,17 +242,17 @@ function BriefList({
           <li key={r.id} className="px-4 py-3.5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[14.5px] font-semibold text-ink">
-                {r.label}
+                {trx(r.label)}
               </span>
               <span className="num shrink-0 text-[11.5px] text-ink-faint">
-                {money(salary)}/wk
+                {money(salary)}{tr("/wk")}
               </span>
             </div>
             <p className="mt-0.5 text-[12.5px] leading-snug text-ink-faint">
-              {r.blurb}
+              {trx(r.blurb)}
             </p>
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-good-tint px-2 py-0.5 text-[11.5px] text-good">
-              <span className="num">+{r.covers}</span> covers a week
+              <span className="num">+{r.covers}</span> {tr("covers a week")}
             </p>
 
             <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -265,12 +263,12 @@ function BriefList({
                 onSpend={() => dispatch("briefAgency", r.id)}
                 className="btn btn-secondary"
               >
-                {again ? "Brief again" : "Find me one"} · {money(search)}
+                {again ? tr("Brief again") : tr("Find me one")} · {money(search)}
               </SpendButton>
               <span className="text-[12px] text-ink-faint">
                 {tooDear
-                  ? `You have ${money(state.r.cash)}.`
-                  : `then ${money(placement)} to take one on`}
+                  ? tr("You have {v0}.", { v0: money(state.r.cash) })
+                  : tr("then {v0} to take one on", { v0: money(placement) })}
               </span>
             </div>
           </li>

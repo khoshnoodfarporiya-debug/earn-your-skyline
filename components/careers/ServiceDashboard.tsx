@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -74,11 +75,9 @@ export function ServiceDashboard({
         />
       ) : (
         <section className="rounded-lg border border-rule bg-card p-4">
-          <h2 className="text-sm font-semibold text-ink">The service</h2>
+          <h2 className="text-sm font-semibold text-ink">{tr("The service")}</h2>
           <p className="mt-1 text-xs text-ink-faint">
-            No night has run yet. Put a dish on the menu, buy what it is made
-            of, and give a block of the week to a service — the kitchen will
-            cook it and every ticket will be recorded here.
+            {tr("No night has run yet. Put a dish on the menu, buy what it is made of, and give a block of the week to a service — the kitchen will cook it and every ticket will be recorded here.")}
           </p>
         </section>
       )}
@@ -131,40 +130,40 @@ function NightReport({
       <ChefScene
         art={serviceArt(night.service)}
         kicker={sv?.label ?? night.service}
-        title={`${night.served} served, ${night.walked} walked out`}
+        title={tr("{served} served, {walked} walked out", { served: night.served, walked: night.walked })}
         note={
           night.bottleneck
-            ? `${station?.label} held the night up. ${night.bottleneckCause}`
-            : "Nothing held the night up. The kitchen kept ahead of the room."
+            ? tr("{label} held the night up. {bottleneckCause}", { label: station?.label, bottleneckCause: night.bottleneckCause })
+            : tr("Nothing held the night up. The kitchen kept ahead of the room.")
         }
         tone={night.satisfaction >= 65 ? "live" : "warning"}
         priority
       >
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <Stat
-            label="Satisfaction"
+            label={tr("Satisfaction")}
             value={`${night.satisfaction}`}
             tone={night.satisfaction >= 60 ? "good" : "bad"}
           />
-          <Stat label="Average wait" value={`${night.averageWait} ticks`} />
+          <Stat label={tr("Average wait")} value={`${night.averageWait} ticks`} />
           <Stat
-            label="Mistakes"
+            label={tr("Mistakes")}
             value={`${night.mistakes}`}
             tone={night.mistakes > night.served * 0.08 ? "bad" : "good"}
           />
-          <Stat label="On the plate" value={`${night.quality}`} />
+          <Stat label={tr("On the plate")} value={`${night.quality}`} />
         </dl>
         {shape && (
           <p className="mt-3 border-t border-rule-soft pt-3 text-xs text-ink-faint">
             {shape.expects === "speed"
-              ? "A lunch crowd is judging how fast it was, and forgives a plain plate."
+              ? tr("A lunch crowd is judging how fast it was, and forgives a plain plate.")
               : shape.expects === "presentation"
-                ? "A tasting menu is judged on the plate. They will wait; they will not forgive."
+                ? tr("A tasting menu is judged on the plate. They will wait; they will not forgive.")
                 : shape.expects === "delivery"
-                  ? "Catering is judged on whether the order was complete and on time."
+                  ? tr("Catering is judged on whether the order was complete and on time.")
                   : shape.expects === "contract"
-                    ? "A private event paid for a stated number of covers. Everybody eats or it was a failure."
-                    : "Dinner is judged on the whole thing: the wait, the plate and the room."}
+                    ? tr("A private event paid for a stated number of covers. Everybody eats or it was a failure.")
+                    : tr("Dinner is judged on the whole thing: the wait, the plate and the room.")}
           </p>
         )}
       </ChefScene>
@@ -176,15 +175,14 @@ function NightReport({
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id="pipeline-h" className="text-sm font-semibold text-ink">
-            The pass, {tickLabel(at?.tick ?? 0)}
+            {tr("The pass,")} {tickLabel(at?.tick ?? 0)}
           </h2>
           <span className="text-xs text-ink-faint">
-            {at?.served ?? 0} out · longest wait {at?.worstWait ?? 0}
+            {at?.served ?? 0} {tr("out · longest wait")} {at?.worstWait ?? 0}
           </span>
         </div>
         <p className="mt-1 text-xs text-ink-faint">
-          Every ticket, where it was, and what was holding it. Recorded when the
-          week resolved — stepping through it changes nothing.
+          {tr("Every ticket, where it was, and what was holding it. Recorded when the week resolved — stepping through it changes nothing.")}
         </p>
 
         {/* Tickets at each stage, as bars against the busiest stage. */}
@@ -224,7 +222,7 @@ function NightReport({
             and announced as a slider without any custom key handling. */}
         <label className="mt-4 block">
           <span className="text-xs text-ink-faint">
-            Step through the night
+            {tr("Step through the night")}
           </span>
           <input
             type="range"
@@ -237,7 +235,7 @@ function NightReport({
         </label>
         {at?.bottleneck && (
           <p className="mt-1 text-xs text-chef">
-            {STATION_BY_ID.get(at.bottleneck)?.label} is behind at this point.
+            {trx(STATION_BY_ID.get(at.bottleneck)?.label)} {tr("is behind at this point.")}
           </p>
         )}
       </section>
@@ -248,14 +246,14 @@ function NightReport({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="night-money-h" className="text-sm font-semibold text-ink">
-          What the night made
+          {tr("What the night made")}
         </h2>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-          <Stat label="Tickets" value={`${night.arrived}`} />
-          <Stat label="Revenue" value={money(night.revenue)} />
-          <Stat label="Ingredients" value={money(night.ingredientCost)} tone="bad" />
+          <Stat label={tr("Tickets")} value={`${night.arrived}`} />
+          <Stat label={tr("Revenue")} value={money(night.revenue)} />
+          <Stat label={tr("Ingredients")} value={money(night.ingredientCost)} tone="bad" />
           <Stat
-            label="Comped"
+            label={tr("Comped")}
             value={night.comped > 0 ? `${night.comped}` : "None"}
             tone={night.comped > 0 ? "bad" : "good"}
           />
@@ -269,7 +267,7 @@ function NightReport({
               >
                 <span className="text-ink">{dish.name}</span>
                 <span className="text-ink-faint">
-                  {dish.covers} out · plate {Math.round(dish.quality)}
+                  {dish.covers} {tr("out · plate")} {Math.round(dish.quality)}
                 </span>
                 <span className="text-ink">{money(dish.revenue)}</span>
               </li>
@@ -278,8 +276,7 @@ function NightReport({
         )}
         {night.walked > 0 && (
           <p className="mt-3 text-xs text-caution">
-            {night.walked} ticket{night.walked === 1 ? "" : "s"} never left the
-            kitchen. You bought the food and nobody paid for it.
+            {night.walked} {tr("ticket")}{night.walked === 1 ? "" : "s"} {tr("never left the kitchen. You bought the food and nobody paid for it.")}
           </p>
         )}
       </section>
@@ -291,12 +288,12 @@ function NightReport({
           className="rounded-lg border border-chef/45 bg-card p-4"
         >
           <h2 id="fix-h" className="text-sm font-semibold text-ink">
-            {station?.label} is the bottleneck
+            {trx(station?.label)} {tr("is the bottleneck")}
           </h2>
-          <p className="mt-1 text-xs text-ink-faint">{station?.blurb}</p>
+          <p className="mt-1 text-xs text-ink-faint">{trx(station?.blurb)}</p>
           <p className="mt-2 text-xs text-ink">{night.bottleneckCause}</p>
           <p className="mt-2 rounded border border-rule-soft px-3 py-2 text-xs text-ink">
-            <span className="text-ink-faint">The fix: </span>
+            <span className="text-ink-faint">{tr("The fix:")} </span>
             {bottleneckFix(night.bottleneck, k)}
           </p>
         </section>
@@ -329,11 +326,10 @@ function PolicyPanel({
       className="rounded-lg border border-rule bg-card p-4"
     >
       <h2 id="policy-h" className="text-sm font-semibold text-ink">
-        How the kitchen runs
+        {tr("How the kitchen runs")}
       </h2>
       <p className="mt-1 text-xs text-ink-faint">
-        Set once and held until you change it. Every one of these is a trade —
-        there is no setting here that is simply better.
+        {tr("Set once and held until you change it. Every one of these is a trade — there is no setting here that is simply better.")}
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {POLICY_NOTES.map((note) => {
@@ -350,7 +346,7 @@ function PolicyPanel({
                     : "border-rule-soft text-ink-faint hover:border-chef/60 hover:text-ink"
                 }`}
               >
-                <span className="block font-medium text-ink">{note.label}</span>
+                <span className="block font-medium text-ink">{trx(note.label)}</span>
                 <span className="mt-1 block text-good">{note.gain}</span>
                 <span className="mt-0.5 block text-caution">{note.cost}</span>
               </button>

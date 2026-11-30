@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../types";
 import { makeRng } from "../rng";
 import { pushLog } from "../engine";
@@ -255,20 +256,20 @@ export function resolveScene(s: RunState, k: KitchenState, week: SceneWeek): voi
             from: move.rival,
             handle: "@" + move.rival.toLowerCase().replace(/[^a-z]/g, "").slice(0, 12),
             role: "rival" as const,
-            body: `We are opening a section and your name came up as somebody who might know a good ${target.name.split(" ")[0]}. I would rather ask you than go behind you. Match what we are offering and I will drop it.`,
+            body: tr("We are opening a section and your name came up as somebody who might know a good {v0}. I would rather ask you than go behind you. Match what we are offering and I will drop it.", { v0: target.name.split(" ")[0] }),
             read: false,
             choices: [
               {
-                label: "Match it",
-                detail: "A permanent rise, and they know you moved first",
+                label: tr("Match it"),
+                detail: tr("A permanent rise, and they know you moved first"),
                 effect: {},
-                reply: "You put the rise through before service. Nothing was said, and everything was.",
+                reply: tr("You put the rise through before service. Nothing was said, and everything was."),
               },
               {
-                label: "Let them decide",
-                detail: "No rise. Loyalty takes the hit",
+                label: tr("Let them decide"),
+                detail: tr("No rise. Loyalty takes the hit"),
                 effect: {},
-                reply: "You said nothing. They noticed that too.",
+                reply: tr("You said nothing. They noticed that too."),
               },
             ],
           },
@@ -336,7 +337,7 @@ function resolveCritic(s: RunState, k: KitchenState, week: SceneWeek): void {
         id: `verdict-${s.week}`,
         week: s.week,
         outlet: critic.outlet,
-        headline: `${critic.name} on your kitchen — ${verdict.score} out of 100`,
+        headline: tr("{name} on your kitchen — {score} out of 100", { name: critic.name, score: verdict.score }),
         body: verdict.body,
         tone:
           verdict.score >= 62

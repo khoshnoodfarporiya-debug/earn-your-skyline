@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { MedicalState } from "@/lib/game/medical/types";
 import type { MapNode } from "@/lib/ui/visuals";
@@ -150,7 +151,7 @@ export function CityDetail({
      */
     <div
       role="region"
-      aria-label={`Selected city: ${node.name}`}
+      aria-label={tr("Selected city: {name}", { name: node.name })}
       className="border-t border-rule"
     >
       {/*
@@ -214,17 +215,17 @@ export function CityDetail({
             label: "Overview",
             content: (
               <>
-                <p className="t-body text-ink-soft">{c.blurb}</p>
+                <p className="t-body text-ink-soft">{trx(c.blurb)}</p>
 
                 {outbreak && (
                   <p className="mt-3 rounded-form bg-alarm-tint px-3 py-2.5 text-[13px] leading-snug text-ink-soft">
                     <span className="font-semibold text-alarm">
                       {def?.label ?? outbreak.id}
                     </span>{" "}
-                    broke out here in week {outbreak.startedWeek} ·{" "}
-                    {outbreak.weeksLeft} week
-                    {outbreak.weeksLeft === 1 ? "" : "s"} to run ·{" "}
-                    {outbreak.contained ? "contained" : "not contained"}
+                    {tr("broke out here in week")} {outbreak.startedWeek} ·{" "}
+                    {outbreak.weeksLeft} {tr("week")}
+                    {outbreak.weeksLeft === 1 ? "" : "s"} {tr("to run ·")}{" "}
+                    {outbreak.contained ? "contained" : tr("not contained")}
                     {def && (
                       <span className="mt-0.5 block text-ink-faint">
                         {def.pathogen}
@@ -234,7 +235,7 @@ export function CityDetail({
                 )}
 
                 <h5 className="t-label mt-4 text-ink-faint">
-                  {node.state === "locked" ? "To expand here" : "Watch out for"}
+                  {node.state === "locked" ? tr("To expand here") : tr("Watch out for")}
                 </h5>
                 <ul className="mt-2 space-y-1.5">
                   {(node.state === "locked"
@@ -269,19 +270,19 @@ export function CityDetail({
                   ))}
                 </dl>
 
-                <h5 className="t-label mt-5 text-ink-faint">Case mix</h5>
+                <h5 className="t-label mt-5 text-ink-faint">{tr("Case mix")}</h5>
                 {bias.length > 0 ? (
                   <p className="num mt-1.5 text-[13px] leading-snug text-ink">
                     {bias.join(" · ")}
                   </p>
                 ) : (
                   <p className="mt-1.5 text-[13px] leading-snug text-ink-soft">
-                    An even spread — nothing over-represented.
+                    {tr("An even spread — nothing over-represented.")}
                   </p>
                 )}
                 {quiet.length > 0 && (
                   <p className="num mt-1 text-[12.5px] leading-snug text-ink-faint">
-                    Sends less: {quiet.join(" · ")}
+                    {tr("Sends less:")} {quiet.join(" · ")}
                   </p>
                 )}
               </>
@@ -302,8 +303,8 @@ export function CityDetail({
                    showing an empty grid. */
                 <p className="t-body text-ink-soft">
                   {node.state === "licensed"
-                    ? "You hold the licence but have not built here yet. Buy premises below and this becomes a working site."
-                    : "You have no presence here. Register to practise, then build."}
+                    ? tr("You hold the licence but have not built here yet. Buy premises below and this becomes a working site.")
+                    : tr("You have no presence here. Register to practise, then build.")}
                 </p>
               ),
           },
@@ -352,7 +353,7 @@ function Tabs({
                   : "text-ink-faint hover:bg-card-high/50 hover:text-ink-soft"
               }`}
             >
-              {t.label}
+              {trx(t.label)}
             </button>
           );
         })}
@@ -426,7 +427,7 @@ function Actions({
           reason={short > 0 ? `${money(short)} short of the licence` : null}
           primary
         >
-          Register to practise — {money(c.entryCost)}
+          {tr("Register to practise —")} {money(c.entryCost)}
         </Action>
       </div>
     );
@@ -442,7 +443,7 @@ function Actions({
             key={f.id}
             onClick={() => dispatch("buyFacility", `${f.id}:${node.id}`)}
             reason={short > 0 ? `${money(short)} short` : null}
-            title={`${f.label} in ${node.name} — ${money(price)}`}
+            title={tr("{label} in {name} — {v2}", { label: f.label, name: node.name, v2: money(price) })}
           >
             {f.label.split(" ")[0]} {money(price)}
           </Action>
@@ -457,12 +458,12 @@ function Actions({
               : "you can only work where you have premises"
           }
         >
-          Move here
+          {tr("Move here")}
         </Action>
       )}
       {node.isHome && (
         <p className="self-center text-[12.5px] text-ink-faint">
-          You work here — your own clinical hours count in this city only.
+          {tr("You work here — your own clinical hours count in this city only.")}
         </p>
       )}
     </div>
