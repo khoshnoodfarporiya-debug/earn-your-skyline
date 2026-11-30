@@ -18012,6 +18012,82 @@ function tickLifeOnly(s: import("../lib/game/types").RunState, rest: number): nu
     const plain = tickLifeOnly({ ...s, life: initialLife(s) }, 2);
     check("a home eases more burnout on each rest block", rested < plain, `${rested} vs ${plain}`);
   }
+  /* Life, part two: a partner, invitations, holidays, your home. */
+  {
+    const chefC = CAREERS.find((x) => x.id === "chef")!;
+    const at = (s: import("../lib/game/types").RunState, week: number) => {
+      const t = structuredClone(s);
+      t.week = week;
+      t.life = t.life ?? initialLife(t);
+      tickLife(t, {});
+      return t;
+    };
+    const msgOf = (s: import("../lib/game/types").RunState, key: string) =>
+      s.life?.messages?.find((m) => m.id.includes(`-${key}`));
+    const s0 = { ...startRun(chefC, 31), r: { ...startRun(chefC, 31).r, cash: 100_000 } };
+    const w12 = at(s0, 12);
+    const setup = msgOf(w12, "setup12");
+    check("week 12, single: your friend offers to set you up", !!setup && setup.from === "friend");
+    const dating = runCommand(chefC, w12, "answerLife", `${setup!.id}|0`);
+    const partner = dating.life!.circle.find((p) => p.id === "partner");
+    check(
+      "saying yes brings a partner into your life",
+      !!partner && partner.since === 12 && dating.life!.partnerStage === "dating" && validLife(dating.life),
+    );
+    const drift = at(dating, 13).life!.circle.find((p) => p.id === "partner")!.closeness;
+    check("a partner needs more of you than anyone", drift === partner!.closeness - 3, String(drift));
+    const close = structuredClone(dating);
+    close.life!.circle.find((p) => p.id === "partner")!.closeness = 90;
+    const w20 = at(close, 20);
+    const movein = msgOf(w20, "movein");
+    check("after a while, they ask to move in", !!movein && movein.from === "partner");
+    const together = runCommand(chefC, w20, "answerLife", `${movein!.id}|0`);
+    check("and saying yes means you live together", together.life!.partnerStage === "together");
+    const near = structuredClone(together);
+    near.life!.circle.find((p) => p.id === "partner")!.closeness = 95;
+    const w32 = at(near, 32);
+    const propose = msgOf(w32, "propose");
+    check("later still, they propose", !!propose);
+    const broke = structuredClone(w32);
+    broke.r.cash = 1_000;
+    const refused = runCommand(chefC, broke, "answerLife", `${propose!.id}|1`);
+    check("a big wedding is refused without the cash", refused.life!.partnerStage === "together" && refused.r.cash === 1_000);
+    const wed = runCommand(chefC, w32, "answerLife", `${propose!.id}|1`);
+    check(
+      "a big wedding costs money, marries you, and is talked about",
+      wed.life!.partnerStage === "married" &&
+        wed.r.cash === w32.r.cash - 45_000 &&
+        wed.life!.log[0]?.why === "Your wedding was the talk of the city.",
+    );
+
+    const famous = structuredClone(s0);
+    famous.life = { ...initialLife(famous), name: 70 };
+    const w16 = at(famous, 16);
+    const invite = w16.life!.messages!.find((m) => m.from === "world" && m.tag === "Invitation");
+    check("a good name brings invitations", !!invite && !!invite.sender);
+    const went = runCommand(chefC, w16, "answerLife", `${invite!.id}|0`);
+    check("going means you have met them, and your name rises", (went.life!.met ?? []).includes(invite!.sender!) && went.life!.name > w16.life!.name);
+    const nobody = structuredClone(s0);
+    nobody.life = { ...initialLife(nobody), name: 40 };
+    check("an unknown name gets no invitations", !at(nobody, 16).life!.messages?.some((m) => m.tag === "Invitation"));
+
+    const w14 = at(s0, 14);
+    const holiday = msgOf(w14, "holiday14");
+    check("a week away is suggested, and costs money", !!holiday && holiday.choices[0].effect.cash! < 0 && holiday.choices[0].effect.burnout! < -10);
+
+    const rich = runCommand(chefC, { ...s0, r: { ...s0.r, cash: 2_000_000 } }, "buyLifestyle", "suburban_house");
+    rich.life = { ...rich.life!, name: 60 };
+    check("a big enough home makes you the obvious venue", !!msgOf(at(rich, 21), "party21"));
+    check("a small one does not", !msgOf(at(s0, 21), "party21"));
+    let burgled = 0;
+    let burgledHomeless = 0;
+    for (let w = 2; w < 400; w++) {
+      if (at(rich, w).life!.messages?.some((m) => m.id.includes("burglary"))) burgled++;
+      if (at(s0, w).life!.messages?.some((m) => m.id.includes("burglary"))) burgledHomeless++;
+    }
+    check("with a home, burglaries happen now and then", burgled > 0 && burgled < 40, String(burgled));
+    check("without one, never", burgledHomeless === 0);
+  }
   check("the Physician keeps its own lifestyle", ownedIds(runCommand(doctor, { ...base, r: { ...base.r, cash: 900_000 } }, "buyLifestyle", "townhouse")).length === 0);
   check(
     "standing takes the career's own word",

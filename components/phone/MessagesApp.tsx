@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import type { PostEffect } from "@/lib/game/medical/types";
 import { phoneOf, roleLabel } from "@/lib/ui/phoneAccess";
-import { closenessWord, lifeOf, type LifeReplyEffect } from "@/lib/game/life";
+import { canAfford, closenessWord, lifeOf, type LifeReplyEffect } from "@/lib/game/life";
 import { personIn, standingOf } from "@/lib/game/people";
 import { getCareer } from "@/lib/game/careers";
 import { effectChips, lifeChips, type EffectChip } from "@/lib/ui/replyEffects";
@@ -37,7 +37,7 @@ interface Row {
   tag: string;
   body: string;
   read: boolean;
-  replies?: { label: string; detail?: string; reply: string; chips: EffectChip[] }[];
+  replies?: { label: string; detail?: string; reply: string; chips: EffectChip[]; afford?: boolean }[];
   answered?: number;
   /** The command and the id that answer it. */
   answer: (i: number) => [string, string];
@@ -87,19 +87,30 @@ export function MessagesApp({
     ),
     ...(life.messages ?? []).map((msg): Row => {
       const who = life.circle.find((p) => p.id === msg.from);
-      const name = who?.name ?? "Your family";
+      const name = msg.from === "world" ? (msg.sender ?? "Someone") : (who?.name ?? "Your family");
       return {
         key: `l-${msg.id}`,
         week: msg.week,
         from: name,
-        handle: `life-${msg.from}`,
-        tag: msg.from === "family" ? "Family" : "Old friend",
+        handle: msg.from === "world" ? `life-world-${name}` : `life-${msg.from}`,
+        tag:
+          msg.from === "world"
+            ? (msg.tag ?? "Message")
+            : msg.from === "family"
+              ? "Family"
+              : msg.from === "partner"
+                ? "Partner"
+                : "Old friend",
         body: msg.body,
         read: msg.read,
         replies: msg.choices.map((c) => ({
           label: c.label,
           reply: c.reply,
-          chips: lifeChips(c.effect as LifeReplyEffect, msg.from === "family" ? "your family" : name),
+          chips: lifeChips(
+            c.effect as LifeReplyEffect,
+            msg.from === "family" ? "your family" : msg.from === "world" ? "them" : name,
+          ),
+          afford: canAfford(state, c.effect as LifeReplyEffect),
         })),
         answered: msg.answered,
         answer: (i) => ["answerLife", `${msg.id}|${i}`],
@@ -167,9 +178,13 @@ export function MessagesApp({
                       <button
                         key={i}
                         onClick={() => dispatch(...msg.answer(i))}
-                        className="min-h-[48px] w-full rounded-form border border-rule bg-card px-3 py-2 text-left transition hover:border-clinical hover:bg-clinical-tint"
+                        disabled={choice.afford === false}
+                        className="min-h-[48px] w-full rounded-form border border-rule bg-card px-3 py-2 text-left transition hover:border-clinical hover:bg-clinical-tint disabled:cursor-not-allowed disabled:opacity-55"
                       >
                         <span className="block text-[14px] font-semibold text-ink">{choice.label}</span>
+                        {choice.afford === false && (
+                          <span className="block text-[12.5px] text-alarm">Not enough cash</span>
+                        )}
                         {choice.detail && (
                           <span className="block text-[12.5px] text-ink-soft">{choice.detail}</span>
                         )}
@@ -218,7 +233,7 @@ function Chips({ chips }: { chips: EffectChip[] }) {
             c.good ? "border-good/40 bg-good-tint text-good" : "border-alarm/40 bg-alarm-tint text-alarm"
           }`}
         >
-          {c.label} {c.value}
+          {c.value ? `${c.label} ${c.value}` : c.label}
           <span className="sr-only">{c.good ? " (good)" : " (bad)"}</span>
         </span>
       ))}
@@ -262,7 +277,13 @@ function PersonCard({
             {circle
               ? circle.id === "family"
                 ? "Your family"
-                : "Your oldest friend"
+                : circle.id === "partner"
+                  ? life.partnerStage === "married"
+                    ? "Your husband or wife"
+                    : life.partnerStage === "together"
+                      ? "Your partner; you live together"
+                      : "Your partner; you are seeing each other"
+                  : "Your oldest friend"
               : (def?.title ?? (role ? roleLabel(state.careerId, role) : rows[0]?.tag))}
           </p>
         </div>

@@ -7,6 +7,7 @@ import {
   sharedRestBonus,
   usesSharedLifestyle,
 } from "./lifestyle";
+import { lifeEventsFor, type LifeNote } from "./lifeEvents";
 
 /**
  * YOUR NAME AND YOUR PEOPLE (owner, 29 Nov 2026)
@@ -34,8 +35,12 @@ import {
  * the Life tab (homes and invitations a good name opens).
  */
 
-export type CircleId = "family" | "friend";
-export const CIRCLE_IDS: readonly CircleId[] = ["family", "friend"];
+export type CircleId = "family" | "friend" | "partner";
+export const CIRCLE_IDS: readonly CircleId[] = ["family", "friend", "partner"];
+/** Where a message can come from: someone close, or the world. */
+export const SENDERS: readonly string[] = [...CIRCLE_IDS, "world"];
+export type PartnerStage = "dating" | "together" | "married";
+export const PARTNER_STAGES: readonly PartnerStage[] = ["dating", "together", "married"];
 
 export interface CirclePerson {
   id: CircleId;
@@ -46,6 +51,8 @@ export interface CirclePerson {
   lastTime: number;
   /** Set once they have said they miss you, so they say it once. */
   missed?: boolean;
+  /** The week they came into your life (a partner). */
+  since?: number;
 }
 
 export interface NameChange {
@@ -54,11 +61,22 @@ export interface NameChange {
   why: string;
 }
 
-/** What a reply to your family or friend does. */
+/** What a reply to a message in your life does. */
 export interface LifeReplyEffect {
   /** Closeness with the person who wrote. */
   closeness?: number;
   burnout?: number;
+  /** Money spent (negative). Refused without the cash. */
+  cash?: number;
+  /** Straight onto your name, with `why` in its log. */
+  name?: number;
+  why?: string;
+  /** Someone new: your partner, by name. */
+  join?: string;
+  /** Where you are with your partner now. */
+  stage?: PartnerStage;
+  /** Someone you have now met (a celebrity). */
+  meet?: string;
 }
 
 export interface LifeReply {
@@ -72,7 +90,10 @@ export interface LifeReply {
 export interface LifeMessage {
   id: string;
   week: number;
-  from: CircleId;
+  from: CircleId | "world";
+  /** For "world": who it is from, and a word for what it is. */
+  sender?: string;
+  tag?: string;
   body: string;
   read: boolean;
   choices: LifeReply[];
@@ -91,6 +112,10 @@ export interface LifeState {
   /** Homes, cars and comforts you own, for every career but the Physician,
       who keeps its own (lib/game/lifestyle.ts). Optional, added later. */
   owned?: string[];
+  /** With a partner: how far along. */
+  partnerStage?: PartnerStage;
+  /** Famous people you have met through your name. */
+  met?: string[];
 }
 
 const MESSAGES_MAX = 10;
@@ -99,7 +124,7 @@ const LOG_MAX = 12;
 /** How much of your name is your work; the rest is your people. */
 const WORK_SHARE = 0.75;
 /** Closeness lost in a week without time for someone. */
-const DRIFT: Record<CircleId, number> = { family: 1, friend: 2 };
+const DRIFT: Record<CircleId, number> = { family: 1, friend: 2, partner: 3 };
 /** Closeness gained per rest block. */
 const PER_REST = 4;
 const CLOSE = 70;
@@ -191,11 +216,14 @@ export function tickLife(s: RunState, alloc: Record<string, number | undefined>)
   /* And they get in touch on their own, every few weeks. */
   for (const p of life.circle) {
     const start = FIRST_MESSAGE[p.id];
-    if (s.week >= start && (s.week - start) % EVERY === 0) {
-      const pool = NOTES[p.id];
+    const pool = NOTES[p.id];
+    if (start !== undefined && pool && s.week >= start && (s.week - start) % EVERY === 0) {
       send(life, s.week, p, pool[Math.floor((s.week - start) / EVERY) % pool.length]);
     }
   }
+
+  /* A partner, invitations, holidays, your home (lib/game/lifeEvents.ts). */
+  for (const note of lifeEventsFor(s, life)) sendNote(life, s.week, note);
 
   /* Your home and comforts ease it too: more from each rest block, and some
      every week (lib/game/lifestyle.ts). */
@@ -233,9 +261,9 @@ interface Note {
 }
 
 const EVERY = 9;
-const FIRST_MESSAGE: Record<CircleId, number> = { family: 4, friend: 8 };
+const FIRST_MESSAGE: Partial<Record<CircleId, number>> = { family: 4, friend: 8 };
 
-const NOTES: Record<CircleId, Note[]> = {
+const NOTES: Partial<Record<CircleId, Note[]>> = {
   family: [
     {
       key: "lunch",
@@ -306,6 +334,14 @@ const MISSED: Record<CircleId, Note> = {
       { label: "Say you're just busy", reply: "All fine, just busy. You know how it is.", effect: { closeness: 2 } },
     ],
   },
+  partner: {
+    key: "missed",
+    body: "We live together and I haven't seen you awake in a week. This isn't working.",
+    choices: [
+      { label: "Take a day off together", reply: "Tomorrow. All of it. Yours.", effect: { closeness: 14, burnout: -3 } },
+      { label: "Promise it'll change", reply: "It'll change. I promise.", effect: { closeness: 3 } },
+    ],
+  },
   friend: {
     key: "missed",
     body: "Are you alive? Genuine question.",
@@ -328,6 +364,27 @@ function send(life: LifeState, week: number, p: CirclePerson, note: Note) {
   life.messages = [msg, ...(life.messages ?? [])].slice(0, MESSAGES_MAX);
 }
 
+/** Send one of part two's notes (lib/game/lifeEvents.ts). */
+function sendNote(life: LifeState, week: number, note: LifeNote) {
+  const who = note.from === "world" ? undefined : life.circle.find((p) => p.id === note.from);
+  if (note.from !== "world" && !who) return;
+  const msg: LifeMessage = {
+    id: `${note.from}-${note.key}-${week}`,
+    week,
+    from: note.from,
+    sender: note.sender,
+    tag: note.tag,
+    body: note.body.split("{name}").join(who?.name ?? ""),
+    read: false,
+    choices: note.choices.map((c) => ({ ...c, effect: { ...c.effect } })),
+  };
+  life.messages = [msg, ...(life.messages ?? [])].slice(0, MESSAGES_MAX);
+}
+
+/** Whether a reply can be afforded. */
+export const canAfford = (s: RunState, effect: LifeReplyEffect) =>
+  !effect.cash || effect.cash >= 0 || (s.r.cash ?? 0) >= -effect.cash;
+
 /**
  * Answer a message from your family or your friend: "messageId|choiceIndex".
  * Called by the engine's `runCommand` for every career.
@@ -339,10 +396,11 @@ export function answerLife(s: RunState, arg: string): void {
   if (!msg || msg.answered !== undefined) return;
   const index = Number(raw);
   const choice = msg.choices[index];
-  if (!choice) return;
+  if (!choice || !canAfford(s, choice.effect)) return;
   const life: LifeState = {
     ...s.life,
     circle: s.life.circle.map((p) => ({ ...p })),
+    log: [...s.life.log],
     messages: s.life.messages!.map((m) => (m.id === id ? { ...m, answered: index, read: true } : m)),
   };
   const who = life.circle.find((p) => p.id === msg.from);
@@ -355,6 +413,18 @@ export function answerLife(s: RunState, arg: string): void {
   }
   if (choice.effect.burnout && isFiniteNumber(s.r.burnout)) {
     s.r.burnout = Math.max(0, Math.min(100, s.r.burnout + choice.effect.burnout));
+  }
+  const e = choice.effect;
+  if (e.cash) s.r.cash += e.cash;
+  if (e.join && !life.circle.some((p) => p.id === "partner")) {
+    life.circle.push({ id: "partner", name: e.join, closeness: 60, lastTime: s.week, since: s.week });
+    life.partnerStage = "dating";
+  }
+  if (e.stage && life.circle.some((p) => p.id === "partner")) life.partnerStage = e.stage;
+  if (e.meet) life.met = [...new Set([...(life.met ?? []), e.meet])];
+  if (e.name) {
+    life.name = clamp(life.name + e.name);
+    life.log = [{ week: s.week, delta: e.name, why: e.why ?? "People heard about it." }, ...life.log].slice(0, LOG_MAX);
   }
   s.life = life;
 }
@@ -400,8 +470,11 @@ export function validLife(v: unknown): boolean {
         isStr(p.name) &&
         isFiniteNumber(p.closeness) &&
         isInt(p.lastTime) &&
-        (p.missed === undefined || typeof p.missed === "boolean"),
+        (p.missed === undefined || typeof p.missed === "boolean") &&
+        (p.since === undefined || isInt(p.since)),
     ) &&
+    (v.partnerStage === undefined || oneOf(v.partnerStage, PARTNER_STAGES)) &&
+    (v.met === undefined || every(v.met, isStr)) &&
     every(v.log, (e) => isObj(e) && isInt(e.week) && isFiniteNumber(e.delta) && isStr(e.why)) &&
     (v.messages === undefined ||
       every(
@@ -410,7 +483,9 @@ export function validLife(v: unknown): boolean {
           isObj(m) &&
           isStr(m.id) &&
           isInt(m.week) &&
-          oneOf(m.from, CIRCLE_IDS) &&
+          oneOf(m.from, SENDERS) &&
+          (m.sender === undefined || isStr(m.sender)) &&
+          (m.tag === undefined || isStr(m.tag)) &&
           isStr(m.body) &&
           typeof m.read === "boolean" &&
           every(
@@ -420,7 +495,13 @@ export function validLife(v: unknown): boolean {
               isStr(c.label) &&
               isStr(c.reply) &&
               isObj(c.effect) &&
-              Object.values(c.effect).every(isFiniteNumber),
+              Object.entries(c.effect).every(([k, x]) =>
+                k === "why" || k === "join" || k === "meet"
+                  ? isStr(x)
+                  : k === "stage"
+                    ? oneOf(x, PARTNER_STAGES)
+                    : isFiniteNumber(x),
+              ),
           ) &&
           (m.answered === undefined ||
             (isInt(m.answered) && m.answered >= 0 && m.answered < (m.choices as unknown[]).length)),

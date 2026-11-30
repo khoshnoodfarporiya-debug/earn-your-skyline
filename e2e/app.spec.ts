@@ -7098,6 +7098,35 @@ test.describe("guidance in every career", () => {
     expect(problems).toEqual([]);
   });
 
+  /** LIFE, PART TWO: your friend sets you up, and you can say yes. */
+  test("a friend can set you up, and a partner joins your people", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:autoplan:v1", "1"));
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    for (let i = 0; i < 12; i++) {
+      await commitButton(page).click();
+      await dismissReview(page);
+    }
+    await page.getByRole("button", { name: /open phone/i }).click();
+    const phone = page.getByRole("dialog");
+    await phone.getByRole("button", { name: /^Messages/ }).first().click();
+    const setup = phone.getByRole("listitem").filter({ hasText: /There's someone I think you'd like/ });
+    await expect(setup).toBeVisible();
+    const yes = setup.getByRole("button", { name: /^Go and meet/ });
+    await expect(yes).toContainText(/Start seeing \w+/);
+    await yes.click();
+    await expect(setup).toContainText("If this is a disaster I'm blaming you.");
+    await phone.getByRole("button", { name: /^Close phone$/ }).click();
+    await openFold(page, /^Your name and your people/);
+    await expect(page.getByRole("region", { name: "Your name and your people" })).toContainText("seeing each other");
+    expect(problems).toEqual([]);
+  });
+
   test("System follows the device's light or dark setting", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await page.goto("/");

@@ -616,10 +616,14 @@ screen at a time:
        career has Life, with homes (a rented room, then a first flat to a
        country estate), cars, comforts and collectibles, from the
        Physician's catalogue and art. `lib/game/lifestyle.ts`.
-     - [ ] **The Life tab, part two:** a partner, invented celebrities met
-       through your name, life events (a burglary, a wedding, a party at
-       your place), holidays. And art for "A flat of your own" (a building
-       icon stands in for now; prompt to add to VISUALS.md).
+     - [x] **The Life tab, part two** (branch `feature/life-part-two`): a
+       partner (set up by your friend; dating, living together, married),
+       invented celebrities, holidays, a party at a big home, burglaries.
+       `lib/game/lifeEvents.ts`.
+     - [ ] **Still to come for Life:** art for "A flat of your own" (a
+       building icon stands in); portraits for the partner and the invented
+       celebrities; home events for the Physician (its home lives in its own
+       state); children, and getting older, if the owner wants them.
      - [ ] **First translated languages.** Open question: which ones?
        (Suggested: Spanish, Portuguese, French, German.)
    - [x] **Unfinished careers locked as "Coming soon"** (branch
