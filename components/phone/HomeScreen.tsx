@@ -70,8 +70,11 @@ function waitingFor(state: RunState, apps: PhoneAppDef[]): Waiting[] {
   /* Your family's and friend's messages count too (lib/game/life.ts). */
   const life = lifeOf(state);
   const lifeRows = (life.messages ?? []).map((m) => ({
-    from: life.circle.find((p) => p.id === m.from)?.name ?? "Your family",
-    handle: `life-${m.from}`,
+    from:
+      m.from === "world"
+        ? (m.sender ?? "Someone")
+        : (life.circle.find((p) => p.id === m.from)?.name ?? "Your family"),
+    handle: m.from === "world" ? `life-world-${m.sender}` : `life-${m.from}`,
     body: m.body,
     read: m.read,
     open: m.answered === undefined,

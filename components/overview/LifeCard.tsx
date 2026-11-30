@@ -51,7 +51,18 @@ export function LifeCard({ state }: { state: RunState }) {
             {life.circle.map((p) => (
               <li key={p.id}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[14px] text-ink">{p.name}</p>
+                  <p className="text-[14px] text-ink">
+                    {p.name}
+                    {p.id === "partner" && (
+                      <span className="ml-1.5 text-[12.5px] text-ink-soft">
+                        {life.partnerStage === "married"
+                          ? "· married"
+                          : life.partnerStage === "together"
+                            ? "· you live together"
+                            : "· seeing each other"}
+                      </span>
+                    )}
+                  </p>
                   <p className="text-[12.5px] text-ink-soft">{closenessWord(p.closeness)}</p>
                 </div>
                 <div
@@ -66,6 +77,12 @@ export function LifeCard({ state }: { state: RunState }) {
               </li>
             ))}
           </ul>
+          {(life.met ?? []).length > 0 && (
+            <p className="text-[13px] leading-snug text-ink-soft">
+              <span className="t-label mr-1.5 text-ink-faint">People you&apos;ve met</span>
+              {(life.met ?? []).join(", ")}
+            </p>
+          )}
           <p className="text-[12.5px] leading-snug text-ink-faint">
             Every rest block is time with them. Close people ease your burnout; drifting apart adds to it.
           </p>

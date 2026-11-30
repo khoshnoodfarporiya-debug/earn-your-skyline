@@ -1,6 +1,7 @@
 import type { PostEffect } from "@/lib/game/medical/types";
 import type { LifeReplyEffect } from "@/lib/game/life";
 import { getCareer } from "@/lib/game/careers";
+import { money } from "@/lib/game/format";
 
 /**
  * WHAT A REPLY CHANGES, as small labels under each reply in Messages (owner,
@@ -46,6 +47,7 @@ function labelFor(careerId: string, key: string): string {
 
 const BAD_WHEN_UP = new Set(["scrutiny", "burnout"]);
 
+/* Labels with no number (a new partner, a wedding) leave `value` empty. */
 export function effectChips(careerId: string, effect: PostEffect): EffectChip[] {
   return Object.entries(effect)
     .filter(([, v]) => typeof v === "number" && Math.round(v) !== 0)
@@ -61,5 +63,11 @@ export function lifeChips(effect: LifeReplyEffect, who: string): EffectChip[] {
   const out: EffectChip[] = [];
   if (effect.closeness) out.push({ label: `Close to ${who}`, value: sign(effect.closeness), good: effect.closeness > 0 });
   if (effect.burnout) out.push({ label: "Burnout", value: sign(effect.burnout), good: effect.burnout < 0 });
+  if (effect.cash) out.push({ label: "Cash", value: `${effect.cash > 0 ? "+" : "−"}${money(Math.abs(effect.cash))}`, good: effect.cash > 0 });
+  if (effect.name) out.push({ label: "Your name", value: sign(effect.name), good: effect.name > 0 });
+  if (effect.join) out.push({ label: `Start seeing ${effect.join}`, value: "", good: true });
+  if (effect.stage === "together") out.push({ label: "Live together", value: "", good: true });
+  if (effect.stage === "married") out.push({ label: "Married", value: "", good: true });
+  if (effect.meet) out.push({ label: `Meet ${effect.meet}`, value: "", good: true });
   return out;
 }

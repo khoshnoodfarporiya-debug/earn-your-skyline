@@ -165,7 +165,8 @@ touched. Run the browser tests when you change a screen.
   people"); clearer conversations (branch `feature/conversations`,
   session-log entry "clearer conversations"); a Life tab in every career
   (branch `feature/life-tab`, session-log entry "a Life tab in every
-  career"). Not released yet.
+  career"); Life part two (branch `feature/life-part-two`, session-log
+  entry "life, part two"). Not released yet.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1886,4 +1887,50 @@ example, "similar but not that similar".
   "every career has a Life tab with homes to buy".
 - **Not done (part two):** a partner, invented celebrities, life events,
   holidays; art for the first flat.
+
+### 30 Nov 2026 — Claude (Claude Code): life, part two
+
+Branch `feature/life-part-two`, the sixth piece of the beta.17 batch. The
+owner said "Life part two": a partner, invented celebrities, life events,
+holidays.
+
+- **Everything arrives as a message** in the phone with replies that show
+  what they cost and change, so nothing happens to the player without a
+  choice. `lib/game/lifeEvents.ts` makes the week's notes; `life.ts` sends
+  them (`sendNote`) and `answerLife` applies the new effects: `cash`
+  (refused without the cash: `canAfford`; the reply is greyed out with "Not
+  enough cash"), `name` with a `why` for the log, `join` (a partner),
+  `stage` (dating → together → married), `meet` (a celebrity).
+- **A partner.** Single at week 12, then every 12 weeks, your friend offers
+  to set you up with someone (named from the seed). Saying yes adds them to
+  your people (closeness 60, drifts 3 a week, the most of anyone). From 8
+  weeks and closeness 75: "should we live together?"; from 20 weeks,
+  living together and closeness 85: a proposal, with a small wedding
+  ($12,000, name +2) or a big one ($45,000, name +6). Every 7 weeks a note
+  of their own (dinner, "I miss you", meeting their parents), and a "this
+  isn't working" if they drift below 30.
+- **Invented celebrities** (`CELEBRITIES`, eight, none real): with your name
+  at 65 or more, an invitation every 10 weeks from week 6; going is name +3,
+  burnout +2, and they join "People you've met" on the Life card.
+- **Holidays:** every 15 weeks from week 14, from your partner or your
+  friend: a week away ($3,500, burnout −14), a long weekend ($1,000, −6), or
+  not.
+- **At home** (the six shared-home careers): a party every 12 weeks from
+  week 9 with a home worth $400,000 or more and a name of 55+; a burglary at
+  2.5% a week with any home of your own, drawn from its own stream
+  (`seed ^ week * 0x2545f491`), so no other roll moves.
+- **On screen:** Messages shows world senders by name and tag
+  ("Invitation", "Your home"); new labels for cash, your name, "Start seeing
+  …", "Live together", "Married", "Meet …"; the person card says "Your
+  partner; you live together" and so on; the Life card shows the partner's
+  stage and the people you've met.
+- **Balance:** the bots never answer messages and never buy homes, so
+  nothing here reaches them; `scripts/cities.ts 12`: all contracts hold.
+- **Checks:** 19 engine checks walk the whole story (set up, dating, drift,
+  move in, proposal, a wedding refused without cash, invitations only with
+  a good name, holidays, the party needs a big home, burglaries with a home
+  and never without); browser test "a friend can set you up, and a partner
+  joins your people" (plays 12 weeks).
+- **Trap, again:** a test regex lost its backslash when a script wrote it
+  (`/^open\s*chef/` became `/^opens*chef/`). Fixed with the Edit tool.
 
