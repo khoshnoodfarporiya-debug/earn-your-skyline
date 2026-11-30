@@ -469,6 +469,131 @@ the Physician's cast portraits are, and map the names in
 registered for a handle; life messages use the handles `life-partner` and
 `life-world-<name>`).
 
+## Batches 6–10: the Physician and the Chef (the two open careers)
+
+Added 30 Nov 2026 after the testers said the game "misses being alive" and
+"a lot of images are missing". These are every picture the two open careers
+show today without one, in the order players meet them. **Do Batch 7 and
+Batch 8 first:** the Chef is the career new players are told to start with.
+
+**For every batch:** paste the [house style](#the-house-style) first,
+landscape 1536×1024 unless the batch says square, no readable text, no logos,
+no recognisable real people. Save into the folder each batch names.
+
+### Batch 6: Physician events (`art-source/visuals/events/`)
+
+**Upload as references:** `event-regulatory-inspection.png` and two of
+`art-source/visuals/careers/` Physician scenes.
+
+| File | The picture |
+|---|---|
+| `event-registrar-struggling-v1.png` | A young doctor at a ward desk at night, head in hands over a stack of notes, a senior colleague's hand on the desk beside them. |
+| `event-registrar-passed-v1.png` | The same young doctor in a corridor, holding a certificate envelope, a quiet smile; a senior consultant walking past, nodding. |
+| `event-registrar-fallout-v1.png` | An empty registrar's locker with the name tag removed, a coat still on the hook. Cool morning light. |
+| `event-coding-audit-v1.png` | A practice office after hours: an auditor's laptop open beside towers of patient files with coloured tabs, two coffee cups. |
+| `event-audit-clean-v1.png` | The same office in the morning, files neatly stacked and closed, sunlight on the desk, a closed laptop. |
+| `event-insurer-clawback-v1.png` | A formal letter (blurred) on a desk beside a calculator and a cold coffee, a doctor's hand flat on the page. |
+| `event-investor-meeting-v1.png` | A glass meeting room: a sharply dressed investor with a tablet of charts facing a doctor in scrubs across a long table. |
+| `event-investor-numbers-v1.png` | Close on a printed spreadsheet with highlighted rows (illegible), a pen circling one line, the investor's watch in frame. |
+| `event-chair-invitation-v1.png` | A wood-panelled committee room before a meeting: empty chairs around a long table, name cards (blank), water glasses. |
+| `event-chair-appointed-v1.png` | A doctor shaking hands with an older professor in a university corridor, a portrait gallery of past chairs on the wall behind. |
+| `event-chair-lost-v1.png` | A doctor alone in a car park at dusk, phone in hand, looking up at a lit university building. |
+| `event-chair-rematch-v1.png` | Two doctors of the same age talking quietly by a hospital window, one handing the other a folder. |
+| `event-burnout-wall-v1.png` | A doctor sitting on the floor of a supply room, back against the shelves, white coat still on, eyes closed. |
+| `event-consultant-approach-v1.png` | A senior consultant leaning in a doorway of a small clinic office, arms folded, smiling, as if offering something. |
+| `event-flu-surge-v1.png` | A packed waiting room in winter: coats, scarves, tissues, a queue at the desk, rain on the windows. |
+
+### Batch 7: Chef events (`art-source/visuals/events/`)
+
+**Upload as references:** `art-source/visuals/careers/chef-dinner-service-v1.png`
+and `chef-larder-fresh-v1.png`.
+
+| File | The picture |
+|---|---|
+| `event-chef-supplier-cash-v1.png` | A supplier at the kitchen back door at dawn, crates on a trolley, holding out an invoice; the chef in whites, arms folded. |
+| `event-chef-walkout-v1.png` | A sous chef's jacket hung over the pass mid-service, tickets still on the rail, the line busy and out of focus behind. |
+| `event-chef-glut-v1.png` | A covered market stall overflowing with beautiful produce at half-light, hand-written price boards (illegible) slashed. |
+| `event-chef-shortage-v1.png` | An empty walk-in shelf with one lonely crate, a chef staring at it with a phone to their ear. |
+| `event-chef-breakdown-v1.png` | A commercial oven with its door open and a technician's toolbag on the floor, smoke curling, a chef in the background. |
+| `event-chef-big-booking-v1.png` | A dining room laid as one long table for a hundred, napkins folded, before anybody arrives. Evening light. |
+| `event-chef-illness-v1.png` | A cook at home on a sofa under a blanket, phone in hand, chef's whites hanging on the door behind. |
+| `event-chef-inspection-v1.png` | A health inspector with a clipboard and torch checking under a steel prep bench while the chef watches. |
+| `event-chef-festival-v1.png` | A street food festival at dusk: rows of lit stalls, crowds, smoke from grills, the chef's own stall in the foreground. |
+| `event-chef-seasonal-v1.png` | First asparagus or wild mushrooms in a wooden box on a steel bench, morning light, a chef's hands lifting one. |
+| `event-chef-influencer-v1.png` | A diner photographing a plate with a ring light at a table, other diners glancing over, the kitchen visible behind. |
+| `event-chef-celebrity-v1.png` | A reserved corner table set with extra care, a "reserved" card (blank), the maître d' adjusting a glass. |
+| `event-chef-power-cut-v1.png` | A dark kitchen lit by head torches and candles, a generator cable running through the back door. |
+| `event-chef-allergy-v1.png` | A worried server at the pass holding a returned plate, the chef reading an allergy card (illegible) under the heat lamp. |
+| `event-chef-rival-promo-v1.png` | A rival bistro across the street with a bright sale board (illegible) and a queue, seen from the chef's own window. |
+| `event-chef-private-dinner-v1.png` | Candlelit private dining room, one long table mid-service, servers carrying plates in a line. |
+
+### Batch 8: Chef dishes (`art-source/visuals/dishes/`) — square 1024×1024
+
+Overhead or 45° plated food on a dark stone or wood table, warm side light,
+one plate per image, no hands, no text. These show on the Menu screen.
+
+`dish-soup-v1.png` (soup of the day, rustic bowl) ·
+`dish-bread-v1.png` (house bread and butter) ·
+`dish-roast-chicken-v1.png` (roast chicken, root vegetables) ·
+`dish-tomato-salad-v1.png` (tomato salad, herbs) ·
+`dish-pasta-v1.png` (hand-rolled pasta, butter and herbs) ·
+`dish-fish-meuniere-v1.png` (white fish meunière) ·
+`dish-steak-v1.png` (dry-aged rib, jus) ·
+`dish-shellfish-plate-v1.png` (shellfish, cream and cider) ·
+`dish-lamb-spring-v1.png` (spring lamb, first greens) ·
+`dish-chocolate-tart-v1.png` (chocolate tart, cream) ·
+`dish-truffle-pasta-v1.png` (truffle pasta) ·
+`dish-tasting-course-v1.png` (one small precise tasting-menu plate) ·
+`dish-langoustine-v1.png` (langoustines, grilled) ·
+`dish-aged-rib-v1.png` (aged beef, bone marrow butter) ·
+`dish-souffle-v1.png` (a risen soufflé) ·
+`dish-caviar-v1.png` (caviar service, mother-of-pearl spoon) ·
+`dish-counter-course-v1.png` (a plate being finished at a chef's counter).
+
+### Batch 9: Chef kitchen and people (`art-source/visuals/careers/`)
+
+Kitchen equipment, one per image, in a real working kitchen:
+`chef-equip-range-v1.png` (six-burner range, pans going) ·
+`chef-equip-prep-station-v1.png` ·
+`chef-equip-dishwasher-v1.png` (pass-through dishwasher, steam) ·
+`chef-equip-cold-room-v1.png` (walk-in cold room, crates) ·
+`chef-equip-deck-oven-v1.png` (bread coming out) ·
+`chef-equip-blast-chiller-v1.png` ·
+`chef-equip-pastry-section-v1.png` (marble, mixer) ·
+`chef-equip-wine-store-v1.png` (racks of bottles) ·
+`chef-equip-counter-v1.png` (eight stools facing the pass) ·
+`chef-equip-porcelain-v1.png` (hand-thrown plates, stemware) ·
+`chef-equip-private-room-v1.png` (a small private dining room).
+
+The brigade, one person each, square 1024×1024 portraits in whites at their
+station: `chef-staff-commis-v1.png`, `chef-staff-partie-v1.png`,
+`chef-staff-sous-v1.png`, `chef-staff-front-v1.png`,
+`chef-staff-pastry-v1.png`, `chef-staff-porter-v1.png`,
+`chef-staff-sommelier-v1.png`, `chef-staff-manager-v1.png`.
+
+The suppliers, one scene each: `chef-supplier-market-v1.png` (the covered
+market), `chef-supplier-wholesale-v1.png` (pallets in a warehouse),
+`chef-supplier-farm-v1.png` (a farm gate at dawn),
+`chef-supplier-dayboat-v1.png` (a small boat landing fish),
+`chef-supplier-premium-v1.png` (a refrigerated van with a discreet livery,
+no logo), `chef-supplier-emergency-v1.png` (a cash-and-carry at night).
+
+### Batch 10: Chef faces (`art-source/visuals/characters/cast/`) — square
+
+The five critics in `lib/game/careers/critics.ts` and the Chef's old mentor,
+invented people, editorial portraits: `chef-critic-arnaud-v1.png`
+(Pascale Arnaud, fifties, sharp), `chef-critic-gallo-v1.png` (Ines Gallo,
+thirties), `chef-critic-rowntree-v1.png` (Tom Rowntree, sixties, tweed),
+`chef-critic-halasz-v1.png` (Margit Halász, forties),
+`chef-critic-fenn-v1.png` (Ola Fenn, thirties, food writer),
+`chef-renard-v1.png` (Chef Renard, seventies, retired chef, kind eyes).
+
+**For the coding AI:** register each file in `scripts/build-purchase-art.ts`
+and run `npm run build:art`; events go in `EVENT_VISUALS`
+(`lib/ui/visuals.ts`) keyed by the event id in the tables above (the ids are
+in `lib/game/careers/doctor.ts` and `chefEvents.ts`); dishes and equipment
+in `PURCHASE_ART` / the Menu screen; portraits in `components/ui/Avatar.tsx`.
+
 ## Later batches (not written yet)
 
 These are real gaps, but each needs scoping before prompts are written. Ask

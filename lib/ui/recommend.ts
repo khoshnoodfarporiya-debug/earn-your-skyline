@@ -227,13 +227,13 @@ export function planChoices(
     {
       kind: "earn",
       label: label("earn"),
-      reason: "Everything into the work that pays this week.",
+      reason: tr("Everything into the work that pays this week."),
       alloc: spread(career, state, plans.earn(state, has), budget),
     },
     {
       kind: "grow",
       label: label("grow"),
-      reason: "Less money now, more to work with later.",
+      reason: tr("Less money now, more to work with later."),
       alloc: spread(career, state, plans.grow(state, has), budget),
     },
     {
@@ -241,7 +241,7 @@ export function planChoices(
       label: label("rest"),
       reason:
         burnout >= 40
-          ? `Three blocks of rest. Burnout is ${burnout} and only rest brings it down.`
+          ? tr("Three blocks of rest. Burnout is {burnout} and only rest brings it down.", { burnout })
           : "A lighter week: three blocks of rest, and the essentials.",
       alloc: spread(career, state, plans.rest(state, has), budget),
     },
@@ -250,7 +250,7 @@ export function planChoices(
   let pick: PlanKind = "steady";
   if (burnout >= REST_AT) {
     pick = "rest";
-    all[3].reason = `Burnout is ${burnout}. Rest now, before it starts to cost you.`;
+    all[3].reason = tr("Burnout is {burnout}. Rest now, before it starts to cost you.", { burnout });
   } else if (state.r.cash < 0 || (burn > 0 && state.r.cash < burn * 3)) {
     pick = "earn";
     all[1].reason =

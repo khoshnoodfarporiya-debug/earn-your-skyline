@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -58,7 +59,7 @@ export function MarketApp({
     <div>
       <AppHeader
         app="market"
-        title="Your suppliers"
+        title={tr("Your suppliers")}
         blurb="Cheaper food arrives with less life in it. Keeping an account warm buys a better price and a van that turns up."
         stats={[
           { label: "In the larder", value: `${stock} covers` },
@@ -81,8 +82,8 @@ export function MarketApp({
         }`}
       >
         {short > 0
-          ? `You are ${short} covers short of a full week in the ${room.label.toLowerCase()}.`
-          : `Enough in the larder to fill the ${room.label.toLowerCase()} for a week.`}
+          ? tr("You are {short} covers short of a full week in the {v1}.", { short: short, v1: room.label.toLowerCase() })
+          : tr("Enough in the larder to fill the {v0} for a week.", { v0: room.label.toLowerCase() })}
       </p>
 
       <ul className="divide-y divide-rule/40">
@@ -94,7 +95,7 @@ export function MarketApp({
             <li key={sup.id} className="px-4 py-3.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[14.5px] font-semibold text-ink">
-                  {sup.label}
+                  {trx(sup.label)}
                 </span>
                 {!shut && (
                   <span
@@ -106,12 +107,12 @@ export function MarketApp({
                           : "bg-alarm-tint text-alarm"
                     }`}
                   >
-                    {Math.round(odds * 100)}% arrive
+                    {Math.round(odds * 100)}{tr("% arrive")}
                   </span>
                 )}
               </div>
               <p className="mt-0.5 text-[12.5px] leading-snug text-ink-faint">
-                {sup.blurb}
+                {trx(sup.blurb)}
               </p>
 
               {shut ? (
@@ -123,7 +124,7 @@ export function MarketApp({
                   {/* Standing, as a thing you can watch fill up. */}
                   <div className="mt-2.5 flex items-center gap-2">
                     <span className="sign shrink-0 text-[10.5px] text-ink-faint">
-                      Standing
+                      {tr("Standing")}
                     </span>
                     {/*
                       A real meter, not a decorated div. The role earns two
@@ -138,7 +139,7 @@ export function MarketApp({
                       aria-valuenow={Math.round(standing)}
                       aria-valuemin={0}
                       aria-valuemax={100}
-                      aria-label={`Standing with ${sup.label}`}
+                      aria-label={tr("Standing with {label}", { label: sup.label })}
                       className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-rule-soft"
                     >
                       <span
@@ -184,22 +185,22 @@ export function MarketApp({
                           >
                             <span className="min-w-0">
                               <span className="block text-[13px] font-medium text-ink">
-                                {pr.label}
+                                {trx(pr.label)}
                               </span>
                               <span className="block text-[11.5px] leading-snug text-ink-faint">
-                                {pr.covers} covers · {life} week
-                                {life === 1 ? "" : "s"} of life
+                                {pr.covers} {tr("covers ·")} {life} {tr("week")}
+                                {life === 1 ? "" : "s"} {tr("of life")}
                                 {tooSmall
-                                  ? ` · under their ${money(sup.minimum)} minimum`
+                                  ? tr(" · under their {v0} minimum", { v0: money(sup.minimum) })
                                   : ""}
                                 {!tooSmall && tooDear
-                                  ? ` · you have ${money(state.r.cash)}`
+                                  ? tr(" · you have {v0}", { v0: money(state.r.cash) })
                                   : ""}
                                 {/* Which crate actually solves the shortfall,
                                     said on the crate rather than left as
                                     arithmetic for the player. */}
                                 {!off && short > 0 && pr.covers >= short
-                                  ? " · fills the week"
+                                  ? tr(" · fills the week")
                                   : ""}
                               </span>
                             </span>
@@ -219,8 +220,7 @@ export function MarketApp({
       </ul>
 
       <p className="px-4 py-4 text-center text-[12.5px] leading-relaxed text-ink-faint">
-        Orders land in the larder at once — or do not, if the van fails. What
-        you own and what dies next week is on the Larder screen.
+        {tr("Orders land in the larder at once — or do not, if the van fails. What you own and what dies next week is on the Larder screen.")}
       </p>
     </div>
   );

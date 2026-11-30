@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type {
   CareerDef,
   GameEventDef,
@@ -67,7 +68,7 @@ export function startRun(
     log: [
       {
         week: 1,
-        text: `Week 1. ${career.tagline}`,
+        text: tr("Week 1. {tagline}", { tagline: tr(career.tagline) }),
         tone: "neutral",
       },
     ],
@@ -350,7 +351,7 @@ export function advanceWeek(
   const ledger = career.resolveWeek(s, rng);
   if (actionCash > 0) {
     ledger.unshift({
-      label: "Week's outlay",
+      label: tr("Week's outlay"),
       amount: -actionCash,
       kind: "expense",
     });
@@ -363,7 +364,7 @@ export function advanceWeek(
     const living = sharedUpkeep(s);
     if (living > 0) {
       s.r.cash -= living;
-      ledger.push({ label: "Your home and comforts", amount: -living, kind: "expense" });
+      ledger.push({ label: tr("Your home and comforts"), amount: -living, kind: "expense" });
     }
   }
 

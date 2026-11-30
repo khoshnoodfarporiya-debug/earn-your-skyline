@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 import type { KitchenState } from "./kitchen";
 import type { StandingId } from "./standing";
@@ -378,7 +379,7 @@ export function resolveComplaint(
         moves.push({
           id: "consistency",
           delta: -0.8,
-          why: "Apologised for something that did not happen",
+          why: tr("Apologised for something that did not happen"),
         });
         note =
           "You apologised for something your kitchen did not do. It ended the argument and your brigade noticed.";
@@ -396,7 +397,7 @@ export function resolveComplaint(
         moves.push({
           id: complaint.about,
           delta: 1.4 * promptness,
-          why: "Put right a fair complaint, publicly and at your own cost",
+          why: tr("Put right a fair complaint, publicly and at your own cost"),
         });
         note = `You refunded them and offered a table. It cost ${spent} and it ended there.`;
       } else if (!complaint.accurate) {
@@ -404,7 +405,7 @@ export function resolveComplaint(
         moves.push({
           id: "value",
           delta: -0.9,
-          why: "Paid off a complaint that was not true",
+          why: tr("Paid off a complaint that was not true"),
         });
         note =
           "You paid. Since nothing had actually gone wrong, the story became that you pay when pushed.";
@@ -428,7 +429,7 @@ export function resolveComplaint(
         spent: 0,
         sentiment,
         followers: 0,
-        moves: skill >= 0.6 ? [] : [{ id: "service", delta: -0.5, why: "Said you would look into it and did not" }],
+        moves: skill >= 0.6 ? [] : [{ id: "service", delta: -0.5, why: tr("Said you would look into it and did not") }],
         note,
         closed: false,
       };
@@ -441,7 +442,7 @@ export function resolveComplaint(
         moves.push({
           id: complaint.about,
           delta: worth * 0.4,
-          why: "Answered an unfair complaint with the facts",
+          why: tr("Answered an unfair complaint with the facts"),
         });
         note =
           believed > 0.5
@@ -452,7 +453,7 @@ export function resolveComplaint(
         moves.push({
           id: complaint.about,
           delta: -1.1,
-          why: "Explained away something that had genuinely gone wrong",
+          why: tr("Explained away something that had genuinely gone wrong"),
         });
         note =
           "You explained. Every sentence of it was true and all of it read as an excuse.";
@@ -470,7 +471,7 @@ export function resolveComplaint(
         moves.push({
           id: complaint.about,
           delta: -1.8 * loud,
-          why: "Let a complaint people were watching go unanswered",
+          why: tr("Let a complaint people were watching go unanswered"),
         });
         note =
           "You said nothing. It was shared for a week and the silence became the story.";
@@ -486,7 +487,7 @@ export function resolveComplaint(
         moves.push({
           id: complaint.about,
           delta: worth * 0.3,
-          why: "Stood behind the brigade over a complaint that was false",
+          why: tr("Stood behind the brigade over a complaint that was false"),
         });
         note =
           believed > 0.5
@@ -499,12 +500,12 @@ export function resolveComplaint(
           {
             id: complaint.about,
             delta: -2.6 * loud,
-            why: "Publicly denied something that had actually happened",
+            why: tr("Publicly denied something that had actually happened"),
           },
           {
             id: "consistency",
             delta: -0.9,
-            why: "Denied a fair complaint",
+            why: tr("Denied a fair complaint"),
           },
         );
         note =

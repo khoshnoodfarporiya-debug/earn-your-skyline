@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import {
@@ -48,7 +49,7 @@ export function RollApp({
     <div>
       <AppHeader
         app="roll"
-        title="The roll"
+        title={tr("The roll")}
         blurb="Who is admitted, and who is looking for a seat. A practice that is winning things gets its calls returned; one that is not, does not."
         stats={[
           {
@@ -82,33 +83,33 @@ export function RollApp({
             <li key={r.id} className="px-4 py-3.5">
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[14.5px] font-semibold text-ink">
-                  {r.label}
+                  {trx(r.label)}
                 </span>
                 <span className="num shrink-0 text-[11.5px] text-ink-faint">
-                  {money(salary)}/wk
+                  {money(salary)}{tr("/wk")}
                 </span>
               </div>
               <p className="mt-0.5 text-[12.5px] leading-snug text-ink-faint">
-                {r.blurb}
+                {trx(r.blurb)}
               </p>
 
               <div className="mt-2 flex flex-wrap gap-1.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-good-tint px-2 py-0.5 text-[11.5px] text-good">
-                  <span className="num">+{r.hours}h</span> into the files
+                  <span className="num">+{r.hours}h</span> {tr("into the files")}
                 </span>
                 {r.weight > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-clinical-tint px-2 py-0.5 text-[11.5px] text-clinical">
                     <span className="num">
                       +{Math.round(r.weight * 100)}
                     </span>{" "}
-                    on every set of odds
+                    {tr("on every set of odds")}
                   </span>
                 )}
                 {/* The clerk's real job, stated where the hiring decision is
                     made rather than discovered three adjournments later. */}
                 {r.id === "clerk" && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-caution-tint px-2 py-0.5 text-[11.5px] text-caution">
-                    Hearings stop moving
+                    {tr("Hearings stop moving")}
                   </span>
                 )}
               </div>
@@ -121,17 +122,16 @@ export function RollApp({
                   onSpend={() => dispatch("hireLegal", r.id)}
                   className="btn btn-secondary"
                 >
-                  Take them on · {money(hireCost)}
+                  {tr("Take them on ·")} {money(hireCost)}
                 </SpendButton>
                 {noRoom ? (
                   <span className="text-[12px] text-ink-faint">
-                    {chambersOf(p).label} seats {chambersSeats(p)} and is full.
-                    The firm has to move before it can grow.
+                    {trx(chambersOf(p).label)} {tr("seats")} {chambersSeats(p)} {tr("and is full. The firm has to move before it can grow.")}
                   </span>
                 ) : (
                   tooDear && (
                     <span className="text-[12px] text-ink-faint">
-                      You have {money(state.r.cash)}.
+                      {tr("You have")} {money(state.r.cash)}.
                     </span>
                   )
                 )}
@@ -142,8 +142,7 @@ export function RollApp({
       </ul>
 
       <p className="px-4 py-4 text-center text-[12.5px] leading-relaxed text-ink-faint">
-        Whoever you take on appears on the Firm screen, and their salary falls
-        due every week whether or not anything has settled.
+        {tr("Whoever you take on appears on the Firm screen, and their salary falls due every week whether or not anything has settled.")}
       </p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { screenOf, sectionOf, type ScreenId } from "@/lib/ui/navigation";
@@ -121,8 +122,8 @@ export function ChefScreens({
           where it is itself rather than borrowing a component that would be
           null for it. */}
       <ScreenTitle
-        kicker={sectionOf(screen, state.careerId).label}
-        title={def.label}
+        kicker={trx(sectionOf(screen, state.careerId).label)}
+        title={trx(def.label)}
         purpose={def.purpose}
       />
       {body}
@@ -159,22 +160,22 @@ function RoomScreen({
         art={premisesArt(k.premises)}
         kicker={city.name}
         title={`${room.label}, ${city.name}`}
-        note={room.blurb}
+        note={trx(room.blurb)}
         tone="live"
         /* The first image on the screen and above the fold on every width, so
            it is the one thing here that must not be lazy. */
         priority
       >
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-          <Stat label="Seats a service" value={`${Math.round(room.capacity / 2)}`} />
-          <Stat label="Room capacity" value={`${room.capacity} covers`} />
-          <Stat label="Spend a head" value={money(spendPerHead(k))} />
-          <Stat label="Rent" value={`${money(rent(k))}/wk`} />
+          <Stat label={tr("Seats a service")} value={`${Math.round(room.capacity / 2)}`} />
+          <Stat label={tr("Room capacity")} value={`${room.capacity} covers`} />
+          <Stat label={tr("Spend a head")} value={money(spendPerHead(k))} />
+          <Stat label={tr("Rent")} value={`${money(rent(k))}/wk`} />
         </dl>
         {/* What the city is doing to those figures, since the player chose it
             once at week one and will not otherwise be reminded. */}
         <p className="mt-3 border-t border-rule-soft pt-3 text-xs text-ink-faint">
-          {city.name} — {city.blurb}
+          {city.name} — {trx(city.blurb)}
         </p>
       </ChefScene>
 
@@ -183,16 +184,14 @@ function RoomScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="kit-h" className="text-sm font-semibold text-ink">
-          What is installed
+          {tr("What is installed")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
           {installed.length === 0
-            ? "Nothing but the room and what you carry in."
-            : `${money(kitUpkeep(k))} a week in power and servicing, running whether you cook or not.${
-                extraShelfLife(k) > 0
+            ? tr("Nothing but the room and what you carry in.")
+            : tr("{v0} a week in power and servicing, running whether you cook or not.{v1}", { v0: money(kitUpkeep(k)), v1: extraShelfLife(k) > 0
                   ? ` Everything in the larder keeps ${extraShelfLife(k)} week${extraShelfLife(k) === 1 ? "" : "s"} longer than it would bare.`
-                  : ""
-              }`}
+                  : "" })}
         </p>
         {installed.length > 0 && (
           <ul className="mt-3 space-y-2">
@@ -201,12 +200,12 @@ function RoomScreen({
                 key={x.id}
                 className="flex flex-wrap items-baseline justify-between gap-x-3 rounded border border-rule-soft px-3 py-2 text-xs"
               >
-                <span className="font-medium text-ink">{x.label}</span>
+                <span className="font-medium text-ink">{trx(x.label)}</span>
                 <span className="text-ink-faint">
                   {kitEffects(x).join(" · ") || "—"}
                 </span>
                 <span className="w-full text-ink-faint">
-                  {money(Math.round(x.upkeep * capitalIndex(k)))}/wk upkeep
+                  {money(Math.round(x.upkeep * capitalIndex(k)))}{tr("/wk upkeep")}
                 </span>
               </li>
             ))}
@@ -215,8 +214,8 @@ function RoomScreen({
       </section>
 
       <Shelf
-        title="Fit out the kitchen"
-        note="Refrigeration is the only thing you can buy that changes how long food lasts."
+        title={tr("Fit out the kitchen")}
+        note={tr("Refrigeration is the only thing you can buy that changes how long food lasts.")}
         items={KITCHEN_KIT.filter((x) => !(k.equipment ?? []).includes(x.id)).map(
           (x) => {
             /* Bought, installed and run in this city's money — the same
@@ -230,7 +229,7 @@ function RoomScreen({
               price,
               meta: [`${money(upkeep)}/wk`, ...kitEffects(x)].join(" · "),
               disabled: state.r.cash < price,
-              why: `Costs ${money(price)} and you have ${money(state.r.cash)}.`,
+              why: tr("Costs {v0} and you have {v1}.", { v0: money(price), v1: money(state.r.cash) }),
             };
           },
         )}
@@ -239,8 +238,8 @@ function RoomScreen({
       />
 
       <Shelf
-        title="Premises"
-        note="A bigger room seats more and costs more every week, open or shut."
+        title={tr("Premises")}
+        note={tr("A bigger room seats more and costs more every week, open or shut.")}
         items={PREMISES.filter((p) => p.id !== k.premises).map((p) => {
           /* Priced, rented and billed in this city's money, like the room you
              are standing in. */
@@ -252,7 +251,7 @@ function RoomScreen({
             price,
             meta: `${money(Math.round(p.rent * city.rent))}/wk rent · ${p.capacity} covers · ${money(p.spend * city.spend)} a head`,
             disabled: state.r.cash < price,
-            why: `Costs ${money(price)} and you have ${money(state.r.cash)}.`,
+            why: tr("Costs {v0} and you have {v1}.", { v0: money(price), v1: money(state.r.cash) }),
             art: premisesArt(p.id),
           };
         })}
@@ -323,29 +322,29 @@ function LarderScreen({
       {scene && (
         <ChefScene
           art={scene.art}
-          kicker={scene.state === "expiring" ? "Going over" : "In good order"}
+          kicker={scene.state === "expiring" ? tr("Going over") : tr("In good order")}
           title={
             scene.state === "expiring"
-              ? `${doomed} covers to use this week`
-              : `${covers} covers, all with time on them`
+              ? tr("{doomed} covers to use this week", { doomed: doomed })
+              : tr("{covers} covers, all with time on them", { covers: covers })
           }
           note={
             scene.state === "expiring"
-              ? "Cook it, sell it cheap, or pay for it twice — once in the bin and again in the reviews."
-              : "Nothing is close to its life. This is when to open the busiest service you can staff."
+              ? tr("Cook it, sell it cheap, or pay for it twice — once in the bin and again in the reviews.")
+              : tr("Nothing is close to its life. This is when to open the busiest service you can staff.")
           }
           tone={scene.state === "expiring" ? "warning" : "quiet"}
           priority
         >
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
-            <Stat label="Covers in stock" value={`${covers}`} />
+            <Stat label={tr("Covers in stock")} value={`${covers}`} />
             <Stat
-              label="Dies this week"
+              label={tr("Dies this week")}
               value={doomed > 0 ? `${doomed} covers` : "None"}
               tone={doomed > 0 ? "bad" : "good"}
             />
             <Stat
-              label="Room seats"
+              label={tr("Room seats")}
               value={`${Math.round(room.capacity / 2)} a service`}
             />
           </dl>
@@ -357,16 +356,15 @@ function LarderScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="larder-h" className="text-sm font-semibold text-ink">
-          The larder
+          {tr("The larder")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Served oldest first. Anything past its life is written off — you paid
-          for it and nobody ate it.
+          {tr("Served oldest first. Anything past its life is written off — you paid for it and nobody ate it.")}
         </p>
 
         {k.larder.length === 0 ? (
           <p className="mt-3 rounded border border-dashed border-rule px-3 py-4 text-center text-xs text-ink-faint">
-            Empty. You cannot open a service without food.
+            {tr("Empty. You cannot open a service without food.")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -385,7 +383,7 @@ function LarderScreen({
                     className="flex items-center justify-between gap-3 rounded border border-rule-soft px-3 py-2 text-xs"
                   >
                     <span className="text-ink">{p?.label ?? lot.produce}</span>
-                    <span className="text-ink-faint">{lot.left} covers</span>
+                    <span className="text-ink-faint">{lot.left} {tr("covers")}</span>
                     <span
                       className={
                         life <= 0
@@ -396,10 +394,10 @@ function LarderScreen({
                       }
                     >
                       {life <= 0
-                        ? "Goes in the bin"
+                        ? tr("Goes in the bin")
                         : life === 1
-                          ? "Last week"
-                          : `${life} weeks left`}
+                          ? tr("Last week")
+                          : tr("{life} weeks left", { life: life })}
                     </span>
                     <span className="w-24 shrink-0">
                       <span className="block h-1.5 rounded-full bg-rule">
@@ -409,7 +407,7 @@ function LarderScreen({
                         />
                       </span>
                       <span className="sr-only">
-                        {Math.round(fresh * 100)}% fresh
+                        {Math.round(fresh * 100)}{tr("% fresh")}
                       </span>
                     </span>
                   </li>
@@ -418,8 +416,7 @@ function LarderScreen({
           </ul>
         )}
         <p className="mt-3 text-xs text-ink-faint">
-          {covers} covers in stock · room seats {Math.round(room.capacity / 2)} a
-          service
+          {covers} {tr("covers in stock · room seats")} {Math.round(room.capacity / 2)} {tr("a service")}
         </p>
       </section>
 
@@ -446,24 +443,22 @@ function LarderScreen({
           <ChefThumb art={SUPPLIER_ART} className="hidden w-28 shrink-0 sm:block" />
           <div className="min-w-0 flex-1">
             <h2 id="order-h" className="text-sm font-semibold text-ink">
-              Order produce
+              {tr("Order produce")}
             </h2>
             <p className="mt-1 text-xs text-ink-faint">
-              Your suppliers are on the phone, under Market. Cheaper food
-              arrives with less life in it; a warm account gets a better price
-              and a van that turns up.
+              {tr("Your suppliers are on the phone, under Market. Cheaper food arrives with less life in it; a warm account gets a better price and a van that turns up.")}
             </p>
             <p className="mt-2 text-xs text-ink">
-              {covers} covers in stock
-              {doomed > 0 ? ` · ${doomed} die next week` : ""} ·{" "}
-              {money(state.r.cash)} in hand
+              {covers} {tr("covers in stock")}
+              {doomed > 0 ? tr(" · {doomed} die next week", { doomed: doomed }) : ""} ·{" "}
+              {money(state.r.cash)} {tr("in hand")}
             </p>
             <button
               type="button"
               onClick={() => onCall("market")}
               className="btn btn-sm btn-secondary mt-3"
             >
-              Call your suppliers
+              {tr("Call your suppliers")}
             </button>
           </div>
         </div>
@@ -544,21 +539,21 @@ function PassScreen({
       {ran && ranLine && (
         <ChefScene
           art={serviceArt(ran.id)}
-          kicker="Last service"
-          title={`${ran.label} — ${ranLine.served} covers`}
+          kicker={tr("Last service")}
+          title={tr("{label} — {served} covers", { label: ran.label, served: ranLine.served })}
           note={ranLine.binding}
           tone="live"
           priority
         >
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-            <Stat label="Wanted a table" value={`${ranLine.wanted}`} />
+            <Stat label={tr("Wanted a table")} value={`${ranLine.wanted}`} />
             <Stat
-              label="Turned away"
+              label={tr("Turned away")}
               value={`${ranLine.turnedAway}`}
               tone={ranLine.turnedAway > 0 ? "bad" : "good"}
             />
-            <Stat label="Plate quality" value={`${Math.round(ranLine.quality)}`} />
-            <Stat label="Takings" value={money(ranLine.revenue)} />
+            <Stat label={tr("Plate quality")} value={`${Math.round(ranLine.quality)}`} />
+            <Stat label={tr("Takings")} value={money(ranLine.revenue)} />
           </dl>
         </ChefScene>
       )}
@@ -573,11 +568,10 @@ function PassScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="book-h" className="text-sm font-semibold text-ink">
-          The book
+          {tr("The book")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          How much of the room you sell before the night — and therefore how
-          much of next week you can order for with confidence.
+          {tr("How much of the room you sell before the night — and therefore how much of next week you can order for with confidence.")}
         </p>
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {BOOKING_POLICIES.map((pol) => {
@@ -594,16 +588,16 @@ function PassScreen({
                       : "border-rule-soft text-ink-faint hover:border-clinical/70 hover:text-ink"
                   }`}
                 >
-                  <span className="block font-medium text-ink">{pol.label}</span>
-                  <span className="mt-0.5 block">{pol.blurb}</span>
+                  <span className="block font-medium text-ink">{trx(pol.label)}</span>
+                  <span className="mt-0.5 block">{trx(pol.blurb)}</span>
                   <span className="mt-1 block text-ink-faint">
                     {pol.book === 0
-                      ? "No reservations"
-                      : `Books ${Math.round(pol.book * 100)}% of the room`}
+                      ? tr("No reservations")
+                      : tr("Books {v0}% of the room", { v0: Math.round(pol.book * 100) })}
                     {pol.noShow > 0
-                      ? ` · ${Math.round(pol.noShow * 100)}% no-shows`
+                      ? tr(" · {v0}% no-shows", { v0: Math.round(pol.noShow * 100) })
                       : ""}
-                    {pol.deposit > 0 ? ` · ${money(pol.deposit)} deposit` : ""}
+                    {pol.deposit > 0 ? tr(" · {v0} deposit", { v0: money(pol.deposit) }) : ""}
                   </span>
                 </button>
               </li>
@@ -617,11 +611,10 @@ function PassScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="svc-h" className="text-sm font-semibold text-ink">
-          What you can serve
+          {tr("What you can serve")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          One block of each, as the kitchen stands today. Blocks themselves are
-          assigned on the Overview.
+          {tr("One block of each, as the kitchen stands today. Blocks themselves are assigned on the Overview.")}
         </p>
         <ul className="mt-3 space-y-2">
           {cards.map(({ sv, why, fc }) => (
@@ -645,23 +638,23 @@ function PassScreen({
               />
               <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="font-medium text-ink">{sv.label}</span>
+                <span className="font-medium text-ink">{trx(sv.label)}</span>
                 <span className="text-ink-faint">
                   {why
                     ? why
                     : sv.booked
-                      ? `${fc.seats} covers agreed in advance`
-                      : `${fc.low}–${fc.high} covers likely · ${fc.seats} seats`}
+                      ? tr("{seats} covers agreed in advance", { seats: fc.seats })
+                      : tr("{low}–{high} covers likely · {seats} seats", { low: fc.low, high: fc.high, seats: fc.seats })}
                 </span>
               </div>
-              <p className="mt-0.5 text-ink-faint">{sv.blurb}</p>
+              <p className="mt-0.5 text-ink-faint">{trx(sv.blurb)}</p>
               {!why && (
                 <p className="mt-1 text-ink-faint">
-                  Limited by: <span className="text-ink">{fc.binding}</span>
+                  {tr("Limited by:")} <span className="text-ink">{fc.binding}</span>
                   {sv.reviewWeight === 0
-                    ? " · nobody reviews it"
+                    ? tr(" · nobody reviews it")
                     : sv.reviewWeight > 1.5
-                      ? " · moves your reviews hard, both ways"
+                      ? tr(" · moves your reviews hard, both ways")
                       : ""}
                 </p>
               )}
@@ -677,7 +670,7 @@ function PassScreen({
           className="rounded-lg border border-rule bg-card p-4"
         >
           <h2 id="drivers-h" className="text-sm font-semibold text-ink">
-            What decides who comes
+            {tr("What decides who comes")}
           </h2>
           <ul className="mt-3 space-y-2">
             {drivers.map((d) => (
@@ -685,7 +678,7 @@ function PassScreen({
                 key={d.label}
                 className="flex flex-wrap items-baseline justify-between gap-x-3 rounded border border-rule-soft px-3 py-2 text-xs"
               >
-                <span className="font-medium text-ink">{d.label}</span>
+                <span className="font-medium text-ink">{trx(d.label)}</span>
                 <span
                   className={
                     d.effect === "up"
@@ -696,12 +689,12 @@ function PassScreen({
                   }
                 >
                   {d.effect === "up"
-                    ? "Helping"
+                    ? tr("Helping")
                     : d.effect === "down"
-                      ? "Costing you covers"
-                      : "Neutral"}
+                      ? tr("Costing you covers")
+                      : tr("Neutral")}
                 </span>
-                <span className="w-full text-ink-faint">{d.note}</span>
+                <span className="w-full text-ink-faint">{trx(d.note)}</span>
               </li>
             ))}
           </ul>
@@ -714,30 +707,30 @@ function PassScreen({
           className="rounded-lg border border-rule bg-card p-4"
         >
           <h2 id="last-h" className="text-sm font-semibold text-ink">
-            Last service
+            {tr("Last service")}
           </h2>
           <dl className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-            <Stat label="Wanted a table" value={`${last.wanted}`} />
-            <Stat label="Served" value={`${last.served}`} />
+            <Stat label={tr("Wanted a table")} value={`${last.wanted}`} />
+            <Stat label={tr("Served")} value={`${last.served}`} />
             <Stat
-              label="Turned away"
+              label={tr("Turned away")}
               value={`${last.turnedAway}`}
               tone={last.turnedAway > 0 ? "bad" : "good"}
             />
             <Stat
-              label="Wasted"
+              label={tr("Wasted")}
               value={last.waste > 0 ? `${last.waste} covers` : "None"}
               tone={last.waste > 0 ? "bad" : "good"}
             />
-            <Stat label="Plate quality" value={`${Math.round(last.quality)}`} />
+            <Stat label={tr("Plate quality")} value={`${Math.round(last.quality)}`} />
             <Stat
-              label="Freshness"
+              label={tr("Freshness")}
               value={`${Math.round(last.freshness * 100)}%`}
               tone={last.freshness < 0.4 ? "bad" : "good"}
             />
-            <Stat label="Takings" value={money(last.revenue)} />
+            <Stat label={tr("Takings")} value={money(last.revenue)} />
             <Stat
-              label="Thrown away"
+              label={tr("Thrown away")}
               value={money(last.wasteCost)}
               tone={last.wasteCost > 0 ? "bad" : "good"}
             />
@@ -759,24 +752,24 @@ function PassScreen({
                       <span className="text-ink-faint"> ×{line.blocks}</span>
                     </span>
                     <span className="text-ink-faint">
-                      {line.served}/{line.wanted} covers · quality{" "}
+                      {line.served}/{line.wanted} {tr("covers · quality")}{" "}
                       {Math.round(line.quality)}
                     </span>
                     <span className="text-ink">{money(line.revenue)}</span>
                     <span className="w-full text-ink-faint">
                       {line.reservations > 0
-                        ? `${line.reservations} booked, ${line.noShows} did not come, ${line.walkIns} walked in`
-                        : `${line.walkIns} walked in`}
+                        ? tr("{reservations} booked, {noShows} did not come, {walkIns} walked in", { reservations: line.reservations, noShows: line.noShows, walkIns: line.walkIns })
+                        : tr("{walkIns} walked in", { walkIns: line.walkIns })}
                       {line.turnedAway > 0
-                        ? ` · ${line.turnedAway} turned away`
+                        ? tr(" · {turnedAway} turned away", { turnedAway: line.turnedAway })
                         : ""}
-                      {line.foodCost > 0 ? ` · food ${money(line.foodCost)}` : ""}
+                      {line.foodCost > 0 ? tr(" · food {v0}", { v0: money(line.foodCost) }) : ""}
                       {line.deposits > 0
-                        ? ` · ${money(line.deposits)} in kept deposits`
+                        ? tr(" · {v0} in kept deposits", { v0: money(line.deposits) })
                         : ""}
                     </span>
                     <span className="w-full text-ink-faint">
-                      Limited by: <span className="text-ink">{line.binding}</span>
+                      {tr("Limited by:")} <span className="text-ink">{line.binding}</span>
                     </span>
                   </li>
                 );
@@ -816,26 +809,24 @@ function BrigadeScreen({
       {k.staff.length > 0 && (
         <ChefScene
           art={BRIGADE_ART}
-          kicker={shaky ? "Wearing thin" : "Before service"}
-          title={`${k.staff.length} on the line${
-            morale !== null ? `, morale ${Math.round(morale)}` : ""
-          }`}
+          kicker={shaky ? tr("Wearing thin") : tr("Before service")}
+          title={tr("{length} on the line{v1}", { length: k.staff.length, v1: morale !== null ? `, morale ${Math.round(morale)}` : "" })}
           note={
             shaky
-              ? "Somebody here is close to handing their jacket back. A quiet week, or a raise, or they go."
-              : "Skill is what they can do; morale decides how much of it turns up."
+              ? tr("Somebody here is close to handing their jacket back. A quiet week, or a raise, or they go.")
+              : tr("Skill is what they can do; morale decides how much of it turns up.")
           }
           tone={shaky ? "warning" : "quiet"}
           priority
         >
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
             <Stat
-              label="Covers a week"
+              label={tr("Covers a week")}
               value={`${Math.round(brigadeCovers(k, state.r.skill))}`}
             />
-            <Stat label="Wages" value={`${money(wages(k))}/wk`} />
+            <Stat label={tr("Wages")} value={`${money(wages(k))}/wk`} />
             <Stat
-              label="At risk"
+              label={tr("At risk")}
               value={shaky ? "Somebody" : "Nobody"}
               tone={shaky ? "bad" : "good"}
             />
@@ -864,19 +855,17 @@ function BrigadeScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="agency-h" className="text-sm font-semibold text-ink">
-          Take somebody on
+          {tr("Take somebody on")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          The staffing agency is on the phone. Who they send depends on how
-          well this kitchen is regarded — better-known rooms get better calls
-          returned.
+          {tr("The staffing agency is on the phone. Who they send depends on how well this kitchen is regarded — better-known rooms get better calls returned.")}
         </p>
         <button
           type="button"
           onClick={() => onCall("agency")}
           className="btn btn-sm btn-secondary mt-3"
         >
-          Ring the agency
+          {tr("Ring the agency")}
         </button>
       </section>
     </div>
@@ -905,43 +894,42 @@ function MoneyScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="cash-h" className="text-sm font-semibold text-ink">
-          The week
+          {tr("The week")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Takings clear the same night you serve. Everything below them arrives
-          whether or not you unlock the door.
+          {tr("Takings clear the same night you serve. Everything below them arrives whether or not you unlock the door.")}
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
           <Stat
-            label="Cash"
+            label={tr("Cash")}
             value={money(state.r.cash)}
             tone={state.r.cash < 0 ? "bad" : "good"}
           />
-          <Stat label="Last week's takings" value={money(state.r._lastRevenue ?? 0)} />
-          <Stat label="Weekly outgoings" value={money(weeklyOutgoings(k))} tone="bad" />
+          <Stat label={tr("Last week's takings")} value={money(state.r._lastRevenue ?? 0)} />
+          <Stat label={tr("Weekly outgoings")} value={money(weeklyOutgoings(k))} tone="bad" />
           <Stat
             /* Both stores: crates written off and ingredients binned. The
                week records the total, so this reads it rather than adding
                two numbers up again. */
-            label="Food thrown away"
+            label={tr("Food thrown away")}
             value={money(state.r._wasteCost ?? 0)}
             tone={(state.r._wasteCost ?? 0) > 0 ? "bad" : "good"}
           />
         </dl>
         <ul className="mt-3 space-y-1.5 border-t border-rule-soft pt-3 text-xs">
-          <Line label={`Rent — ${room.label}`} value={-rent(k)} />
+          <Line label={tr("Rent — {label}", { label: tr(room.label) })} value={-rent(k)} />
           <Line
             label={
               k.staff.length === 0
-                ? "Wages — nobody but you"
-                : `Wages — ${k.staff.length} on the payroll`
+                ? tr("Wages — nobody but you")
+                : tr("Wages — {length} on the payroll", { length: k.staff.length })
             }
             value={-wages(k)}
           />
           <Line
-            label="Kitchen upkeep"
+            label={tr("Kitchen upkeep")}
             value={-kitUpkeep(k)}
-            note="Power, servicing and the cold running whether you cook or not."
+            note={tr("Power, servicing and the cold running whether you cook or not.")}
           />
         </ul>
       </section>
@@ -961,12 +949,10 @@ function MoneyScreen({
           className="rounded-lg border border-rule bg-card p-4"
         >
           <h2 id="food-h" className="text-sm font-semibold text-ink">
-            Food cost
+            {tr("Food cost")}
           </h2>
           <p className="mt-1 text-xs text-ink-faint">
-            What went out on plates against what came back over the counter.
-            Under a third is a kitchen making money; over a half is a kitchen
-            cooking for the pleasure of it.
+            {tr("What went out on plates against what came back over the counter. Under a third is a kitchen making money; over a half is a kitchen cooking for the pleasure of it.")}
           </p>
           {(() => {
             /* The week's own numbers. `foodCost` is both halves — the staple
@@ -982,34 +968,33 @@ function MoneyScreen({
             return (
               <>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-                  <Stat label="Takings" value={money(last.revenue)} />
-                  <Stat label="Food used" value={money(food)} tone="bad" />
+                  <Stat label={tr("Takings")} value={money(last.revenue)} />
+                  <Stat label={tr("Food used")} value={money(food)} tone="bad" />
                   <Stat
-                    label="Food cost"
+                    label={tr("Food cost")}
                     value={last.revenue > 0 ? `${Math.round(share * 100)}%` : "—"}
                     tone={share > 0.4 ? "bad" : "good"}
                   />
                   <Stat
-                    label="Stock held"
+                    label={tr("Stock held")}
                     value={money(larderValue(k, state.week) + pantryValue(k, state.week))}
                   />
                 </dl>
                 <ul className="mt-3 space-y-1.5 border-t border-rule-soft pt-3 text-xs">
-                  <Line label="Staple crates drawn" value={-crates} />
-                  <Line label="Ingredients on the plate" value={-ingredients} />
+                  <Line label={tr("Staple crates drawn")} value={-crates} />
+                  <Line label={tr("Ingredients on the plate")} value={-ingredients} />
                   <Line
-                    label="Thrown away"
+                    label={tr("Thrown away")}
                     value={-(state.r._wasteCost ?? 0)}
-                    note="Past its life before it could be served."
+                    note={tr("Past its life before it could be served.")}
                   />
                 </ul>
 
                 {(last.dishes ?? []).length > 0 && (
                   <>
                     <p className="mt-3 border-t border-rule-soft pt-3 text-xs text-ink-faint">
-                      By dish, last week — {last.plainCovers ?? 0} cover
-                      {(last.plainCovers ?? 0) === 1 ? "" : "s"} ate the staple
-                      alone.
+                      {tr("By dish, last week —")} {last.plainCovers ?? 0} {tr("cover")}
+                      {(last.plainCovers ?? 0) === 1 ? "" : "s"} {tr("ate the staple alone.")}
                     </p>
                     <ul className="mt-2 space-y-1.5 text-xs">
                       {(last.dishes ?? []).map((dish) => (
@@ -1019,25 +1004,23 @@ function MoneyScreen({
                         >
                           <span className="text-ink">{dish.name}</span>
                           <span className="text-ink-faint">
-                            {dish.covers} covers · quality{" "}
+                            {dish.covers} {tr("covers · quality")}{" "}
                             {Math.round(dish.quality)}
                           </span>
                           <span className="text-ink">{money(dish.revenue)}</span>
                           <span className="w-full text-ink-faint">
-                            food {money(dish.cost)} ·{" "}
+                            {tr("food")} {money(dish.cost)} ·{" "}
                             {dish.revenue > 0
-                              ? `${Math.round((dish.cost / dish.revenue) * 100)}% of what it sold for`
-                              : "sold nothing"}
-                            {dish.shortOf ? ` · ran out of ${dish.shortOf.toLowerCase()}` : ""}
+                              ? tr("{v0}% of what it sold for", { v0: Math.round((dish.cost / dish.revenue) * 100) })
+                              : tr("sold nothing")}
+                            {dish.shortOf ? tr(" · ran out of {v0}", { v0: dish.shortOf.toLowerCase() }) : ""}
                           </span>
                         </li>
                       ))}
                     </ul>
                     {dishRevenue > 0 && (
                       <p className="mt-2 text-xs text-ink-faint">
-                        {Math.round((dishRevenue / Math.max(1, last.revenue)) * 100)}%
-                        of the week&rsquo;s takings came off the menu; the rest is
-                        the staple and kept deposits.
+                        {Math.round((dishRevenue / Math.max(1, last.revenue)) * 100)}{tr("% of the week’s takings came off the menu; the rest is the staple and kept deposits.")}
                       </p>
                     )}
                   </>
@@ -1053,20 +1036,19 @@ function MoneyScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="loan-h" className="text-sm font-semibold text-ink">
-          The fit-out loan
+          {tr("The fit-out loan")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          What the kitchen cost before it had served anybody. Interest is
-          charged every week on whatever is left.
+          {tr("What the kitchen cost before it had served anybody. Interest is charged every week on whatever is left.")}
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
           <Stat
-            label="Outstanding"
+            label={tr("Outstanding")}
             value={money(state.r.debt)}
             tone={state.r.debt > 0 ? "bad" : "good"}
           />
-          <Stat label="Interest this week" value={money(interest)} />
-          <Stat label="Cash to hand" value={money(state.r.cash)} />
+          <Stat label={tr("Interest this week")} value={money(interest)} />
+          <Stat label={tr("Cash to hand")} value={money(state.r.cash)} />
         </dl>
         <button
           type="button"
@@ -1075,10 +1057,10 @@ function MoneyScreen({
           className="btn btn-sm btn-secondary mt-3"
         >
           {state.r.debt <= 0
-            ? "Nothing outstanding"
+            ? tr("Nothing outstanding")
             : pay <= 0
-              ? "No cash to pay it with"
-              : `Pay ${money(pay)} off the loan`}
+              ? tr("No cash to pay it with")
+              : tr("Pay {v0} off the loan", { v0: money(pay) })}
         </button>
       </section>
 
@@ -1087,31 +1069,30 @@ function MoneyScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="worth-h" className="text-sm font-semibold text-ink">
-          What the business is worth
+          {tr("What the business is worth")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Half the objective. Stock counts at what is still good — the rest of
-          it left as a write-off.
+          {tr("Half the objective. Stock counts at what is still good — the rest of it left as a write-off.")}
         </p>
         <ul className="mt-3 space-y-1.5 text-xs">
-          <Line label="Cash" value={state.r.cash} />
+          <Line label={tr("Cash")} value={state.r.cash} />
           <Line
-            label={`${room.label} — at four fifths of what it cost`}
+            label={tr("{label} — at four fifths of what it cost", { label: room.label })}
             value={Math.round(premisesPrice(k, room) * 0.8)}
           />
-          <Line label="Kitchen equipment" value={Math.round(kitValue(k))} />
+          <Line label={tr("Kitchen equipment")} value={Math.round(kitValue(k))} />
           <Line
-            label={`Larder — ${larderCovers(k)} covers still good`}
+            label={tr("Larder — {v0} covers still good", { v0: larderCovers(k) })}
             value={Math.round(larderValue(k, state.week))}
           />
           <Line
-            label="Pantry — ingredients still good"
+            label={tr("Pantry — ingredients still good")}
             value={Math.round(pantryValue(k, state.week))}
           />
-          <Line label="Fit-out loan" value={-state.r.debt} />
+          <Line label={tr("Fit-out loan")} value={-state.r.debt} />
         </ul>
         <p className="mt-3 border-t border-rule-soft pt-3 text-xs text-ink">
-          <span className="text-ink-faint">The business — </span>
+          <span className="text-ink-faint">{tr("The business —")} </span>
           <span className="font-semibold">{money(kitchenWorth(state))}</span>
         </p>
       </section>

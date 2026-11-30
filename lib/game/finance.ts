@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "./types";
 
 /**
@@ -161,9 +162,9 @@ export function fundingOffers(
   const bankRate = 0.0016 + Math.max(0, (60 - ctx.credibility)) * 0.00004;
   out.push({
     kind: "bank",
-    label: "Bank facility",
+    label: tr("Bank facility"),
     blurb:
-      "Secured against the practice. They will not ask how you run it, and they will not be flexible if you miss a payment.",
+      tr("Secured against the practice. They will not ask how you run it, and they will not be flexible if you miss a payment."),
     amount: Math.min(capacity, 900_000),
     rate: bankRate,
     weekly: 0, // interest-only; principal repaid when you choose
@@ -181,9 +182,9 @@ export function fundingOffers(
   const equityRoom = MAX_EQUITY - sold;
   out.push({
     kind: "investor",
-    label: "Outside investment",
+    label: tr("Outside investment"),
     blurb:
-      "Money now for a share and a say. He will want to see the margin move, and he will notice if it does not.",
+      tr("Money now for a share and a say. He will want to see the margin move, and he will notice if it does not."),
     amount: Math.round(Math.max(0, ctx.netWorth) * 0.4 + 220_000),
     rate: 0,
     weekly: 0,
@@ -202,9 +203,9 @@ export function fundingOffers(
   /* --------------------------------------------------------- partner */
   out.push({
     kind: "partner",
-    label: "Clinical partner",
+    label: tr("Clinical partner"),
     blurb:
-      "Less money than an investor and an argument about medicine rather than margin. She will not join a practice that treats people badly.",
+      tr("Less money than an investor and an argument about medicine rather than margin. She will not join a practice that treats people badly."),
     amount: 180_000,
     rate: 0,
     weekly: 0,
@@ -223,9 +224,9 @@ export function fundingOffers(
   /* ----------------------------------------------------------- grant */
   out.push({
     kind: "grant",
-    label: "Institutional grant",
+    label: tr("Institutional grant"),
     blurb:
-      "Nothing to repay and nothing to give up — but it is for something specific, and they will check.",
+      tr("Nothing to repay and nothing to give up — but it is for something specific, and they will check."),
     amount: 120_000,
     rate: 0,
     weekly: 0,

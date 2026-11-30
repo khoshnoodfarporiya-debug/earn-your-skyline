@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { LedgerLine, Rng, RunState } from "../types";
 import { makeRng } from "../rng";
 import { pushLog } from "../engine";
@@ -130,8 +131,8 @@ export function runPhase2(s: RunState, ctx: Phase2Context): void {
   for (const note of staffResult.notes) pushLog(s, note, "neutral");
   if (staffResult.left.length > 0) {
     ledger.push({
-      label: `${staffResult.left.length} resigned`,
-      note: `workplace culture ${Math.round(culture.score)} — ${culture.word.toLowerCase()}`,
+      label: tr("{length} resigned", { length: staffResult.left.length }),
+      note: tr("workplace culture {v0} — {v1}", { v0: Math.round(culture.score), v1: culture.word.toLowerCase() }),
       kind: "info",
     });
     applyRep(
@@ -188,7 +189,7 @@ export function runPhase2(s: RunState, ctx: Phase2Context): void {
   const fin = tickFinance(s);
   if (fin.interest > 0) {
     ledger.push({
-      label: "Interest on borrowing",
+      label: tr("Interest on borrowing"),
       amount: -Math.round(fin.interest),
       kind: "expense",
     });
@@ -204,9 +205,9 @@ export function runPhase2(s: RunState, ctx: Phase2Context): void {
   if (dividend > 0) {
     s.r.cash -= dividend;
     ledger.push({
-      label: "Paid out to shareholders",
+      label: tr("Paid out to shareholders"),
       amount: -dividend,
-      note: `${100 - Math.round(100 - equityHeld(s))}% of the practice is not yours`,
+      note: tr("{v0}% of the practice is not yours", { v0: 100 - Math.round(100 - equityHeld(s)) }),
       kind: "expense",
     });
   }
@@ -414,7 +415,7 @@ function runContracts(
     if (won) {
       s.r.cash += fee;
       ledger.push({
-        label: `Completed: ${def.title}`,
+        label: tr("Completed: {title}", { title: def.title }),
         amount: fee,
         kind: "income",
       });
@@ -443,7 +444,7 @@ function runContracts(
         applyRep(s, id as never, delta as number, `${def.title} did not go well`);
       }
       ledger.push({
-        label: `Failed: ${def.title}`,
+        label: tr("Failed: {title}", { title: def.title }),
         note:
           active.progress < def.effort * 0.5
             ? "you never put the hours in"

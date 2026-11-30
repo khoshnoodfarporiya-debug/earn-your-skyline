@@ -46,7 +46,7 @@ export function StatusStrip({
          the burn is genuinely zero — a Physician before the first lease. */
       sub:
         burn > 0
-          ? `${money(burn)}/wk out`
+          ? tr("{v0}/wk out", { v0: money(burn) })
           : weeklyBurnFor(state) === 0
             ? "no fixed costs"
             : "",

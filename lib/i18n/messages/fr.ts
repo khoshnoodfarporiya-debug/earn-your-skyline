@@ -1,4 +1,6 @@
 import type { Catalogue } from "../core";
+import { frGame } from "./fr-game";
+import { frMore } from "./fr-more";
 
 /**
  * FRANÇAIS. English (the key) → French. Anything missing stays English.
@@ -11,6 +13,10 @@ import type { Catalogue } from "../core";
  * French speaker should read it over before release (docs/TRANSLATION.md).
  */
 export const fr: Catalogue = {
+  /* The careers own text, in its own file (fr-game.ts). Entries below win. */
+  ...frGame,
+  ...frMore,
+
   /* ------------------------------------------------- the front door */
   "A career sim, one week at a time. Pick a name, then pick a life.": "Une simulation de carrière, une semaine à la fois. Choisissez un nom, puis une vie.",
   "Create your account": "Créez votre compte",

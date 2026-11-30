@@ -94,9 +94,11 @@ function waitingFor(state: RunState, apps: PhoneAppDef[]): Waiting[] {
       app: "messages",
       title:
         awaiting.length > 0
-          ? `${awaiting.length} waiting for your answer`
-          : `${n} new message${n === 1 ? "" : "s"}`,
-      detail: `${msg.from}: ${msg.body}`,
+          ? tr("{n} waiting for your answer", { n: awaiting.length })
+          : n === 1
+            ? tr("1 new message")
+            : tr("{n} new messages", { n }),
+      detail: `${trx(msg.from)}: ${trx(msg.body)}`,
       lead: <Avatar name={msg.from} handle={msg.handle} size={36} />,
       urgent: awaiting.length > 0,
     });
@@ -108,8 +110,8 @@ function waitingFor(state: RunState, apps: PhoneAppDef[]): Waiting[] {
     out.push({
       key: "news",
       app: "news",
-      title: `${unreadNews} new stor${unreadNews === 1 ? "y" : "ies"}`,
-      detail: `${item.outlet}: ${item.headline}`,
+      title: unreadNews === 1 ? tr("1 new story") : tr("{n} new stories", { n: unreadNews }),
+      detail: `${trx(item.outlet)}: ${trx(item.headline)}`,
     });
   }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useState, type ReactNode } from "react";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -69,12 +70,11 @@ export function SpendButton({
         data-armed={armed || undefined}
         className={`${className} ${armed ? "spend-armed" : ""}`}
       >
-        {typeof children === "function" ? children(armed) : armed ? `Tap again to spend ${money(cost)}` : children}
+        {typeof children === "function" ? children(armed) : armed ? tr("Tap again to spend {v0}", { v0: money(cost) }) : children}
       </button>
       {armed && (
         <span role="status" className="block basis-full text-[12px] leading-snug text-caution">
-          This leaves {money(left)}, less than one week of your costs ({money(floor)}). Tap again
-          to go ahead.
+          {tr("This leaves")} {money(left)}{tr(", less than one week of your costs (")}{money(floor)}{tr("). Tap again to go ahead.")}
         </span>
       )}
     </>

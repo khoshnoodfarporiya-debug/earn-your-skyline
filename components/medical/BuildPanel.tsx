@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { PurchaseShelf } from "../purchase/PurchaseShelf";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
@@ -31,8 +32,7 @@ export function BuildPanel({
 
       {techs < techNeed && (
         <p className="form border border-alarm/30 bg-alarm-tint px-5 py-3 text-[12.5px] leading-relaxed text-alarm">
-          Short of technicians — every machine-dependent case is being turned
-          away. Any machine bought now sits idle and still charges upkeep.
+          {tr("Short of technicians — every machine-dependent case is being turned away. Any machine bought now sits idle and still charges upkeep.")}
         </p>
       )}
 
@@ -48,7 +48,7 @@ export function BuildPanel({
         state={state}
         dispatch={dispatch}
         groups={["facilities", "departments", "equipment"]}
-        tabsLabel="What to build"
+        tabsLabel={tr("What to build")}
         title={(g) =>
           g === "facilities"
             ? `Premises · ${Math.round(facilitySlots(m))} slots · ${deptUsed}/${deptMax} departments`

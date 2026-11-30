@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { money } from "../game/format";
 import {
@@ -44,10 +45,10 @@ export function architectAlerts(state: RunState): Alert[] {
     out.push({
       id: `arch:risk:${c.id}`,
       severity: risk > 0.32 ? "critical" : "warning",
-      title: `${kind?.label ?? "A commission"} could be sent back`,
-      detail: `${Math.round(risk * 100)}% that ${c.client} changes the brief this week, and you last saw them ${seen === 0 ? "this week" : `${seen} weeks ago`}. Seeing them is the only defence.`,
+      title: tr("{v0} could be sent back", { v0: kind?.label ?? "A commission" }),
+      detail: tr("{v0}% that {client} changes the brief this week, and you last saw them {v2}. Seeing them is the only defence.", { v0: Math.round(risk * 100), client: c.client, v2: seen === 0 ? "this week" : `${seen} weeks ago` }),
       destination: "boards",
-      actionLabel: "See the commission",
+      actionLabel: tr("See the commission"),
     });
   }
 
@@ -58,11 +59,11 @@ export function architectAlerts(state: RunState): Alert[] {
     out.push({
       id: `arch:redrawn:${c.id}`,
       severity: "warning",
-      title: `${kind?.label ?? "A commission"} has been redrawn ${c.revisions}×`,
+      title: tr("{v0} has been redrawn {revisions}×", { v0: kind?.label ?? "A commission", revisions: c.revisions }),
       detail:
-        "Those weeks are gone and the fee for them was never banked. A client this changeable is worth resigning over.",
+        tr("Those weeks are gone and the fee for them was never banked. A client this changeable is worth resigning over."),
       destination: "boards",
-      actionLabel: "Look at it",
+      actionLabel: tr("Look at it"),
     });
   }
 
@@ -71,7 +72,7 @@ export function architectAlerts(state: RunState): Alert[] {
     out.push({
       id: "arch:empty",
       severity: a.offers.length > 0 ? "warning" : "critical",
-      title: "Nothing on the boards",
+      title: tr("Nothing on the boards"),
       detail:
         a.offers.length > 0
           ? "Work has been offered to you and it goes elsewhere if you leave it."
@@ -83,11 +84,11 @@ export function architectAlerts(state: RunState): Alert[] {
     out.push({
       id: "arch:offers",
       severity: "info",
-      title: `${a.offers.length} commission${a.offers.length === 1 ? "" : "s"} offered`,
+      title: tr("{length} commission{v1} offered", { length: a.offers.length, v1: a.offers.length === 1 ? "" : "s" }),
       detail:
-        "What you are asked for depends on what you have already built. Anything left on the table goes to somebody else.",
+        tr("What you are asked for depends on what you have already built. Anything left on the table goes to somebody else."),
       destination: "offers",
-      actionLabel: "See them",
+      actionLabel: tr("See them"),
     });
   }
 
@@ -99,10 +100,10 @@ export function architectAlerts(state: RunState): Alert[] {
       out.push({
         id: "arch:comp",
         severity: odds < 0.15 ? "warning" : "info",
-        title: `Judged in ${away} week${away === 1 ? "" : "s"}`,
-        detail: `${Math.round(odds * 100)}% on the work you have put in. Every further week of drawing improves it, and none of it is paid unless you win.`,
+        title: tr("Judged in {away} week{v1}", { away: away, v1: away === 1 ? "" : "s" }),
+        detail: tr("{v0}% on the work you have put in. Every further week of drawing improves it, and none of it is paid unless you win.", { v0: Math.round(odds * 100) }),
         destination: "competitions",
-        actionLabel: "See the entry",
+        actionLabel: tr("See the entry"),
       });
     }
   }
@@ -113,10 +114,10 @@ export function architectAlerts(state: RunState): Alert[] {
     out.push({
       id: "arch:wages",
       severity: "critical",
-      title: "A studio with nothing on the board",
-      detail: `${money(wages)} a week in wages and nothing being drawn. They are paid whether or not there is work for them.`,
+      title: tr("A studio with nothing on the board"),
+      detail: tr("{v0} a week in wages and nothing being drawn. They are paid whether or not there is work for them.", { v0: money(wages) }),
       destination: "atelier",
-      actionLabel: "Look at the studio",
+      actionLabel: tr("Look at the studio"),
     });
   }
 
@@ -137,19 +138,19 @@ export function architectStep(
     return a.offers.length > 0
       ? {
           id: "arch:take",
-          title: "Take something on",
+          title: tr("Take something on"),
           detail:
-            "Nothing is on the boards, and an offer left standing goes to another practice.",
+            tr("Nothing is on the boards, and an offer left standing goes to another practice."),
           destination: "offers",
-          actionLabel: "See what is offered",
+          actionLabel: tr("See what is offered"),
         }
       : {
           id: "arch:court",
-          title: "Spend a week courting work",
+          title: tr("Spend a week courting work"),
           detail:
-            "No commissions and nothing offered. Nothing else in the career can start until something is on the board.",
+            tr("No commissions and nothing offered. Nothing else in the career can start until something is on the board."),
           destination: "boards",
-          actionLabel: "See the boards",
+          actionLabel: tr("See the boards"),
         };
   }
 
@@ -161,10 +162,10 @@ export function architectStep(
     const kind = KIND_BY_ID.get(worst.c.kind);
     return {
       id: "arch:see-client",
-      title: `Go and see ${worst.c.client}`,
-      detail: `${Math.round(worst.risk * 100)}% that the ${(kind?.label ?? "brief").toLowerCase()} is sent back a stage this week. A visit is the only thing that lowers it.`,
+      title: tr("Go and see {client}", { client: worst.c.client }),
+      detail: tr("{v0}% that the {v1} is sent back a stage this week. A visit is the only thing that lowers it.", { v0: Math.round(worst.risk * 100), v1: (kind?.label ?? "brief").toLowerCase() }),
       destination: "boards",
-      actionLabel: "See the commission",
+      actionLabel: tr("See the commission"),
     };
   }
 
@@ -176,10 +177,10 @@ export function architectStep(
     const stage = stageOf(exposed.c);
     return {
       id: "arch:draw",
-      title: "Put a week on the board",
-      detail: `${money(exposed.owed)} of ${exposed.c.client}'s fee is drawn but not yet banked. Finishing ${stage.label.toLowerCase()} is what banks it.`,
+      title: tr("Put a week on the board"),
+      detail: tr("{v0} of {client}'s fee is drawn but not yet banked. Finishing {v2} is what banks it.", { v0: money(exposed.owed), client: exposed.c.client, v2: stage.label.toLowerCase() }),
       destination: "boards",
-      actionLabel: "See the boards",
+      actionLabel: tr("See the boards"),
     };
   }
 
@@ -188,10 +189,10 @@ export function architectStep(
     const away = a.competition.judgedWeek - state.week;
     return {
       id: "arch:compete",
-      title: "Put a week into the competition",
-      detail: `Judged in ${away} week${away === 1 ? "" : "s"}, and the odds are made of nothing but the work you put in.`,
+      title: tr("Put a week into the competition"),
+      detail: tr("Judged in {away} week{v1}, and the odds are made of nothing but the work you put in.", { away: away, v1: away === 1 ? "" : "s" }),
       destination: "competitions",
-      actionLabel: "See the entry",
+      actionLabel: tr("See the entry"),
     };
   }
 
@@ -199,11 +200,11 @@ export function architectStep(
   if (live.length >= 2 && a.team.length === 0) {
     return {
       id: "arch:hire",
-      title: "There is more on the board than one person draws",
+      title: tr("There is more on the board than one person draws"),
       detail:
-        "An assistant draws alongside you; an associate sees clients for you, which cuts every brief-change risk you are carrying.",
+        tr("An assistant draws alongside you; an associate sees clients for you, which cuts every brief-change risk you are carrying."),
       destination: "atelier",
-      actionLabel: "Look at the studio",
+      actionLabel: tr("Look at the studio"),
     };
   }
 

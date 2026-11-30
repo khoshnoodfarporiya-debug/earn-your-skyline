@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { Avatar } from "../ui/Avatar";
 import type { ScreenId } from "@/lib/ui/navigation";
 import { EmptyState } from "../ui/EmptyState";
@@ -51,9 +52,9 @@ export function ContractsPanel({
   return (
     <div className="stack">
       <Panel
-        title="On the table"
+        title={tr("On the table")}
         aside={`${offers.length} offer${offers.length === 1 ? "" : "s"}`}
-        note="Offers lapse. Somebody else is usually asking for the same work."
+        note={tr("Offers lapse. Somebody else is usually asking for the same work.")}
         flush
       >
         {offers.length === 0 ? (
@@ -81,7 +82,7 @@ export function ContractsPanel({
               return (
                 <ItemCard
                   key={o.defId}
-                  title={def.title}
+                  title={trx(def.title)}
                   suffix={
                     <span className="num text-[11.5px] text-ink-faint">
                       {KIND_WORD[def.kind]}
@@ -102,7 +103,7 @@ export function ContractsPanel({
                   ]}
                   footnote={
                     <>
-                      Expires week {o.expiresWeek}
+                      {tr("Expires week")} {o.expiresWeek}
                       {contested && rivalName && o.rival ? (
                         <>
                           {" · "}
@@ -117,7 +118,7 @@ export function ContractsPanel({
                             size={20}
                             className="mr-1 inline-block align-text-bottom"
                           />
-                          {rivalName} is bidding
+                          {rivalName} {tr("is bidding")}
                         </>
                       ) : (
                         ""
@@ -128,13 +129,13 @@ export function ContractsPanel({
                   <ActionButton
                     onClick={() => dispatch("acceptContract", o.defId)}
                   >
-                    Take it
+                    {tr("Take it")}
                   </ActionButton>
                   <ActionButton
                     variant="quiet"
                     onClick={() => dispatch("declineContract", o.defId)}
                   >
-                    Pass
+                    {tr("Pass")}
                   </ActionButton>
                 </ItemCard>
               );
@@ -144,9 +145,9 @@ export function ContractsPanel({
       </Panel>
 
       <Panel
-        title="What you are carrying"
+        title={tr("What you are carrying")}
         aside={`${live.length} live`}
-        note="Assign blocks with “Work your live cases” on the Overview. Unworked assignments fail on their deadline."
+        note={tr("Assign blocks with “Work your live cases” on the Overview. Unworked assignments fail on their deadline.")}
         flush
       >
         {live.length === 0 ? (
@@ -184,15 +185,15 @@ export function ContractsPanel({
               return (
                 <li key={a.defId} className="px-4 py-3.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="t-card text-ink">{def.title}</h4>
+                    <h4 className="t-card text-ink">{trx(def.title)}</h4>
                     <span
                       className={`num text-[12.5px] ${
                         weeksLeft <= 1 ? "text-alarm" : "text-ink-soft"
                       }`}
                     >
                       {weeksLeft <= 0
-                        ? "due now"
-                        : `${weeksLeft} week${weeksLeft === 1 ? "" : "s"} left`}
+                        ? tr("due now")
+                        : tr("{weeksLeft} week{v1} left", { weeksLeft: weeksLeft, v1: weeksLeft === 1 ? "" : "s" })}
                     </span>
                   </div>
 
@@ -206,7 +207,7 @@ export function ContractsPanel({
                       />
                     </div>
                     <span className="num shrink-0 text-[12px] text-ink-faint">
-                      {a.progress}/{def.effort} blocks
+                      {a.progress}/{def.effort} {tr("blocks")}
                     </span>
                   </div>
 
@@ -220,13 +221,13 @@ export function ContractsPanel({
                     }`}
                   >
                     {margin >= 14
-                      ? "On track to deliver this"
+                      ? tr("On track to deliver this")
                       : margin <= -14
-                        ? "Heading for failure as it stands"
-                        : "Too close to call"}
+                        ? tr("Heading for failure as it stands")
+                        : tr("Too close to call")}
                     {" · "}
-                    {Math.round(readiness.total)} against {Math.round(need)}{" "}
-                    needed
+                    {Math.round(readiness.total)} {tr("against")} {Math.round(need)}{" "}
+                    {tr("needed")}
                   </p>
 
                   {a.complications.length > 0 && (
@@ -240,7 +241,7 @@ export function ContractsPanel({
                             key={cid}
                             className="text-[12.5px] leading-snug text-caution"
                           >
-                            {c.text}
+                            {trx(c.text)}
                           </li>
                         ) : null;
                       })}
@@ -253,7 +254,7 @@ export function ContractsPanel({
                     aria-expanded={expanded}
                     className="mt-2 text-[12.5px] text-clinical transition hover:text-clinical-hover"
                   >
-                    {expanded ? "Hide the detail" : "Why that number"}
+                    {expanded ? tr("Hide the detail") : tr("Why that number")}
                   </button>
 
                   {expanded && (
@@ -265,7 +266,7 @@ export function ContractsPanel({
                             className="flex items-baseline justify-between bg-card px-3 py-1.5"
                           >
                             <dt className="text-[12.5px] text-ink-soft">
-                              {p.label}
+                              {trx(p.label)}
                             </dt>
                             <dd
                               className={`num text-[12.5px] ${
@@ -282,7 +283,7 @@ export function ContractsPanel({
                       {m.staff.length > 0 && (
                         <>
                           <p className="t-label mt-3 text-ink-faint">
-                            Who is on it
+                            {tr("Who is on it")}
                           </p>
                           <ul className="mt-1.5 flex flex-wrap gap-1.5">
                             {m.staff.slice(0, 8).map((x) => {
@@ -310,7 +311,7 @@ export function ContractsPanel({
                       )}
 
                       <p className="num mt-2.5 text-[12px] text-ink-faint">
-                        Pays{" "}
+                        {tr("Pays")}{" "}
                         {money(
                           contractFee(
                             def,
@@ -318,7 +319,7 @@ export function ContractsPanel({
                             effectiveFee(m.markets, a.city as never),
                           ),
                         )}{" "}
-                        on delivery.
+                        {tr("on delivery.")}
                       </p>
                     </>
                   )}
@@ -331,7 +332,7 @@ export function ContractsPanel({
 
       {log.length > 0 && (
         <Panel
-          title="Your record"
+          title={tr("Your record")}
           aside={`${log.filter((c) => c.outcome === "won").length} delivered`}
           flush
         >
@@ -342,17 +343,17 @@ export function ContractsPanel({
                 className="flex items-baseline gap-3 px-5 py-2"
               >
                 <span className="num w-12 shrink-0 text-[12px] text-ink-faint">
-                  wk {c.week}
+                  {tr("wk")} {c.week}
                 </span>
                 <span
                   className={`num w-16 shrink-0 text-[12px] ${
                     c.outcome === "won" ? "text-good" : "text-alarm"
                   }`}
                 >
-                  {c.outcome === "won" ? "Delivered" : "Lost"}
+                  {c.outcome === "won" ? tr("Delivered") : tr("Lost")}
                 </span>
                 <span className="min-w-0 flex-1 text-[13px] text-ink-soft">
-                  {c.title}
+                  {trx(c.title)}
                 </span>
                 {c.fee > 0 && (
                   <span className="num shrink-0 text-[12.5px] text-good">

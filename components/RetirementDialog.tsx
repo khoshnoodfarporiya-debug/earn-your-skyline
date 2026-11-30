@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import type { RetirementSummary } from "@/lib/game/retirement";
@@ -89,25 +90,23 @@ export function RetirementDialog({
       >
         <div className="form-head sticky top-0 z-10 flex items-baseline justify-between px-5 py-3">
           <h2 id={headingId} className="sign text-[12px] text-clinical">
-            Retire {a.name}?
+            {tr("Retire")} {a.name}?
           </h2>
           <p className="num text-[11.5px] text-ink-faint">
-            week {a.weeks}
+            {tr("week")} {a.weeks}
           </p>
         </div>
 
         <div className="px-5 py-4">
           <p className="text-[14px] leading-relaxed text-ink-soft">
-            Retiring ends this character&apos;s story and writes them into your
-            Career Archive. The save is kept and stays readable — but you will
-            not be able to play another week as them.
+            {tr("Retiring ends this character's story and writes them into your Career Archive. The save is kept and stays readable — but you will not be able to play another week as them.")}
           </p>
           <p className="num mt-2 text-[13px] text-clinical">
-            Nothing is written until you press the button at the bottom.
+            {tr("Nothing is written until you press the button at the bottom.")}
           </p>
 
           {/* ------------------------------------------------ the summary */}
-          <h3 className="t-label mt-5 text-ink-faint">What this career was</h3>
+          <h3 className="t-label mt-5 text-ink-faint">{tr("What this career was")}</h3>
           <ul className="mt-2 space-y-1.5">
             {summary.highlights.map((h) => (
               <li key={h} className="text-[14px] leading-snug text-ink">
@@ -117,20 +116,20 @@ export function RetirementDialog({
           </ul>
 
           <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-form bg-rule-soft sm:grid-cols-4">
-            <Cell label="Weeks" value={String(a.weeks)} />
-            <Cell label="Net worth" value={money(a.netWorth)} />
-            <Cell label="Cities" value={String(a.cities.length)} />
-            <Cell label="Standing" value={String(a.overall)} />
+            <Cell label={tr("Weeks")} value={String(a.weeks)} />
+            <Cell label={tr("Net worth")} value={money(a.netWorth)} />
+            <Cell label={tr("Cities")} value={String(a.cities.length)} />
+            <Cell label={tr("Standing")} value={String(a.overall)} />
           </dl>
 
-          <h3 className="t-label mt-5 text-ink-faint">How you were seen</h3>
+          <h3 className="t-label mt-5 text-ink-faint">{tr("How you were seen")}</h3>
           <ul className="mt-2 space-y-1">
             {a.reputation.map((r) => (
               <li key={r.id} className="flex items-baseline gap-3">
                 <span className="num w-10 shrink-0 text-[12.5px] text-ink">
                   {r.value}
                 </span>
-                <span className="text-[13px] text-ink-soft">{r.label}</span>
+                <span className="text-[13px] text-ink-soft">{trx(r.label)}</span>
               </li>
             ))}
           </ul>
@@ -138,16 +137,16 @@ export function RetirementDialog({
           {a.milestones.length > 0 && (
             <>
               <h3 className="t-label mt-5 text-ink-faint">
-                Moments from the timeline
+                {tr("Moments from the timeline")}
               </h3>
               <ul className="mt-2 space-y-1.5">
                 {a.milestones.slice(-8).map((m, i) => (
                   <li key={i} className="flex gap-3">
                     <span className="num shrink-0 text-[12px] text-ink-faint">
-                      wk {m.week}
+                      {tr("wk")} {m.week}
                     </span>
                     <span className="min-w-0 text-[13px] leading-snug text-ink-soft">
-                      <span className="text-ink">{m.title}</span> — {m.detail}
+                      <span className="text-ink">{trx(m.title)}</span> — {trx(m.detail)}
                     </span>
                   </li>
                 ))}
@@ -157,34 +156,34 @@ export function RetirementDialog({
 
           {a.setbacksSurvived.length > 0 && (
             <p className="num mt-4 text-[13px] text-good">
-              Came back from: {a.setbacksSurvived.join(", ").toLowerCase()}.
+              {tr("Came back from:")} {a.setbacksSurvived.join(", ").toLowerCase()}.
             </p>
           )}
 
           {summary.legacy && (
             <div className="mt-5 rounded-form bg-card-high px-4 py-3">
-              <p className="t-label text-clinical">What they leave behind</p>
+              <p className="t-label text-clinical">{tr("What they leave behind")}</p>
               <p className="mt-1 text-[14px] font-semibold text-ink">
-                {summary.legacy.label}
+                {trx(summary.legacy.label)}
               </p>
               <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">
-                {summary.legacy.blurb}
+                {trx(summary.legacy.blurb)}
               </p>
               <p className="num mt-1.5 text-[12.5px] text-ink-faint">
-                Your next character could start with: {summary.legacy.detail}
+                {tr("Your next character could start with:")} {trx(summary.legacy.detail)}
               </p>
             </div>
           )}
 
           <label className="mt-5 block">
             <span className="t-label text-ink-faint">
-              A line for the archive, if you want one
+              {tr("A line for the archive, if you want one")}
             </span>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value.slice(0, 240))}
               rows={2}
-              placeholder="Why you stopped."
+              placeholder={tr("Why you stopped.")}
               className="mt-1.5 w-full rounded-form bg-paper px-3 py-2 text-[14px] text-ink placeholder:text-ink-faint"
             />
           </label>
@@ -195,12 +194,12 @@ export function RetirementDialog({
           style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
         >
           {/* The easy path is the one that changes nothing. */}
-          <ActionButton onClick={onCancel}>Keep going</ActionButton>
+          <ActionButton onClick={onCancel}>{tr("Keep going")}</ActionButton>
           <ActionButton variant="danger" onClick={() => onConfirm(note)}>
-            Retire {a.name}
+            {tr("Retire")} {a.name}
           </ActionButton>
           <span className="self-center text-[12.5px] text-ink-soft">
-            {state.week} weeks. There is no deadline on this decision.
+            {state.week} {tr("weeks. There is no deadline on this decision.")}
           </span>
         </div>
       </div>

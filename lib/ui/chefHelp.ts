@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { money } from "../game/format";
 import {
@@ -50,11 +51,11 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "larder:empty",
       severity: "critical",
-      title: "Nothing in the larder",
+      title: tr("Nothing in the larder"),
       detail:
-        "You cannot open a service without food. Rent is charged whether or not the room opens, so an unopened week is the most expensive kind there is.",
+        tr("You cannot open a service without food. Rent is charged whether or not the room opens, so an unopened week is the most expensive kind there is."),
       destination: "larder",
-      actionLabel: "Order produce",
+      actionLabel: tr("Order produce"),
     });
   } else {
     /*
@@ -72,11 +73,11 @@ export function chefAlerts(state: RunState): Alert[] {
       out.push({
         id: "larder:dying",
         severity: doomed >= covers * 0.5 ? "warning" : "info",
-        title: `${doomed} covers die next week`,
+        title: tr("{doomed} covers die next week", { doomed: doomed }),
         detail:
-          "Produce has a shelf life and nothing stops it running out. Cook it, or throw it away and pay for it twice.",
+          tr("Produce has a shelf life and nothing stops it running out. Cook it, or throw it away and pay for it twice."),
         destination: "larder",
-        actionLabel: "See the larder",
+        actionLabel: tr("See the larder"),
       });
     }
   }
@@ -85,11 +86,11 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "menu:empty",
       severity: "warning",
-      title: "Nothing on the menu",
+      title: tr("Nothing on the menu"),
       detail:
-        "Without dishes the room is sold the staple alone, at the staple's price. A menu is what makes a cover worth more than the food in it.",
+        tr("Without dishes the room is sold the staple alone, at the staple's price. A menu is what makes a cover worth more than the food in it."),
       destination: "menu",
-      actionLabel: "Put a dish on",
+      actionLabel: tr("Put a dish on"),
     });
   }
 
@@ -100,7 +101,7 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: short ? "service:food" : "service:room",
       severity: "warning",
-      title: `${last.turnedAway} covers turned away`,
+      title: tr("{turnedAway} covers turned away", { turnedAway: last.turnedAway }),
       detail: short
         ? "Most of them for want of food rather than hands or seats. Buy against the forecast, not against last week."
         : "The room or the brigade ran out before the demand did. Seats and hands are the two things that fix it.",
@@ -113,10 +114,10 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "service:quality",
       severity: "warning",
-      title: "The plates are going out badly",
-      detail: `Quality ${Math.round(last.quality)} last night. Tired produce and a stretched brigade both show on the plate, and word of mouth is downstream of it.`,
+      title: tr("The plates are going out badly"),
+      detail: tr("Quality {v0} last night. Tired produce and a stretched brigade both show on the plate, and word of mouth is downstream of it.", { v0: Math.round(last.quality) }),
       destination: "pass",
-      actionLabel: "Read the service",
+      actionLabel: tr("Read the service"),
     });
   }
 
@@ -126,11 +127,11 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "brigade:morale",
       severity: "warning",
-      title: "The brigade is on its knees",
+      title: tr("The brigade is on its knees"),
       detail:
-        "Morale decides how much of somebody's skill actually turns up. A line running on nothing puts out worse food than the same line rested.",
+        tr("Morale decides how much of somebody's skill actually turns up. A line running on nothing puts out worse food than the same line rested."),
       destination: "brigade",
-      actionLabel: "Look at the line",
+      actionLabel: tr("Look at the line"),
     });
   }
 
@@ -144,9 +145,9 @@ export function chefAlerts(state: RunState): Alert[] {
           ? `${leaving[0].name} is about to walk`
           : `${leaving.length} of the brigade are about to walk`,
       detail:
-        "Loyalty moves slowly and does not come back quickly. Whoever goes takes their skill and their speciality with them, and the agency sends a stranger.",
+        tr("Loyalty moves slowly and does not come back quickly. Whoever goes takes their skill and their speciality with them, and the agency sends a stranger."),
       destination: "brigade",
-      actionLabel: "Look at the line",
+      actionLabel: tr("Look at the line"),
     });
   }
 
@@ -155,19 +156,19 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "cash:negative",
       severity: "critical",
-      title: "Overdrawn",
-      detail: `${money(state.r.cash)} in the account. Far enough under and the restaurant closes its doors — a setback you trade your way out of, not an ending, and an expensive one.`,
+      title: tr("Overdrawn"),
+      detail: tr("{v0} in the account. Far enough under and the restaurant closes its doors — a setback you trade your way out of, not an ending, and an expensive one.", { v0: money(state.r.cash) }),
       destination: "books",
-      actionLabel: "Open the money",
+      actionLabel: tr("Open the money"),
     });
   } else if (weekly > 0 && state.r.cash < weekly * 2) {
     out.push({
       id: "cash:thin",
       severity: "warning",
-      title: "Under two weeks of cover",
-      detail: `${money(state.r.cash)} against ${money(weekly)} a week in rent, wages and upkeep — all of it due whether or not you open.`,
+      title: tr("Under two weeks of cover"),
+      detail: tr("{v0} against {v1} a week in rent, wages and upkeep — all of it due whether or not you open.", { v0: money(state.r.cash), v1: money(weekly) }),
       destination: "books",
-      actionLabel: "Open the money",
+      actionLabel: tr("Open the money"),
     });
   }
 
@@ -176,21 +177,21 @@ export function chefAlerts(state: RunState): Alert[] {
     out.push({
       id: "burnout:critical",
       severity: "critical",
-      title: "Burnout critical",
+      title: tr("Burnout critical"),
       detail:
-        "At 100 you are signed off — a setback you climb out of, not an ending. Rest is the only thing that brings it down, and a chef who is not in the room is a room cooking without its chef.",
+        tr("At 100 you are signed off — a setback you climb out of, not an ending. Rest is the only thing that brings it down, and a chef who is not in the room is a room cooking without its chef."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   } else if (state.r.burnout >= 68) {
     out.push({
       id: "burnout:high",
       severity: "warning",
-      title: "Burnout high",
+      title: tr("Burnout high"),
       detail:
-        "Above 80 your week is five blocks rather than six, which is a whole service you can no longer open.",
+        tr("Above 80 your week is five blocks rather than six, which is a whole service you can no longer open."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   }
 
@@ -214,22 +215,22 @@ export function chefStep(state: RunState, alloc: Record<string, number>): Step |
   if (covers === 0) {
     return {
       id: "chef:buy",
-      title: "There is nothing to cook",
+      title: tr("There is nothing to cook"),
       detail:
-        "Order produce before you open. Your suppliers are on the phone, under Market.",
+        tr("Order produce before you open. Your suppliers are on the phone, under Market."),
       destination: "larder",
-      actionLabel: "Open Larder",
+      actionLabel: tr("Open Larder"),
     };
   }
 
   if (activeMenu(k).length === 0) {
     return {
       id: "chef:menu",
-      title: "Nothing is on the menu",
+      title: tr("Nothing is on the menu"),
       detail:
-        "Dishes are what a cover is worth beyond the food in it. Put one on before the next service.",
+        tr("Dishes are what a cover is worth beyond the food in it. Put one on before the next service."),
       destination: "menu",
-      actionLabel: "Open Menu",
+      actionLabel: tr("Open Menu"),
     };
   }
 
@@ -237,9 +238,9 @@ export function chefStep(state: RunState, alloc: Record<string, number>): Step |
   if (cooking === 0) {
     return {
       id: "chef:open",
-      title: "No service is open this week",
+      title: tr("No service is open this week"),
       detail:
-        "Food in the larder does not earn anything. A service block is what turns covers into takings — and stock ages either way.",
+        tr("Food in the larder does not earn anything. A service block is what turns covers into takings — and stock ages either way."),
     };
   }
 
@@ -249,22 +250,22 @@ export function chefStep(state: RunState, alloc: Record<string, number>): Step |
   if (seats > 0 && covers > seats * 2.2 && week >= 3) {
     return {
       id: "chef:overbought",
-      title: `${covers} covers in stock and hands for about ${seats}`,
+      title: tr("{covers} covers in stock and hands for about {seats}", { covers: covers, seats: seats }),
       detail:
-        "Anything you cannot cook before it dies is paid for twice — once at the market and once in the bin.",
+        tr("Anything you cannot cook before it dies is paid for twice — once at the market and once in the bin."),
       destination: "larder",
-      actionLabel: "Open Larder",
+      actionLabel: tr("Open Larder"),
     };
   }
 
   if (week >= 6 && k.staff.length === 0) {
     return {
       id: "chef:hire",
-      title: "Every plate is going out of your hands",
+      title: tr("Every plate is going out of your hands"),
       detail:
-        "A brigade is how the room serves more than one chef can cook. The agency is on the phone, under Agency.",
+        tr("A brigade is how the room serves more than one chef can cook. The agency is on the phone, under Agency."),
       destination: "brigade",
-      actionLabel: "Open Brigade",
+      actionLabel: tr("Open Brigade"),
     };
   }
 
@@ -272,22 +273,22 @@ export function chefStep(state: RunState, alloc: Record<string, number>): Step |
   if (last && last.turnedAway >= 12 && week >= 8) {
     return {
       id: "chef:grow",
-      title: `${last.turnedAway} covers turned away last night`,
+      title: tr("{turnedAway} covers turned away last night", { turnedAway: last.turnedAway }),
       detail:
-        "The room, the brigade or the larder ran out before the demand did. Whichever it was is the thing to spend on.",
+        tr("The room, the brigade or the larder ran out before the demand did. Whichever it was is the thing to spend on."),
       destination: "kitchen",
-      actionLabel: "Open The room",
+      actionLabel: tr("Open The room"),
     };
   }
 
   if (week >= 12 && (k.equipment ?? []).length === 0 && state.r.cash > 60_000) {
     return {
       id: "chef:kit",
-      title: "Nothing is installed in the kitchen",
+      title: tr("Nothing is installed in the kitchen"),
       detail:
-        "Equipment buys shelf life and plate quality — the two things that decide whether a busy week is a profitable one.",
+        tr("Equipment buys shelf life and plate quality — the two things that decide whether a busy week is a profitable one."),
       destination: "kitchen",
-      actionLabel: "Open The room",
+      actionLabel: tr("Open The room"),
     };
   }
 

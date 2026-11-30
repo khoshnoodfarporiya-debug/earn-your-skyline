@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { phoneOf } from "@/lib/ui/phoneAccess";
 import { EndOfList } from "./EndOfList";
@@ -44,8 +45,7 @@ export function NewsApp({ state }: { state: RunState }) {
   if (news.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-[14px] leading-relaxed text-ink-soft">
-        No stories yet. The trade press notices outbreaks, expansions and
-        anything a regulator says.
+        {tr("No stories yet. The trade press notices outbreaks, expansions and anything a regulator says.")}
       </p>
     );
   }
@@ -69,14 +69,14 @@ export function NewsApp({ state }: { state: RunState }) {
                 {tone.word}
               </span>
               <span className="num ml-auto text-[12px] text-ink-faint">
-                wk {item.week}
+                {tr("wk")} {item.week}
               </span>
             </div>
             <h3 className="mt-1.5 text-[14.5px] font-semibold leading-snug text-ink">
-              {item.headline}
+              {trx(item.headline)}
             </h3>
             <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
-              {item.body}
+              {trx(item.body)}
             </p>
             {item.impact && (
               /* The line that separates news from wallpaper: what this
@@ -89,7 +89,7 @@ export function NewsApp({ state }: { state: RunState }) {
         );
       })}
       <li>
-        <EndOfList>You have read everything</EndOfList>
+        <EndOfList>{tr("You have read everything")}</EndOfList>
       </li>
     </ul>
   );
