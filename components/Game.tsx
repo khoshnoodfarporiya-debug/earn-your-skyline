@@ -92,6 +92,7 @@ import { LifePanel } from "./medical/LifePanel";
 import { SharedLifeScreen } from "./careers/SharedLifeScreen";
 import { phoneOf, unreadTotalIn } from "@/lib/ui/phoneAccess";
 import { unreadLife } from "@/lib/game/life";
+import { armMusic, play } from "@/lib/ui/sound";
 import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
 import { Settings } from "./Settings";
@@ -178,6 +179,7 @@ export function Game(props: GameProps) {
   /* Decided once, after mount: the taught list lives in the browser's
      storage, which the server render cannot read. */
   const [decided, setDecided] = useState(false);
+  useEffect(() => armMusic(), []);
   useEffect(() => {
     const first =
       !!mentorFor(state.careerId) &&
@@ -597,11 +599,24 @@ function GameScreen({
     return s && !dismissed.includes(s.id) ? s : null;
   }, [state, alloc, spent, budget, dismissed]);
 
-  const dispatch = (cmd: string, arg: string) =>
-    setState(runCommand(career, state, cmd, arg));
+  const dispatch = (cmd: string, arg: string) => {
+    const next = runCommand(career, state, cmd, arg);
+    /* Money going out on a purchase or a hire: the register's ching. */
+    if ((next.r.cash ?? 0) < (state.r.cash ?? 0)) play("spend");
+    setState(next);
+  };
 
   const commit = () => {
     const result = advanceWeek(career, state, alloc);
+    /* The week turning over, then how it went: up or down in cash. */
+    const unreadOf = (x: RunState) => {
+      const ph = phoneOf(x);
+      return (ph ? unreadTotalIn(ph) : 0) + unreadLife(x);
+    };
+    play("commit");
+    play((result.state.r.cash ?? 0) >= (state.r.cash ?? 0) ? "good" : "bad");
+    if (result.event) play("event");
+    else if (unreadOf(result.state) > unreadOf(state)) play("message");
     setState(result.state);
     setLastWeek(alloc);
     if (!practice) saveLastPlan(career.id, alloc);

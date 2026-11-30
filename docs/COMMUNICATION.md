@@ -2083,3 +2083,23 @@ Physician and the Chef, and for ideas to make it more interesting.
 - **Checks:** engine checks (placeholders over all 3,500 entries); browser
   tests (see the release entry).
 
+### 30 Nov 2026 — Claude (Claude Code): beta.18: sound
+
+Branch `feature/sound`, same batch (0.9.0-beta.18). The owner picked
+"Sound + mute" from the ideas for making the game more alive.
+
+- **`lib/ui/sound.ts`:** every sound is synthesised with the Web Audio API,
+  so there are no audio files and nothing to licence. Cues: `commit` (the
+  week turns), `good` / `bad` (cash up or down over the week), `event` (a
+  decision is waiting), `message` (new unread on the phone or from your
+  people), `spend` (any command that lowers cash), `tap`. Music is a quiet
+  four-chord loop with a few random notes on top, started on the first
+  tap or key (browsers block audio before that) by `armMusic()` in `Game`.
+- **Settings:** a "Sound" group with two toggles, "Sound effects" (on by
+  default) and "Music" (off by default), saved as
+  `career-tycoon:sound:v1` and `career-tycoon:music:v1`. French added in
+  `fr-more.ts`.
+- **Where it plays:** `commit()` and `dispatch()` in `components/Game.tsx`.
+- **Checks:** typecheck, lint, engine checks; checked in the browser
+  (toggles save, a week commits with sound on, no console errors).
+

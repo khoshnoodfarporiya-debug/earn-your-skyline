@@ -25,6 +25,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       "The front door now says what the game is: you run a career from nothing, one week at a time, and learn how a business really works.",
       "Much more French: the Physician's and the Chef's events, messages, screens, staff, menus and help are now translated, about 3,500 more lines.",
+      "Sound: short sounds when a week ends, money is spent or a message arrives, and calm music you can switch on. Both are in Settings.",
     ],
   },
   {
