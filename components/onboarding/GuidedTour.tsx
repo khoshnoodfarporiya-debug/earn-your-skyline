@@ -33,6 +33,8 @@ export interface TourStep {
   points?: readonly string[];
   /** Waits for the player to do the thing, instead of offering Next. */
   waitFor?: string;
+  /** The screen to show while this step is up (the tour of every tab). */
+  screen?: string;
 }
 
 export function GuidedTour({

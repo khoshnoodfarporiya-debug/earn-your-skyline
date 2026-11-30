@@ -624,8 +624,12 @@ screen at a time:
        building icon stands in); portraits for the partner and the invented
        celebrities; home events for the Physician (its home lives in its own
        state); children, and getting older, if the owner wants them.
-     - [ ] **First translated languages.** Open question: which ones?
-       (Suggested: Spanish, Portuguese, French, German.)
+     - [x] **Testers' feedback (30 Nov 2026): a fuller tutorial and "What
+       now"** (branch `feature/full-tutorial`).
+     - [ ] **French** (testers asked for it): the first session first, then
+       the Chef's and the Physician's stories.
+     - [ ] **Visuals:** prompts for every missing picture, and more drawn in
+       code.
    - [x] **Unfinished careers locked as "Coming soon"** (branch
      `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
      Architect, Engineer. Each opens again when it reaches the Physician's
