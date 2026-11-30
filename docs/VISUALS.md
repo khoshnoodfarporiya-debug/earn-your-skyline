@@ -379,6 +379,96 @@ for the coding AI and isn't part of the prompt.
 
 ---
 
+## Batch 4: Life (homes, love, fame) — testers: "not much visuals"
+
+Added 30 Nov 2026 for the Life tab and Life part two (see
+`COMMUNICATION.md`, "a Life tab in every career" and "life, part two").
+These show above the matching message in the phone, and in the Life shop.
+
+**Upload as references:** `art-source/visuals/purchases/homes/` (any of the
+homes) and two of the lifestyle pictures, e.g.
+`art-source/visuals/purchases/lifestyle/lifestyle-holiday-home.png`.
+
+**Save to:** `art-source/visuals/life/` (new folder). Landscape 1536×1024,
+subject in the central band, no readable text, no recognisable real people.
+
+### 4.1 `home-first-flat-v1.png`: "A flat of your own" (the shop)
+> A small one-bedroom city flat at dusk, seen from the doorway: a sofa with a
+> folded blanket, a narrow kitchen counter with two mugs, a window onto
+> lit-up flats across the street, a few unopened moving boxes. Warm lamp
+> light against the blue evening outside. Modest, new, and clearly someone's
+> first place of their own.
+
+### 4.2 `life-setup-drinks-v1.png`: your friend sets you up
+> A busy neighbourhood wine bar in the evening, seen over the shoulder of
+> one person waiting at a small table with two glasses. The door is opening
+> and a second figure, out of focus, steps in. Warm amber light, rain on the
+> window, a sense of nerves and possibility.
+
+### 4.3 `life-moving-in-v1.png`: moving in together
+> Two people carrying a large potted plant up the last steps into a flat
+> full of half-unpacked boxes, seen from inside the doorway. Late afternoon
+> sun across wooden floors. Faces turned away or in soft focus.
+
+### 4.4 `life-wedding-v1.png`: the wedding
+> A long table under strings of warm bulbs in a courtyard at night after a
+> small wedding: glasses raised, a cake half-eaten, guests laughing out of
+> focus. The couple seen from behind, at the head of the table. Joyful but
+> unshowy; nobody's face clear.
+
+### 4.5 `life-invitation-gala-v1.png`: an invitation from someone famous
+> The entrance of a glamorous evening event: a red-carpeted step, a bank of
+> photographers' flashes as soft bokeh, a guest in evening wear seen from
+> behind about to go in. City lights beyond. No logos, no readable signs,
+> no recognisable person.
+
+### 4.6 `life-holiday-v1.png`: a week away
+> A small terrace above a quiet Mediterranean sea in the early evening: two
+> chairs, a phone face-down on the table, a book, a glass of wine. Nobody
+> in frame. The feeling of switching off.
+
+### 4.7 `life-party-v1.png`: a party at your place
+> A large modern living room opening onto a garden at night, full of guests
+> talking and laughing in soft focus, warm light from inside, a pool
+> glowing blue outside. The host seen from behind in the doorway.
+
+### 4.8 `life-burglary-v1.png`: a break-in at home
+> A front door left ajar at night, the hallway beyond dark, a drawer pulled
+> open and a lamp knocked over, a police car's blue light reflected faintly
+> on the wall. Unsettling but not violent; nobody in frame.
+
+**For the coding AI:** add the files to `CAREER_ART_FILES` in
+`scripts/build-purchase-art.ts` (group `life`), run `npm run build:art`,
+then: `first_flat` in `PURCHASE_ART` (`lib/ui/purchaseArt.ts`), and a picture
+above a life message in `components/phone/MessagesApp.tsx` keyed by the
+note's key in `lib/game/lifeEvents.ts` (`setup…` → 4.2, `movein` → 4.3,
+`propose` → 4.4, `invite…` → 4.5, `holiday…` → 4.6, `party…` → 4.7,
+`burglary…` → 4.8).
+
+## Batch 5: Faces for Life
+
+Square 1024×1024 head-and-shoulders portraits in the same photographic style
+as `art-source/visuals/characters/` (upload two of those as references).
+Invented people; no likeness to anyone real.
+
+- `partner-{name}-v1.png` for each of the ten partner names in
+  `lib/game/lifeEvents.ts` (`PARTNER_NAMES`): Alex, Noor, Jamie, Elena, Kofi,
+  Mira, Luca, Sasha, Ren, Camille. Late twenties to thirties, warm, natural
+  light, everyday clothes.
+- `celebrity-{name}-v1.png` for the eight invented famous people in
+  `CELEBRITIES`: Marlowe Vance (film director, fifties), Ines Okafor
+  (singer, thirties), Teo Lindqvist (tennis champion, late twenties),
+  Celeste Arno (novelist, sixties), Dario Benedetti (fashion designer,
+  forties), Hana Mori (architect, forties), Rafe Calloway (actor, thirties),
+  Yara Haddad (tech founder, thirties). Polished, editorial, a hint of their
+  world in the background.
+
+**For the coding AI:** add them under `public/visuals/characters/` the way
+the Physician's cast portraits are, and map the names in
+`components/ui/Avatar.tsx` (it already shows a portrait when one is
+registered for a handle; life messages use the handles `life-partner` and
+`life-world-<name>`).
+
 ## Later batches (not written yet)
 
 These are real gaps, but each needs scoping before prompts are written. Ask

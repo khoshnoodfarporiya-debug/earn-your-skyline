@@ -96,6 +96,7 @@ import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
 import { Settings } from "./Settings";
 import { WhatNow } from "./nav/WhatNow";
+import { tourArt } from "@/lib/ui/tourArt";
 
 /** Handset glyph for the shell button. */
 function PhoneIcon() {
@@ -571,6 +572,10 @@ function GameScreen({
   /* The step that waits for the commit; the steps after it happen once the
      week has played. */
   const COMMIT_STEP = tourSteps.findIndex((t) => t.waitFor);
+  /* A picture of each screen the tour opens (lib/ui/tourArt.ts). */
+  for (const st of tourSteps) {
+    if (st.screen && st.screen !== "overview" && !st.image) st.image = tourArt(state.careerId, st.screen) ?? undefined;
+  }
   /* The commit step waits for the commit itself: the week moving on. */
   useEffect(() => {
     if (tourStep === COMMIT_STEP && tourWeek.current !== null && state.week > tourWeek.current) {

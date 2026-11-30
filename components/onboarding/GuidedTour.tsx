@@ -36,6 +36,8 @@ export interface TourStep {
   waitFor?: string;
   /** The screen to show while this step is up (the tour of every tab). */
   screen?: string;
+  /** A picture of that screen, at the top of the bubble. */
+  image?: { src: string; width: number; height: number; focus: string };
 }
 
 export function GuidedTour({
@@ -197,6 +199,19 @@ export function GuidedTour({
         className="tour-bubble form fixed z-[71] overflow-y-auto border border-clinical/40 p-4 shadow-lift"
         style={{ top, left, width: w, maxHeight: (view.h || 812) - 24 }}
       >
+        {/* A picture of the screen the step is about (lib/ui/tourArt.ts). */}
+        {s.image && (
+          <div key={`img-${step}`} className="swap-in -mx-4 -mt-4 mb-3 h-24 overflow-hidden rounded-t-[14px] sm:h-28">
+            <Image
+              src={s.image.src}
+              alt=""
+              width={s.image.width}
+              height={s.image.height}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: s.image.focus }}
+            />
+          </div>
+        )}
         <div key={step} className="swap-in flex items-start gap-3">
           <Image
             src={mentor.portrait}
