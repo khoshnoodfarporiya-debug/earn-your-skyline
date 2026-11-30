@@ -1,5 +1,12 @@
 import type { RunState } from "./types";
 import { isFiniteNumber, isInt, isObj, isStr, every, oneOf } from "./validate";
+import {
+  SHARED_LIFESTYLE_BY_ID,
+  nameFromThings,
+  sharedRelief,
+  sharedRestBonus,
+  usesSharedLifestyle,
+} from "./lifestyle";
 
 /**
  * YOUR NAME AND YOUR PEOPLE (owner, 29 Nov 2026)
@@ -81,6 +88,9 @@ export interface LifeState {
   /** Their messages, newest first, at most `MESSAGES_MAX`. Optional:
       added after the first version of this layer. */
   messages?: LifeMessage[];
+  /** Homes, cars and comforts you own, for every career but the Physician,
+      who keeps its own (lib/game/lifestyle.ts). Optional, added later. */
+  owned?: string[];
 }
 
 const MESSAGES_MAX = 10;
@@ -124,6 +134,8 @@ const circleAvg = (c: CirclePerson[]) =>
 /** Where your name is heading this week. */
 function target(s: RunState, circle: CirclePerson[]): number {
   let t = WORK_SHARE * work(s) + (1 - WORK_SHARE) * circleAvg(circle);
+  /* What you own is seen (lib/game/lifestyle.ts). */
+  if (usesSharedLifestyle(s)) t += nameFromThings(s);
   if ((s.r.burnout ?? 0) >= EMPTY) t -= 10;
   return t;
 }
@@ -134,7 +146,7 @@ export function nameTitle(n: number): string {
   if (n >= 65) return "Well regarded";
   if (n >= 45) return "Known";
   if (n >= 30) return "Talked about";
-  return "Whispered about";
+  return "Unknown";
 }
 
 /** How close someone is, in a word. */
@@ -183,6 +195,13 @@ export function tickLife(s: RunState, alloc: Record<string, number | undefined>)
       const pool = NOTES[p.id];
       send(life, s.week, p, pool[Math.floor((s.week - start) / EVERY) % pool.length]);
     }
+  }
+
+  /* Your home and comforts ease it too: more from each rest block, and some
+     every week (lib/game/lifestyle.ts). */
+  if (usesSharedLifestyle(s) && isFiniteNumber(s.r.burnout)) {
+    const eased = sharedRestBonus(s) * rest + sharedRelief(s);
+    if (eased > 0) s.r.burnout = Math.max(0, s.r.burnout - eased);
   }
 
   /* They ease the weight, or add to it. */
@@ -372,6 +391,7 @@ export function validLife(v: unknown): boolean {
   return (
     isObj(v) &&
     isFiniteNumber(v.name) &&
+    (v.owned === undefined || every(v.owned, (id) => isStr(id) && SHARED_LIFESTYLE_BY_ID.has(id))) &&
     every(
       v.circle,
       (p) =>

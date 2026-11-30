@@ -7033,7 +7033,7 @@ test.describe("guidance in every career", () => {
     await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
     const life = page.getByRole("region", { name: "Your name and your people" });
     await expect(life).toBeVisible();
-    await expect(life).toContainText(/\d+ · (Admired|Well regarded|Known|Talked about|Whispered about)/);
+    await expect(life).toContainText(/\d+ · (Admired|Well regarded|Known|Talked about|Unknown)/);
     await openFold(page, /^Your name and your people/);
     await expect(life.getByText("Your family")).toBeVisible();
     await expect(life.getByRole("meter", { name: "Your name" })).toBeVisible();
@@ -7072,6 +7072,29 @@ test.describe("guidance in every career", () => {
     await expect(phone).toContainText("You: I'll be there.");
     await phone.getByRole("button", { name: /^← Messages$/ }).click();
     await expect(family).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  /** LIFE: homes, cars and comforts, in every career (30 Nov 2026). */
+  test("every career has a Life tab with homes to buy", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .last()
+      .getByRole("button")
+      .filter({ hasText: /Life/ })
+      .first()
+      .click();
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: "What it is all for" })).toBeVisible();
+    await expect(main.getByText("A rented room")).toBeVisible();
+    await expect(main.getByText("A flat of your own")).toBeVisible();
+    await expect(main.getByText("Town house")).toBeVisible();
     expect(problems).toEqual([]);
   });
 

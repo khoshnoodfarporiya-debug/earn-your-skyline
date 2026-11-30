@@ -88,6 +88,7 @@ import { netWorth } from "@/lib/game/careers/doctor";
 import { cityOf } from "@/lib/game/medical/cities";
 import { GrowthPanel } from "./medical/GrowthPanel";
 import { LifePanel } from "./medical/LifePanel";
+import { SharedLifeScreen } from "./careers/SharedLifeScreen";
 import { phoneOf, unreadTotalIn } from "@/lib/ui/phoneAccess";
 import { unreadLife } from "@/lib/game/life";
 import { Phone } from "./phone/Phone";
@@ -874,6 +875,8 @@ function GameScreen({
           onCall={openPhoneOn}
         />
         {screen === "home" && <HomeMap state={state} />}
+        {/* Life, for every career but the Physician, whose own is below. */}
+        {!m && screen === "life" && <SharedLifeScreen state={state} dispatch={dispatch} />}
 
         {m && (
           <>

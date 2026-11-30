@@ -7,7 +7,8 @@ import type {
 } from "./types";
 import { makeRng, weekRng } from "./rng";
 import { driftPeople, initialPerson } from "./people";
-import { answerLife, readLife, tickLife } from "./life";
+import { answerLife, initialLife, readLife, tickLife } from "./life";
+import { buyShared, sellShared, sharedUpkeep, usesSharedLifestyle } from "./lifestyle";
 import { mark } from "./timeline";
 import { takeDue } from "./consequences";
 import {
@@ -280,6 +281,16 @@ export function runCommand(
     clampResources(career, s);
     return s;
   }
+  /* Homes, cars and comforts for every career but the Physician, who keeps
+     its own in its own command (lib/game/lifestyle.ts). */
+  if ((cmd === "buyLifestyle" || cmd === "sellLifestyle") && usesSharedLifestyle(state)) {
+    const s = cloneState(state);
+    s.life = s.life ?? initialLife(s);
+    if (cmd === "buyLifestyle") buyShared(s, arg);
+    else sellShared(s, arg);
+    clampResources(career, s);
+    return s;
+  }
   if (!career.command) return state;
   const s = cloneState(state);
   career.command(s, cmd, arg);
@@ -345,6 +356,16 @@ export function advanceWeek(
     });
   }
   clampResources(career, s);
+
+  /* Your home and comforts, for the careers that keep them in the shared
+     layer. The Physician's are already in its own week. */
+  if (usesSharedLifestyle(s)) {
+    const living = sharedUpkeep(s);
+    if (living > 0) {
+      s.r.cash -= living;
+      ledger.push({ label: "Your home and comforts", amount: -living, kind: "expense" });
+    }
+  }
 
   // 3. Record the week. Done here rather than inside resolveWeek because the
   // outlay line is added above, so this is the first point the ledger is

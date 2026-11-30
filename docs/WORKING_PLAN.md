@@ -612,9 +612,14 @@ screen at a time:
      - [ ] **Found, not fixed:** several different senders (a competitor
        among them) send the same line, "Just so you know — you made time for
        them. It was noticed…" (seen in a Physician run, weeks 2-5).
-     - [ ] **The Life tab:** a homes ladder (rented room to estate), cars,
-       holidays, a partner, invented celebrities, life events. Inspired by
-       life sims, not a copy of any. Needs art.
+     - [x] **The Life tab, part one** (branch `feature/life-tab`): every
+       career has Life, with homes (a rented room, then a first flat to a
+       country estate), cars, comforts and collectibles, from the
+       Physician's catalogue and art. `lib/game/lifestyle.ts`.
+     - [ ] **The Life tab, part two:** a partner, invented celebrities met
+       through your name, life events (a burglary, a wedding, a party at
+       your place), holidays. And art for "A flat of your own" (a building
+       icon stands in for now; prompt to add to VISUALS.md).
      - [ ] **First translated languages.** Open question: which ones?
        (Suggested: Spanish, Portuguese, French, German.)
    - [x] **Unfinished careers locked as "Coming soon"** (branch
