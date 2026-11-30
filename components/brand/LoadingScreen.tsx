@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import { LogoMark } from "./LogoMark";
 
 /**
@@ -31,12 +32,12 @@ export function LoadingScreen({ leaving = false }: { leaving?: boolean }) {
       />
       <LogoMark size={112} rise className="drop-shadow-[0_18px_40px_rgba(244,184,96,0.25)]" />
       <p className="loading-name display mt-6 text-center text-[30px] leading-[0.95] tracking-tight text-ink">
-        Earn Your <span className="text-gold">Skyline</span>
+        {tr("Earn Your")} <span className="text-gold">{tr("Skyline")}</span>
       </p>
       <div aria-hidden className="mt-7 h-[3px] w-40 overflow-hidden rounded-full bg-rule/60">
         <div className="loading-bar h-full w-1/3 rounded-full bg-gold" />
       </div>
-      <p className="mt-3 text-[12.5px] text-ink-faint">Loading your city…</p>
+      <p className="mt-3 text-[12.5px] text-ink-faint">{tr("Loading your city…")}</p>
     </div>
   );
 }

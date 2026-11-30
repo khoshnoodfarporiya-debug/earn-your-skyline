@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { LedgerLine, RunState } from "../game/types";
 import { med } from "../game/careers/doctor";
 import { REP_BY_ID, recentRepChanges } from "../game/reputation";
@@ -312,20 +313,20 @@ export const changeGroups = (
 export function weekVerdict(ledger: LedgerLine[]): string {
   const net = ledger.reduce((n, l) => n + (l.amount ?? 0), 0);
   const lines = ledger.filter((l) => (l.amount ?? 0) !== 0);
-  if (lines.length === 0) return "A quiet week: no money came in or went out.";
+  if (lines.length === 0) return tr("A quiet week: no money came in or went out.");
   const income = lines
     .filter((l) => (l.amount ?? 0) > 0)
     .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))[0];
   const cost = lines
     .filter((l) => (l.amount ?? 0) < 0)
     .sort((a, b) => (a.amount ?? 0) - (b.amount ?? 0))[0];
-  if (Math.abs(net) < 1) return "You broke even this week.";
+  if (Math.abs(net) < 1) return tr("You broke even this week.");
   if (net > 0) {
     return income
-      ? `A good week: you made ${money(net)}, most of it from ${income.label.toLowerCase()}.`
-      : `A good week: you made ${money(net)}.`;
+      ? tr("A good week: you made {v0}, most of it from {v1}.", { v0: money(net), v1: tr(income.label).toLowerCase() })
+      : tr("A good week: you made {v0}.", { v0: money(net) });
   }
   return cost
-    ? `A hard week: you lost ${money(-net)}. The biggest cost was ${cost.label.toLowerCase()}.`
-    : `A hard week: you lost ${money(-net)}.`;
+    ? tr("A hard week: you lost {v0}. The biggest cost was {v1}.", { v0: money(-net), v1: tr(cost.label).toLowerCase() })
+    : tr("A hard week: you lost {v0}.", { v0: money(-net) });
 }

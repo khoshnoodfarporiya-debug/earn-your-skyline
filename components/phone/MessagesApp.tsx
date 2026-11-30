@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import type { PostEffect } from "@/lib/game/medical/types";
@@ -132,8 +133,7 @@ export function MessagesApp({
   if (rows.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-[14px] leading-relaxed text-ink-soft">
-        No messages. People get in touch when something is going unusually well
-        or unusually badly, and the people close to you every few weeks.
+        {tr("No messages. People get in touch when something is going unusually well or unusually badly, and the people close to you every few weeks.")}
       </p>
     );
   }
@@ -150,7 +150,7 @@ export function MessagesApp({
                 type="button"
                 onClick={() => setCard(msg.from)}
                 className="shrink-0 rounded-full"
-                aria-label={`About ${msg.from}`}
+                aria-label={tr("About {from}", { from: msg.from })}
               >
                 <Avatar name={msg.from} handle={msg.handle} size={48} />
               </button>
@@ -166,11 +166,11 @@ export function MessagesApp({
                   <span className="sign rounded-sm bg-card px-1.5 py-0.5 text-[11.5px] text-ink-faint">
                     {msg.tag}
                   </span>
-                  <span className="num text-[12px] text-ink-faint">wk {msg.week}</span>
-                  {!msg.read && <span className="sign text-[11.5px] text-clinical">New</span>}
+                  <span className="num text-[12px] text-ink-faint">{tr("wk")} {msg.week}</span>
+                  {!msg.read && <span className="sign text-[11.5px] text-clinical">{tr("New")}</span>}
                 </div>
 
-                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">{msg.body}</p>
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">{trx(msg.body)}</p>
 
                 {pending && (
                   <div className="mt-3 space-y-2">
@@ -181,12 +181,12 @@ export function MessagesApp({
                         disabled={choice.afford === false}
                         className="min-h-[48px] w-full rounded-form border border-rule bg-card px-3 py-2 text-left transition hover:border-clinical hover:bg-clinical-tint disabled:cursor-not-allowed disabled:opacity-55"
                       >
-                        <span className="block text-[14px] font-semibold text-ink">{choice.label}</span>
+                        <span className="block text-[14px] font-semibold text-ink">{trx(choice.label)}</span>
                         {choice.afford === false && (
-                          <span className="block text-[12.5px] text-alarm">Not enough cash</span>
+                          <span className="block text-[12.5px] text-alarm">{tr("Not enough cash")}</span>
                         )}
                         {choice.detail && (
-                          <span className="block text-[12.5px] text-ink-soft">{choice.detail}</span>
+                          <span className="block text-[12.5px] text-ink-soft">{trx(choice.detail)}</span>
                         )}
                         <Chips chips={choice.chips} />
                       </button>
@@ -202,7 +202,7 @@ export function MessagesApp({
                 {msg.replies && msg.answered !== undefined && msg.replies[msg.answered] && (
                   <div className="mt-2 border-l-2 border-clinical/60 pl-2.5">
                     <p className="text-[13.5px] italic leading-snug text-ink-soft">
-                      {msg.replies[msg.answered].reply}
+                      {trx(msg.replies[msg.answered].reply)}
                     </p>
                     <Chips chips={msg.replies[msg.answered].chips} />
                   </div>
@@ -213,7 +213,7 @@ export function MessagesApp({
         );
       })}
       <li>
-        <EndOfList>Nothing else in your inbox</EndOfList>
+        <EndOfList>{tr("Nothing else in your inbox")}</EndOfList>
       </li>
     </ul>
   );
@@ -222,7 +222,7 @@ export function MessagesApp({
 /** What a reply changes: one small label per number it moves. */
 function Chips({ chips }: { chips: EffectChip[] }) {
   if (chips.length === 0) {
-    return <span className="mt-1 block text-[12px] text-ink-faint">Changes nothing</span>;
+    return <span className="mt-1 block text-[12px] text-ink-faint">{tr("Changes nothing")}</span>;
   }
   return (
     <span className="mt-1.5 flex flex-wrap gap-1.5">
@@ -234,7 +234,7 @@ function Chips({ chips }: { chips: EffectChip[] }) {
           }`}
         >
           {c.value ? `${c.label} ${c.value}` : c.label}
-          <span className="sr-only">{c.good ? " (good)" : " (bad)"}</span>
+          <span className="sr-only">{c.good ? tr(" (good)") : tr(" (bad)")}</span>
         </span>
       ))}
     </span>
@@ -267,7 +267,7 @@ function PersonCard({
   return (
     <div className="px-4 py-4">
       <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
-        ← Messages
+        {tr("← Messages")}
       </button>
       <div className="mt-3 flex items-center gap-3">
         <Avatar name={name} handle={handle} size={64} />
@@ -276,14 +276,14 @@ function PersonCard({
           <p className="text-[13px] text-ink-soft">
             {circle
               ? circle.id === "family"
-                ? "Your family"
+                ? tr("Your family")
                 : circle.id === "partner"
                   ? life.partnerStage === "married"
-                    ? "Your husband or wife"
+                    ? tr("Your husband or wife")
                     : life.partnerStage === "together"
-                      ? "Your partner; you live together"
-                      : "Your partner; you are seeing each other"
-                  : "Your oldest friend"
+                      ? tr("Your partner; you live together")
+                      : tr("Your partner; you are seeing each other")
+                  : tr("Your oldest friend")
               : (def?.title ?? (role ? roleLabel(state.careerId, role) : rows[0]?.tag))}
           </p>
         </div>
@@ -298,12 +298,12 @@ function PersonCard({
         <dl className="mt-4 grid grid-cols-3 gap-2">
           {circle ? (
             <div className="col-span-3 rounded-form bg-paper px-3 py-2">
-              <dt className="t-label text-ink-faint">How close</dt>
+              <dt className="t-label text-ink-faint">{tr("How close")}</dt>
               <dd className="text-[14px] text-ink">
                 {closenessWord(circle.closeness)} <span className="num text-ink-faint">({circle.closeness})</span>
               </dd>
               <dd className="mt-1 text-[12.5px] text-ink-soft">
-                Rest blocks are time with them. Close people ease your burnout.
+                {tr("Rest blocks are time with them. Close people ease your burnout.")}
               </dd>
             </div>
           ) : (
@@ -326,28 +326,28 @@ function PersonCard({
 
       {person && person.recent.length > 0 && (
         <>
-          <h4 className="t-label mt-4 text-ink-faint">What they remember</h4>
+          <h4 className="t-label mt-4 text-ink-faint">{tr("What they remember")}</h4>
           <ul className="mt-1.5 space-y-1 text-[13.5px] text-ink-soft">
             {person.recent.slice(0, 4).map((r, i) => (
               <li key={i}>
-                <span className="num text-ink-faint">wk {r.week}</span> · {r.text}
+                <span className="num text-ink-faint">{tr("wk")} {r.week}</span> · {trx(r.text)}
               </li>
             ))}
           </ul>
         </>
       )}
 
-      <h4 className="t-label mt-4 text-ink-faint">Between you</h4>
+      <h4 className="t-label mt-4 text-ink-faint">{tr("Between you")}</h4>
       <ul className="mt-1.5 space-y-2.5">
         {rows.map((r) => (
           <li key={r.key} className="rounded-form bg-paper px-3 py-2 text-[13.5px]">
-            <p className="num text-[11.5px] text-ink-faint">wk {r.week}</p>
-            <p className="text-ink-soft">{r.body}</p>
+            <p className="num text-[11.5px] text-ink-faint">{tr("wk")} {r.week}</p>
+            <p className="text-ink-soft">{trx(r.body)}</p>
             {r.replies && r.answered !== undefined && r.replies[r.answered] && (
-              <p className="mt-1 italic text-ink">You: {r.replies[r.answered].reply}</p>
+              <p className="mt-1 italic text-ink">{tr("You:")} {trx(r.replies[r.answered].reply)}</p>
             )}
             {r.replies && r.answered === undefined && (
-              <p className="mt-1 text-clinical">Waiting for your answer</p>
+              <p className="mt-1 text-clinical">{tr("Waiting for your answer")}</p>
             )}
           </li>
         ))}

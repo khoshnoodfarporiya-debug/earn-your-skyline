@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { closenessWord, lifeOf, nameTitle } from "@/lib/game/life";
 import { Fold } from "../ui/Fold";
@@ -16,16 +17,16 @@ export function LifeCard({ state }: { state: RunState }) {
     n >= 65 ? "rgb(var(--c-good))" : n >= 45 ? "rgb(var(--accent))" : n >= 30 ? "rgb(var(--c-caution))" : "rgb(var(--c-alarm))";
 
   return (
-    <section className="form overflow-hidden" aria-label="Your name and your people">
+    <section className="form overflow-hidden" aria-label={tr("Your name and your people")}>
       <Fold
-        label="Your name and your people"
+        label={tr("Your name and your people")}
         hint={`${life.name} · ${nameTitle(life.name)}`}
         openOnDesktop
       >
         <div className="space-y-4">
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <p className="text-[14px] font-semibold text-ink">Your name</p>
+              <p className="text-[14px] font-semibold text-ink">{tr("Your name")}</p>
               <p className="num text-[14px] text-ink">
                 {life.name}
                 <span className="ml-1.5 text-[12.5px] font-normal text-ink-soft">{nameTitle(life.name)}</span>
@@ -38,12 +39,12 @@ export function LifeCard({ state }: { state: RunState }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={life.name}
-              aria-label="Your name"
+              aria-label={tr("Your name")}
             />
             <p className="mt-1.5 text-[13px] leading-snug text-ink-soft">
               {last
-                ? `${last.delta > 0 ? "Up" : "Down"} ${Math.abs(last.delta)} in week ${last.week}: ${last.why}`
-                : "What people say about you. It follows your work and how you treat the people close to you, so it has to be held."}
+                ? tr("{v0} {v1} in week {week}: {why}", { v0: last.delta > 0 ? "Up" : "Down", v1: Math.abs(last.delta), week: last.week, why: last.why })
+                : tr("What people say about you. It follows your work and how you treat the people close to you, so it has to be held.")}
             </p>
           </div>
 
@@ -56,10 +57,10 @@ export function LifeCard({ state }: { state: RunState }) {
                     {p.id === "partner" && (
                       <span className="ml-1.5 text-[12.5px] text-ink-soft">
                         {life.partnerStage === "married"
-                          ? "· married"
+                          ? tr("· married")
                           : life.partnerStage === "together"
-                            ? "· you live together"
-                            : "· seeing each other"}
+                            ? tr("· you live together")
+                            : tr("· seeing each other")}
                       </span>
                     )}
                   </p>
@@ -72,19 +73,19 @@ export function LifeCard({ state }: { state: RunState }) {
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={p.closeness}
-                  aria-label={`How close you are to ${p.id === "family" ? "your family" : p.name}`}
+                  aria-label={tr("How close you are to {v0}", { v0: p.id === "family" ? "your family" : p.name })}
                 />
               </li>
             ))}
           </ul>
           {(life.met ?? []).length > 0 && (
             <p className="text-[13px] leading-snug text-ink-soft">
-              <span className="t-label mr-1.5 text-ink-faint">People you&apos;ve met</span>
+              <span className="t-label mr-1.5 text-ink-faint">{tr("People you've met")}</span>
               {(life.met ?? []).join(", ")}
             </p>
           )}
           <p className="text-[12.5px] leading-snug text-ink-faint">
-            Every rest block is time with them. Close people ease your burnout; drifting apart adds to it.
+            {tr("Every rest block is time with them. Close people ease your burnout; drifting apart adds to it.")}
           </p>
         </div>
       </Fold>

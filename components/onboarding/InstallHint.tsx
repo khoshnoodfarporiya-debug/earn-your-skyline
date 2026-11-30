@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useState } from "react";
 import { MoveProgress } from "../MoveProgress";
 
@@ -70,36 +71,33 @@ export function InstallHint({ className = "" }: { className?: string }) {
       className={`rounded-lg border border-gold/40 bg-gold-tint p-4 ${className}`}
     >
       <h2 id="install-title" className="text-[14px] font-semibold text-ink">
-        Play it like an app
+        {tr("Play it like an app")}
       </h2>
       {where === "in-app" ? (
         <p className="mt-1 text-[13px] leading-snug text-ink-soft">
-          You opened this inside another app, which can&apos;t add it to your
-          Home Screen. Open this page in Safari first: tap the menu (often{" "}
+          {tr("You opened this inside another app, which can't add it to your Home Screen. Open this page in Safari first: tap the menu (often")}{" "}
           <span aria-hidden>•••</span>
-          <span className="sr-only">three dots</span>) and choose Open in Safari.
+          <span className="sr-only">{tr("three dots")}</span>{tr(") and choose Open in Safari.")}
         </p>
       ) : (
         <ol className="mt-1.5 list-decimal space-y-1 pl-5 text-[13px] leading-snug text-ink-soft">
           <li>
-            Tap <span className="font-medium text-ink">Share</span> (the square
-            with an arrow, at the bottom of Safari).
+            {tr("Tap")} <span className="font-medium text-ink">{tr("Share")}</span> {tr("(the square with an arrow, at the bottom of Safari).")}
           </li>
           <li>
-            Scroll down and tap{" "}
-            <span className="font-medium text-ink">Add to Home Screen</span>.
+            {tr("Scroll down and tap")}{" "}
+            <span className="font-medium text-ink">{tr("Add to Home Screen")}</span>.
           </li>
-          <li>Open Skyline from your Home Screen.</li>
+          <li>{tr("Open Skyline from your Home Screen.")}</li>
         </ol>
       )}
       <p className="mt-2 text-[12px] leading-snug text-ink-faint">
-        Your iPhone keeps the Home Screen game&apos;s progress apart from
-        Safari&apos;s. Already playing here? Bring it with you.
+        {tr("Your iPhone keeps the Home Screen game's progress apart from Safari's. Already playing here? Bring it with you.")}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         <MoveProgress className="btn btn-secondary btn-sm" />
         <button type="button" onClick={close} className="btn btn-quiet btn-sm">
-          Not now
+          {tr("Not now")}
         </button>
       </div>
     </section>

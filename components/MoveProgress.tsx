@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import {
   TransferError,
@@ -113,19 +114,17 @@ export function MoveProgress({
           <>
             <div className="form-head px-5 py-3">
               <h2 id="move-title" className="t-card">
-                Move my progress
+                {tr("Move my progress")}
               </h2>
             </div>
             <div className="scroll-thin max-h-[70vh] overflow-y-auto px-5 py-4">
               <p className="text-[13px] leading-relaxed text-ink-soft">
-                Your game is saved in this browser only. To play somewhere else
-                (the game on your Home Screen, another phone, another browser),
-                copy your code here and paste it there.
+                {tr("Your game is saved in this browser only. To play somewhere else (the game on your Home Screen, another phone, another browser), copy your code here and paste it there.")}
               </p>
 
               <section aria-labelledby="move-take" className="mt-4">
                 <h3 id="move-take" className="text-[14px] font-semibold text-ink">
-                  Take it with you
+                  {tr("Take it with you")}
                 </h3>
                 {code ? (
                   <>
@@ -134,17 +133,17 @@ export function MoveProgress({
                       readOnly
                       value={code}
                       rows={3}
-                      aria-label="Your progress code"
+                      aria-label={tr("Your progress code")}
                       onFocus={(e) => e.currentTarget.select()}
                       className="num mt-2 w-full resize-none break-all rounded-form border border-rule bg-paper px-3 py-2 text-[11px] text-ink-soft outline-none focus:border-clinical"
                     />
                     <button type="button" onClick={copy} className="btn btn-primary mt-2 w-full">
-                      {copied ? "Copied" : "Copy code"}
+                      {copied ? tr("Copied") : tr("Copy code")}
                     </button>
                     <p className="mt-2 text-[12px] leading-snug text-ink-faint" aria-live="polite">
                       {copied
-                        ? "Now open the game where you want to play and paste it under Bring it here."
-                        : "It holds every player and run on this device."}
+                        ? tr("Now open the game where you want to play and paste it under Bring it here.")
+                        : tr("It holds every player and run on this device.")}
                     </p>
                   </>
                 ) : (
@@ -154,14 +153,14 @@ export function MoveProgress({
                     disabled={busy}
                     className="btn btn-secondary mt-2 w-full"
                   >
-                    Make my code
+                    {tr("Make my code")}
                   </button>
                 )}
               </section>
 
               <section aria-labelledby="move-bring" className="mt-5 border-t border-rule-soft pt-4">
                 <h3 id="move-bring" className="text-[14px] font-semibold text-ink">
-                  Bring it here
+                  {tr("Bring it here")}
                 </h3>
                 <textarea
                   value={paste}
@@ -171,8 +170,8 @@ export function MoveProgress({
                     setConfirming(false);
                   }}
                   rows={3}
-                  aria-label="Paste a progress code"
-                  placeholder="Paste your code"
+                  aria-label={tr("Paste a progress code")}
+                  placeholder={tr("Paste your code")}
                   className="num mt-2 w-full resize-none break-all rounded-form border border-rule bg-paper px-3 py-2 text-[12px] text-ink outline-none placeholder:text-ink-faint focus:border-clinical"
                 />
                 {error && (
@@ -182,8 +181,7 @@ export function MoveProgress({
                 )}
                 {confirming && (
                   <p role="alert" className="mt-1 text-[12.5px] text-caution">
-                    This replaces everything saved in this browser. Tap again to
-                    replace it.
+                    {tr("This replaces everything saved in this browser. Tap again to replace it.")}
                   </p>
                 )}
                 <button
@@ -192,7 +190,7 @@ export function MoveProgress({
                   disabled={busy || !paste.trim()}
                   className="btn btn-secondary mt-2 w-full"
                 >
-                  {confirming ? "Replace what's here" : "Bring it here"}
+                  {confirming ? tr("Replace what's here") : tr("Bring it here")}
                 </button>
               </section>
             </div>
@@ -202,7 +200,7 @@ export function MoveProgress({
                 onClick={() => dialog.current?.close()}
                 className="btn btn-quiet w-full"
               >
-                Close
+                {tr("Close")}
               </button>
             </div>
           </>

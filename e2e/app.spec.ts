@@ -7093,6 +7093,23 @@ test.describe("guidance in every career", () => {
     expect(problems).toEqual([]);
   });
 
+  /** FRENCH (testers, 30 Nov 2026): a French player sees French, and
+      Settings switches back. */
+  test("the game speaks French, and Settings switches language", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => window.localStorage.setItem("career-tycoon:lang:v1", "fr"));
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.getByRole("heading", { name: "Choisissez une carrière" })).toBeVisible();
+    await page.getByRole("button", { name: /^Paramètres$/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Paramètres" });
+    await dialog.getByLabel("Langue").selectOption("en");
+    await expect(page.getByRole("heading", { name: "Pick a career" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    expect(problems).toEqual([]);
+  });
+
   /** WHAT NOW: on every screen but the Week, the most urgent thing and a
       button that goes there (owner's testers, 30 Nov 2026). */
   test("every screen says what to do now, and takes you there", async ({ page }) => {

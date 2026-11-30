@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import Image from "next/image";
 import type { PurchaseItem, PurchaseState } from "@/lib/ui/purchases";
 import { money } from "@/lib/game/format";
@@ -69,7 +70,7 @@ export function PurchaseCard({
   /* One line under the price: the thing that decides this row, most
      urgent first. The detail panel has the rest. */
   const status = justAffordable ? (
-    <span className="text-gold">Now within reach</span>
+    <span className="text-gold">{tr("Now within reach")}</span>
   ) : item.lock && !item.owned ? (
     <span className="text-caution">{item.lock}</span>
   ) : item.coverage && item.owned ? (
@@ -80,24 +81,24 @@ export function PurchaseCard({
       </span>
       <span className="num text-ink-soft">
         {" "}
-        · takes severity {item.coverage.covered} of {item.coverage.needed}
+        {tr("· takes severity")} {item.coverage.covered} {tr("of")} {item.coverage.needed}
       </span>
     </>
   ) : item.shortfall > 0 && !item.owned ? (
     /* Short and a trade-in at once: both, because the refund is part of
        how the player gets there. */
     <>
-      <span className="num text-caution">{money(item.shortfall)} short</span>
+      <span className="num text-caution">{money(item.shortfall)} {tr("short")}</span>
       {item.tradeIn && (
         <span className="num text-good">
           {" "}
-          · {money(item.tradeIn.refund)} back for the {item.tradeIn.label.toLowerCase()}
+          · {money(item.tradeIn.refund)} {tr("back for the")} {item.tradeIn.label.toLowerCase()}
         </span>
       )}
     </>
   ) : item.tradeIn && !item.owned ? (
     <span className="num text-good">
-      {money(item.tradeIn.refund)} back for the {item.tradeIn.label.toLowerCase()}
+      {money(item.tradeIn.refund)} {tr("back for the")} {item.tradeIn.label.toLowerCase()}
     </span>
   ) : skin.word && item.state !== "unaffordable" ? (
     <span className="text-clinical">{skin.word}</span>
@@ -105,7 +106,7 @@ export function PurchaseCard({
 
   return (
     <article
-      aria-label={item.label}
+      aria-label={trx(item.label)}
       className={`group relative flex gap-3 overflow-hidden rounded-panel border bg-card p-2.5 transition ${
         prestige && item.state !== "locked" ? "border-gold/35" : skin.border
       }`}
@@ -161,7 +162,7 @@ export function PurchaseCard({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-2">
           <h4 className="min-w-0 truncate text-[14.5px] font-semibold leading-tight text-ink">
-            {item.label}
+            {trx(item.label)}
           </h4>
           {(prestige || item.state === "locked") && (
             <span
@@ -169,12 +170,12 @@ export function PurchaseCard({
                 item.state === "locked" ? "text-ink-faint" : "text-gold"
               }`}
             >
-              {item.state === "locked" ? "Locked" : "Prestige"}
+              {item.state === "locked" ? tr("Locked") : tr("Prestige")}
             </span>
           )}
         </div>
         <p className="mt-0.5 line-clamp-1 text-[12px] leading-snug text-ink-soft">
-          {item.headline}
+          {trx(item.headline)}
         </p>
         {/* Price and the recurring cost together — the second number is the
             one that decides whether the first is affordable. */}
@@ -186,7 +187,7 @@ export function PurchaseCard({
           </span>
           {item.upkeep > 0 && (
             <span className="text-[11.5px] text-caution">
-              {money(item.upkeep)}/wk after
+              {money(item.upkeep)}{tr("/wk after")}
             </span>
           )}
         </p>
@@ -201,7 +202,7 @@ export function PurchaseCard({
             onClick={onOpen}
             className="btn btn-quiet btn-sm shrink-0"
           >
-            Details
+            {tr("Details")}
           </button>
         </div>
       </div>
@@ -235,7 +236,7 @@ function Action({
         disabled
         className={`${base} bg-paper text-ink-faint`}
       >
-        Locked
+        {tr("Locked")}
       </button>
     );
   }
@@ -246,7 +247,7 @@ function Action({
         disabled
         className={`${base} bg-clinical-tint text-clinical`}
       >
-        {item.active && item.kind === "lifestyle" ? "In service" : "Owned"}
+        {item.active && item.kind === "lifestyle" ? tr("In service") : tr("Owned")}
       </button>
     );
   }
@@ -257,7 +258,7 @@ function Action({
         disabled
         className={`${base} bg-paper text-ink-faint`}
       >
-        Not enough cash
+        {tr("Not enough cash")}
       </button>
     );
   }
@@ -268,7 +269,7 @@ function Action({
       disabled={busy}
       className={`${base} bg-clinical text-on-accent hover:bg-clinical-hover disabled:opacity-60`}
     >
-      {busy ? "Buying…" : item.owned ? "Buy another" : "Buy"}
+      {busy ? tr("Buying…") : item.owned ? tr("Buy another") : tr("Buy")}
     </button>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import {
@@ -149,13 +150,13 @@ export function PurchaseShelf({
   if (shown.length === 0) return null;
 
   return (
-    <section className="form overflow-hidden" aria-label={heading ?? "Purchases"}>
+    <section className="form overflow-hidden" aria-label={heading ?? tr("Purchases")}>
       {heading && (
         <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
           <h3 className="sign text-[11.5px] text-ink-soft">{heading}</h3>
           <span className="num text-[12px] text-ink-soft">
-            {active.items.filter((i) => i.owned).length} of{" "}
-            {active.items.length} owned
+            {active.items.filter((i) => i.owned).length} {tr("of")}{" "}
+            {active.items.length} {tr("owned")}
           </span>
         </div>
       )}
@@ -163,7 +164,7 @@ export function PurchaseShelf({
       {shown.length > 1 && (
         <div
           role="tablist"
-          aria-label={tabsLabel ?? `${typeof title === "string" ? title : "Purchase"} categories`}
+          aria-label={tabsLabel ?? tr("{v0} categories", { v0: typeof title === "string" ? title : "Purchase" })}
           className="tab-row px-3"
         >
           {shown.map((g) => (
@@ -175,14 +176,14 @@ export function PurchaseShelf({
               className={`tab shrink-0 gap-1.5 ${g.id === active.id ? "is-on" : ""}`}
             >
               <MedIcon name={g.icon} className="h-4 w-4" />
-              {g.label}
+              {trx(g.label)}
             </button>
           ))}
         </div>
       )}
 
       <p className="border-b border-rule-soft px-5 py-3 text-[12.5px] leading-relaxed text-ink-soft">
-        {active.note}
+        {trx(active.note)}
       </p>
 
       {/*

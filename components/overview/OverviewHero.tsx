@@ -1,5 +1,6 @@
 "use client";
 
+import { trx } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
 import {
@@ -98,13 +99,13 @@ export function OverviewHero({
       >
         <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
           <p className="sign text-[11.5px] text-clinical drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.9)]">
-            {career.label}
+            {trx(career.label)}
           </p>
           <h1
             id="overview-hero-title"
             className="display mt-0.5 text-[26px] leading-none text-ink drop-shadow-[0_2px_10px_rgb(var(--c-halo)/0.95)] sm:text-4xl"
           >
-            {stageLabel}
+            {trx(stageLabel)}
           </h1>
           <p className="mt-1.5 text-[13.5px] leading-snug text-ink-soft drop-shadow-[0_1px_5px_rgb(var(--c-halo)/0.95)]">
             {line}

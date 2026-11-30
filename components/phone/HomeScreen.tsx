@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useId, type ReactNode } from "react";
 import type { RunState } from "@/lib/game/types";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -167,17 +168,17 @@ export function HomeScreen({
 
   return (
     <div className="phone-home px-4 pb-6 pt-5">
-      <p className="sign text-[11px] text-ink-faint">Your phone</p>
-      <h3 className="display mt-1 text-[26px] leading-none text-ink">Week {state.week}</h3>
+      <p className="sign text-[11px] text-ink-faint">{tr("Your phone")}</p>
+      <h3 className="display mt-1 text-[26px] leading-none text-ink">{tr("Week")} {state.week}</h3>
 
       {/* ------------------------------------------------ what is waiting */}
       <section aria-labelledby={`${uid}-waiting`} className="mt-5">
         <h4 id={`${uid}-waiting`} className="sign text-[11px] text-ink-faint">
-          {waiting.length > 0 ? "Waiting for you" : "Nothing waiting"}
+          {waiting.length > 0 ? tr("Waiting for you") : tr("Nothing waiting")}
         </h4>
         {waiting.length === 0 ? (
           <p className="mt-2 rounded-form border border-dashed border-rule px-3 py-3 text-[13.5px] text-ink-soft">
-            You are caught up. Anything new arrives here first.
+            {tr("You are caught up. Anything new arrives here first.")}
           </p>
         ) : (
           <ul className="mt-2 space-y-2">
@@ -188,7 +189,7 @@ export function HomeScreen({
                   <button
                     type="button"
                     onClick={() => onOpen(w.app)}
-                    aria-label={`Open ${nameOf(w.app)}: ${w.title}`}
+                    aria-label={tr("Open {v0}: {title}", { v0: nameOf(w.app), title: w.title })}
                     aria-describedby={id}
                     className={`flex w-full items-center gap-3 rounded-[14px] border bg-card px-3 py-2.5 text-left transition hover:bg-card-high ${
                       w.urgent ? "border-caution/60" : "border-rule"
@@ -207,10 +208,10 @@ export function HomeScreen({
                         <span className="sign text-[10.5px] text-ink-faint">{nameOf(w.app)}</span>
                       </span>
                       <span className="mt-0.5 block text-[14px] font-semibold leading-snug text-ink">
-                        {w.title}
+                        {trx(w.title)}
                       </span>
                       <span id={id} className="mt-0.5 block truncate text-[12.5px] text-ink-soft">
-                        {w.detail}
+                        {trx(w.detail)}
                       </span>
                     </span>
                     <svg aria-hidden width="8" height="14" viewBox="0 0 8 14" className="shrink-0 text-ink-faint">
@@ -227,7 +228,7 @@ export function HomeScreen({
       {/* ----------------------------------------------------- every app */}
       <section aria-labelledby={`${uid}-apps`} className="mt-6">
         <h4 id={`${uid}-apps`} className="sign text-[11px] text-ink-faint">
-          Apps
+          {tr("Apps")}
         </h4>
         <ul className="mt-3 grid grid-cols-3 gap-x-2 gap-y-4">
           {apps.map((a) => {
@@ -238,7 +239,7 @@ export function HomeScreen({
                 <button
                   type="button"
                   onClick={() => onOpen(a.id)}
-                  aria-label={a.label}
+                  aria-label={trx(a.label)}
                   aria-describedby={id}
                   className="group flex w-full flex-col items-center rounded-[14px] px-1 py-1.5 text-center transition hover:bg-card"
                 >
@@ -254,11 +255,11 @@ export function HomeScreen({
                     )}
                   </span>
                   <span className="mt-1.5 block text-[13px] font-semibold leading-tight text-ink">
-                    {a.label}
+                    {trx(a.label)}
                   </span>
                   <span id={id} className="mt-0.5 block text-[11.5px] leading-snug text-ink-faint">
                     {PURPOSE[a.id]}
-                    {count > 0 && <span className="sr-only">{`, ${count} unread`}</span>}
+                    {count > 0 && <span className="sr-only">{tr(", {count} unread", { count: count })}</span>}
                   </span>
                 </button>
               </li>

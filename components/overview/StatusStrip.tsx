@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { cashTone, weeklyBurnFor } from "@/lib/ui/constraint";
@@ -66,7 +67,7 @@ export function StatusStrip({
       <dl className="grid grid-cols-3 gap-px bg-rule-soft">
         {cells.map((c) => (
           <div key={c.label} className="min-w-0 bg-card px-3 py-2.5 sm:px-4">
-            <dt className="sign text-[11.5px] text-ink-faint">{c.label}</dt>
+            <dt className="sign text-[11.5px] text-ink-faint">{trx(c.label)}</dt>
             <dd
               aria-label={`${c.label}: ${c.value} ${c.sub}`}
               className={`num mt-0.5 truncate text-[18px] font-semibold leading-tight tracking-tight sm:text-[22px] ${toneClass[c.tone]}`}
@@ -74,14 +75,14 @@ export function StatusStrip({
               <Tick value={c.value} />
             </dd>
             <dd aria-hidden className="mt-0.5 truncate text-[12px] leading-none text-ink-faint">
-              {c.sub}
+              {trx(c.sub)}
             </dd>
           </div>
         ))}
         <div className="min-w-0 bg-card px-3 py-2.5 sm:px-4">
-          <dt className="sign text-[11.5px] text-ink-faint">Goal</dt>
+          <dt className="sign text-[11.5px] text-ink-faint">{tr("Goal")}</dt>
           <dd
-            aria-label={`Goal: ${pct}% of the way`}
+            aria-label={tr("Goal: {pct}% of the way", { pct: pct })}
             className="num mt-0.5 text-[18px] font-semibold leading-tight tracking-tight text-clinical sm:text-[22px]"
           >
             <Tick value={pct}>{pct}%</Tick>

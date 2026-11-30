@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "../game/types";
 import type { Allocation } from "../game/engine";
 import { weeklyBurnFor } from "./constraint";
@@ -60,7 +61,7 @@ const PLANS: Record<string, CareerPlans> = {
   doctor: {
     steady: () => ({
       w: { clinic: 3, manage: 1, study: 1, people: 1 },
-      why: "Most of the week seeing patients, with time to run the practice, keep learning and keep people on side.",
+      why: tr("Most of the week seeing patients, with time to run the practice, keep learning and keep people on side."),
     }),
     earn: () => ({ clinic: 5, manage: 1 }),
     grow: () => ({ outreach: 2, clinic: 2, network: 1, content: 1 }),
@@ -75,18 +76,18 @@ const PLANS: Record<string, CareerPlans> = {
       if (main && larderCovers(kitchen(s)) <= 0) {
         return {
           w: { prep: 2, develop: 2, room: 2 },
-          why: "The larder is empty, so no service can run yet. Buy produce on the Larder screen and this plan switches to services.",
+          why: tr("The larder is empty, so no service can run yet. Buy produce on the Larder screen and this plan switches to services."),
         };
       }
       if (!main) {
         return {
           w: { prep: 2, develop: 2, room: 2 },
-          why: "No service can run yet, so the week goes on prep and the menu. Buy produce on the Larder screen to open.",
+          why: tr("No service can run yet, so the week goes on prep and the menu. Buy produce on the Larder screen to open."),
         };
       }
       return {
         w: { [main]: 3, ...(second && second !== main ? { [second]: 1 } : {}), prep: 1, room: 1 },
-        why: "Cook the stock before it spoils: three main services, prep to supply them, and time front of house.",
+        why: tr("Cook the stock before it spoils: three main services, prep to supply them, and time front of house."),
       };
     },
     earn: (s, has) => {
@@ -109,7 +110,7 @@ const PLANS: Record<string, CareerPlans> = {
   lawyer: {
     steady: () => ({
       w: { casework: 4, pitch: 1, network: 1 },
-      why: "Fees only arrive when cases settle, so most of the week goes on casework, with one block to win more.",
+      why: tr("Fees only arrive when cases settle, so most of the week goes on casework, with one block to win more."),
     }),
     earn: () => ({ casework: 5, pitch: 1 }),
     grow: () => ({ pitch: 2, network: 2, research: 2 }),
@@ -132,7 +133,7 @@ const PLANS: Record<string, CareerPlans> = {
     labels: { earn: "Campaign hard" },
     steady: () => ({
       w: { casework: 2, party: 2, canvass: 1, organise: 1 },
-      why: "Support leaks every week: help constituents, keep the party behind you, and canvass the doors.",
+      why: tr("Support leaks every week: help constituents, keep the party behind you, and canvass the doors."),
     }),
     earn: (s) => ({ canvass: s.r.cash > 1_200 ? 4 : 2, casework: 2 }),
     grow: (s) => ({ party: 2, organise: 2, fundraise: 1, ...(s.r.cash > 2_000 ? { media: 1 } : { casework: 1 }) }),
@@ -141,7 +142,7 @@ const PLANS: Record<string, CareerPlans> = {
   architect: {
     steady: () => ({
       w: { draw: 4, client: 1, court: 1 },
-      why: "Commissions pay in stages, so most of the week at the board, with time to keep the client close.",
+      why: tr("Commissions pay in stages, so most of the week at the board, with time to keep the client close."),
     }),
     earn: () => ({ draw: 5, client: 1 }),
     grow: () => ({ court: 2, compete: 2, draw: 2 }),
@@ -150,7 +151,7 @@ const PLANS: Record<string, CareerPlans> = {
   engineer: {
     steady: () => ({
       w: { design: 3, test: 1, support: 1, sell: 1 },
-      why: "Design on the bench, test what you build, and look after what you have already shipped.",
+      why: tr("Design on the bench, test what you build, and look after what you have already shipped."),
     }),
     earn: () => ({ sell: 2, support: 2, test: 2 }),
     grow: () => ({ design: 4, test: 2 }),
@@ -276,7 +277,7 @@ export function planChoices(
 export function describePlan(career: CareerDef, alloc: Allocation): string {
   return career.actions
     .filter((a) => (alloc[a.id] ?? 0) > 0)
-    .map((a) => `${a.label} ×${alloc[a.id]}`)
+    .map((a) => `${tr(a.label)} ×${alloc[a.id]}`)
     .join(" · ");
 }
 

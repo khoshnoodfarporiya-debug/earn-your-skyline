@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import type { WeekSummary } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 
@@ -33,11 +34,11 @@ export function TrendCard({
       <section className={bare ? "" : "form"}>
         {!bare && (
           <h3 className="form-head sign px-4 py-2.5 text-[11.5px] text-ink-soft">
-            Recent weeks
+            {tr("Recent weeks")}
           </h3>
         )}
         <p className="px-4 py-5 text-[14px] leading-relaxed text-ink-soft">
-          Commit a few weeks and the trend in takings appears here.
+          {tr("Commit a few weeks and the trend in takings appears here.")}
         </p>
       </section>
     );
@@ -52,7 +53,7 @@ export function TrendCard({
     <section className={bare ? "" : "form"}>
       {!bare && (
         <h3 className="form-head sign px-4 py-2.5 text-[11.5px] text-ink-soft">
-          Recent weeks
+          {tr("Recent weeks")}
         </h3>
       )}
 
@@ -64,11 +65,11 @@ export function TrendCard({
             {money(latest.net)}
           </span>
           <span className="text-[13px] text-ink-soft">
-            last week ·{" "}
+            {tr("last week ·")}{" "}
             <span className={delta >= 0 ? "text-good" : "text-alarm"}>
               {delta >= 0 ? "▲" : "▼"} {money(Math.abs(delta))}
             </span>{" "}
-            on the week before
+            {tr("on the week before")}
           </span>
         </div>
 
@@ -78,7 +79,7 @@ export function TrendCard({
         <div
           className="mt-3 flex h-24 items-stretch gap-1"
           role="img"
-          aria-label={`Net result for the last ${recent.length} weeks, most recent ${money(latest.net)}`}
+          aria-label={tr("Net result for the last {length} weeks, most recent {v1}", { length: recent.length, v1: money(latest.net) })}
         >
           {recent.map((r) => {
             const magnitude = Math.min(1, Math.abs(r.net) / peak);
@@ -87,7 +88,7 @@ export function TrendCard({
               <div
                 key={r.week}
                 className="flex flex-1 flex-col justify-center"
-                title={`Week ${r.week}: ${money(r.net)}`}
+                title={tr("Week {week}: {v1}", { week: r.week, v1: money(r.net) })}
               >
                 <div className="flex h-1/2 items-end">
                   {up && (
@@ -112,9 +113,9 @@ export function TrendCard({
         </div>
 
         <p className="num mt-2 text-[12px] text-ink-faint">
-          weeks {recent[0].week}–{latest.week}
+          {tr("weeks")} {recent[0].week}–{latest.week}
           {treatedShare !== undefined &&
-            ` · treated ${treatedShare}% of arrivals last week`}
+            tr(" · treated {treatedShare}% of arrivals last week", { treatedShare: treatedShare })}
         </p>
       </div>
     </section>

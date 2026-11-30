@@ -1,5 +1,6 @@
 "use client";
 
+import { trx } from "@/lib/i18n/core";
 import type { ReactNode } from "react";
 import { AppIcon, appAccent } from "./AppIcon";
 import type { PhoneApp } from "./PhoneShell";
@@ -57,7 +58,7 @@ export function AppHeader({
           {stats.map((s) => (
             <div key={s.label}>
               <dt className="sign text-[10.5px] leading-none text-ink-faint">
-                {s.label}
+                {trx(s.label)}
               </dt>
               <dd
                 className={`num mt-1 text-[13.5px] leading-none ${

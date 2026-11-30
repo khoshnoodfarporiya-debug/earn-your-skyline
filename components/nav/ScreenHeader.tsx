@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import type { ScreenId } from "@/lib/ui/navigation";
@@ -95,7 +96,7 @@ export function ScreenHeader({
                   onClick={() => onNavigate(o.primary!.destination)}
                   className="btn btn-secondary"
                 >
-                  {o.primary.label}
+                  {trx(o.primary.label)}
                 </button>
               )}
               {hasHelp && (
@@ -111,7 +112,7 @@ export function ScreenHeader({
                   {/* The label does not change when it opens. `aria-expanded`
                       already announces the state, and a control that renames
                       itself is a control the player has to re-find. */}
-                  Help
+                  {tr("Help")}
                   <span
                     aria-hidden
                     className={`ml-1 inline-block text-[15px] leading-none text-ink-faint transition-transform duration-150 motion-reduce:transition-none ${helpOpen ? "rotate-180" : ""}`}
@@ -142,7 +143,7 @@ export function ScreenHeader({
                         onClick={() => onNavigate(h.go!.destination)}
                         className="btn btn-sm btn-secondary"
                       >
-                        {h.go.label}
+                        {trx(h.go.label)}
                       </button>
                     </dd>
                   )}

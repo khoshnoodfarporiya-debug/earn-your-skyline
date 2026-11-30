@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import {
@@ -36,21 +37,21 @@ export function SharedLifeScreen({
   return (
     <div className="stack">
       <header>
-        <p className="sign text-[11.5px] text-clinical">Life</p>
-        <h1 className="t-page">What it is all for</h1>
+        <p className="sign text-[11.5px] text-clinical">{tr("Life")}</p>
+        <h1 className="t-page">{tr("What it is all for")}</h1>
         <p className="mt-1 text-[14px] text-ink-soft">
-          Where you live, what you own, and the people who notice either way.
+          {tr("Where you live, what you own, and the people who notice either way.")}
         </p>
       </header>
 
       <LifeCard state={state} />
 
-      <section className="form p-4" aria-label="Where you live">
-        <h2 className="t-card">{home ? home.label : "A rented room"}</h2>
+      <section className="form p-4" aria-label={tr("Where you live")}>
+        <h2 className="t-card">{home ? home.label : tr("A rented room")}</h2>
         <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">
           {home
             ? home.blurb
-            : "Somebody else's furniture and a landlord who texts at night. Your first place of your own is in the shop below."}
+            : tr("Somebody else's furniture and a landlord who texts at night. Your first place of your own is in the shop below.")}
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(
@@ -69,11 +70,11 @@ export function SharedLifeScreen({
         </dl>
         {sharedRelief(state) > 0 && (
           <p className="mt-2 text-[13px] text-ink-soft">
-            And −{sharedRelief(state)} burnout every week, whatever you do.
+            {tr("And −")}{sharedRelief(state)} {tr("burnout every week, whatever you do.")}
           </p>
         )}
         <p className="mt-2 text-[12.5px] text-ink-faint">
-          Yours, not the business&apos;s: what you buy here leaves the business&apos;s cash.
+          {tr("Yours, not the business's: what you buy here leaves the business's cash.")}
         </p>
       </section>
 
@@ -81,7 +82,7 @@ export function SharedLifeScreen({
         state={state}
         dispatch={dispatch}
         groups={["homes", "vehicles", "services", "luxury"]}
-        title="What the money is for"
+        title={tr("What the money is for")}
         narrow
       />
     </div>

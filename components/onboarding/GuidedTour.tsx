@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Mentor } from "@/lib/ui/mentors";
@@ -208,17 +209,17 @@ export function GuidedTour({
             <p className="sign text-[11px] text-clinical">{mentor.name}</p>
             <div id="tour-text" aria-live="polite">
               {s.title && (
-                <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-ink">{s.title}</p>
+                <p className="mt-0.5 text-[15.5px] font-semibold leading-snug text-ink">{trx(s.title)}</p>
               )}
               <p className={`mt-0.5 leading-snug ${s.title ? "text-[14px] text-ink-soft" : "text-[15px] text-ink"}`}>
-                {s.text}
+                {trx(s.text)}
               </p>
               {s.points && s.points.length > 0 && (
                 <ul className="mt-2 space-y-1.5">
                   {s.points.map((pt) => (
                     <li key={pt} className="flex gap-2 text-[13.5px] leading-snug text-ink">
                       <span aria-hidden className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-clinical" />
-                      <span>{pt}</span>
+                      <span>{trx(pt)}</span>
                     </li>
                   ))}
                 </ul>
@@ -228,7 +229,7 @@ export function GuidedTour({
         </div>
         <div className="mt-3 flex items-center gap-2">
           <p className="num text-[12px] text-ink-faint">
-            {step + 1} of {steps.length}
+            {step + 1} {tr("of")} {steps.length}
           </p>
           <div className="ml-auto flex gap-2">
             <button type="button" onClick={onSkip} className="btn btn-sm btn-quiet">
@@ -236,7 +237,7 @@ export function GuidedTour({
             </button>
             {onBack && (
               <button type="button" onClick={onBack} className="btn btn-sm btn-quiet">
-                Back
+                {tr("Back")}
               </button>
             )}
             {s.waitFor ? (
@@ -250,7 +251,7 @@ export function GuidedTour({
                 onClick={onNext}
                 className="btn btn-sm btn-secondary"
               >
-                {step === steps.length - 1 ? doneLabel : "Next"}
+                {step === steps.length - 1 ? doneLabel : tr("Next")}
               </button>
             )}
           </div>

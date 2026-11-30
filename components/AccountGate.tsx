@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import {
   lastSeenWord,
@@ -120,7 +121,7 @@ export function AccountGate({
             <BrandLockup size="md" />
           </div>
           <p className="mt-3 text-[13.5px] leading-snug text-ink-soft">
-            A career sim, one week at a time. Pick a name, then pick a life.
+            {tr("A career sim, one week at a time. Pick a name, then pick a life.")}
           </p>
         </header>
 
@@ -133,14 +134,14 @@ export function AccountGate({
           {unlocking ? (
             <form onSubmit={submitUnlock}>
               <h2 className="text-sm font-semibold text-ink">
-                Welcome back, {unlocking.name}
+                {tr("Welcome back,")} {unlocking.name}
               </h2>
               <p className="mt-1 text-xs text-ink-faint">
-                This profile has a passcode on it.
+                {tr("This profile has a passcode on it.")}
               </p>
               <label className="mt-4 block">
                 <span className="sign text-[10.5px] text-ink-faint">
-                  Passcode
+                  {tr("Passcode")}
                 </span>
                 <input
                   autoFocus
@@ -164,7 +165,7 @@ export function AccountGate({
                   disabled={busy}
                   className="btn btn-primary flex-1"
                 >
-                  Play
+                  {tr("Play")}
                 </button>
                 <button
                   type="button"
@@ -175,7 +176,7 @@ export function AccountGate({
                   }}
                   className="btn btn-secondary"
                 >
-                  Back
+                  {tr("Back")}
                 </button>
               </div>
             </form>
@@ -183,7 +184,7 @@ export function AccountGate({
             /* ------------------------------------------------ choosing */
             <>
               <h2 className="text-sm font-semibold text-ink">
-                Who is playing?
+                {tr("Who is playing?")}
               </h2>
               <ul className="mt-3 space-y-1.5">
                 {players.map((p) => (
@@ -203,7 +204,7 @@ export function AccountGate({
                         </span>
                         <span className="block text-[11.5px] text-ink-faint">
                           {lastSeenWord(p)}
-                          {p.lock ? " · passcode" : ""}
+                          {p.lock ? tr(" · passcode") : ""}
                         </span>
                       </span>
                       <span aria-hidden className="text-ink-faint">
@@ -222,18 +223,18 @@ export function AccountGate({
                 }}
                 className="mt-3 w-full rounded-form border border-dashed border-rule px-3 py-2.5 text-[13px] text-ink-soft transition hover:border-clinical hover:text-clinical"
               >
-                Create another account
+                {tr("Create another account")}
               </button>
             </>
           ) : (
             /* ------------------------------------------------- creating */
             <form onSubmit={submitCreate}>
               <h2 className="text-sm font-semibold text-ink">
-                Create your account
+                {tr("Create your account")}
               </h2>
 
               <label className="mt-4 block">
-                <span className="sign text-[10.5px] text-ink-faint">Name</span>
+                <span className="sign text-[10.5px] text-ink-faint">{tr("Name")}</span>
                 <input
                   ref={nameRef}
                   autoFocus
@@ -243,14 +244,14 @@ export function AccountGate({
                     setName(e.target.value);
                     setError(null);
                   }}
-                  placeholder="What should the game call you?"
+                  placeholder={tr("What should the game call you?")}
                   className="mt-1 min-h-[44px] w-full rounded-form border border-rule bg-paper px-3 text-[14px] text-ink outline-none placeholder:text-ink-faint focus:border-clinical"
                 />
               </label>
 
               <label className="mt-3 block">
                 <span className="sign text-[10.5px] text-ink-faint">
-                  Passcode — optional
+                  {tr("Passcode — optional")}
                 </span>
                 <input
                   type="password"
@@ -259,7 +260,7 @@ export function AccountGate({
                     setCode(e.target.value);
                     setError(null);
                   }}
-                  placeholder="Leave empty for no passcode"
+                  placeholder={tr("Leave empty for no passcode")}
                   className="mt-1 min-h-[44px] w-full rounded-form border border-rule bg-paper px-3 text-[14px] text-ink outline-none placeholder:text-ink-faint focus:border-clinical"
                 />
               </label>
@@ -275,7 +276,7 @@ export function AccountGate({
                 disabled={busy}
                 className="btn btn-primary btn-lg mt-4 w-full"
               >
-                Create account and play
+                {tr("Create account and play")}
               </button>
 
               {players.length > 0 && (
@@ -287,7 +288,7 @@ export function AccountGate({
                   }}
                   className="btn btn-quiet btn-sm mt-2 w-full"
                 >
-                  Back to the list
+                  {tr("Back to the list")}
                 </button>
               )}
             </form>
@@ -299,12 +300,10 @@ export function AccountGate({
           of the file before shortening it.
         */}
         <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink-faint">
-          This account lives in this browser and nowhere else; nothing is
-          sent anywhere. The passcode only keeps a housemate out of your save,
-          so do not reuse a password from somewhere that matters.
+          {tr("This account lives in this browser and nowhere else; nothing is sent anywhere. The passcode only keeps a housemate out of your save, so do not reuse a password from somewhere that matters.")}
         </p>
         <div className="mt-2 flex justify-center">
-          <MoveProgress label="Playing on another device? Bring your progress" />
+          <MoveProgress label={tr("Playing on another device? Bring your progress")} />
         </div>
       </div>
     </main>

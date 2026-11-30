@@ -26,6 +26,7 @@ export const CHANGELOG: ChangelogEntry[] = [
       "A practice week. Your mentor's tutorial now plays on a copy of your game, so it no longer uses up your real first week. When it ends, week 1 starts exactly as it was. \"Practice a week again\" under your mentor's advice brings it back whenever you like.",
       "The week's results open with one plain sentence on how the week went and the biggest thing behind it.",
       "Your name and your people, in every career: a reputation you have to hold, and your family and an old friend, who drift if you never rest. Close people ease your burnout. On the Week screen, and in each week's results when your name moves.",
+      "Le jeu parle français : a French phone gets French, and the language can be changed in Settings. The first session of the Physician and the Chef is translated; their stories still come in English for now.",
       "A fuller tutorial: the practice week now gives you one real task first (a new Chef stocks the larder), then visits every tab and the phone and says what each is for.",
       "\"What now\" on every screen: the most urgent thing, and a button that takes you there.",
       "Love, fame and a week by the sea: your friend can set you up, and a partner can become living together and a wedding (small, or the talk of the city). A good name brings invitations from invented famous people. Holidays, parties at a big enough home, and the odd burglary.",
