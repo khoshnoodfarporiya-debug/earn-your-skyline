@@ -639,8 +639,10 @@ screen at a time:
      - [x] French for the two open careers.
      - [x] Image prompts for every missing Physician and Chef picture
        (VISUALS.md, Batches 6–10).
-     - [ ] The owner's pick from the "more alive" ideas (sound, moments,
-       daily goals…), proposed at the end of this round.
+     - [x] Sound (the owner's first pick from the "more alive" ideas):
+       `lib/ui/sound.ts`, toggles in Settings.
+     - [ ] Next "more alive" ideas: animated moments, weekly goals, a
+       mentor line after each week, the VISUALS pictures wired in.
      - [x] **Visuals, part one** (branch `feature/visuals`): a picture in
        every tour stop from existing art (`lib/ui/tourArt.ts`); prompts for
        Life (Batch 4: the first flat and seven life moments) and faces for

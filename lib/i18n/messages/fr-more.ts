@@ -265,4 +265,8 @@ export const frMore: Catalogue = {
   "Just so you know — you made time for them. It was noticed, and by more people than me.": "Pour info : vous avez pris du temps pour eux. Ça a été remarqué, et pas seulement par moi.",
   "Locum cover for the weekend clinic": "Remplacement pour les consultations du week-end",
   "Order produce before the week, or seats go empty.": "Commandez des produits avant la semaine, ou des places resteront vides.",
+  "Sound": "Son",
+  "Sound effects": "Effets sonores",
+  "Music": "Musique",
+  "Short sounds when a week ends, money moves or a message arrives, and calm music behind the game.": "De petits sons quand une semaine se termine, quand l'argent bouge ou qu'un message arrive, et une musique calme derrière le jeu.",
 };
