@@ -169,7 +169,9 @@ touched. Run the browser tests when you change a screen.
   entry "life, part two"); a fuller tutorial and "What now" (branch
   `feature/full-tutorial`, session-log entry "testers: a fuller tutorial");
   French for the first session (branch `feature/french`, session-log entry
-  "French"). Not released yet. Next: visuals.
+  "French"); visuals, part one (branch `feature/visuals`, session-log
+  entry "visuals"). Not released yet; the batch is ready for the owner's
+  release call.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -2005,4 +2007,22 @@ Branch `feature/french`, the testers' second request.
   speaks French, and Settings switches language".
 - **Trap, again:** heredoc scripts lost backslashes in regexes twice more;
   scripts now go through the Write tool.
+
+### 30 Nov 2026 — Claude (Claude Code): visuals
+
+Branch `feature/visuals`, the testers' third point: "not much visuals".
+
+- **Pictures in the tour.** `lib/ui/tourArt.ts` picks a picture for each
+  screen the tour opens: a hand-picked scene for the Chef's, Solicitor's and
+  some Physician screens, else the screen's banner (`sectionVisual`), else
+  the illustrated careers' screen art, else the career's own picture. The
+  bubble shows it at the top (`TourStep.image`, `GuidedTour.tsx`). Checked
+  in the browser: the Larder stop shows the larder.
+- **New prompts in [VISUALS.md](VISUALS.md):** Batch 4 (Life: the first
+  flat, being set up, moving in, the wedding, an invitation, a holiday, a
+  party, a burglary) and Batch 5 (faces: ten partners, eight invented
+  celebrities), each with where it goes and how to wire it in. Claude cannot
+  make images; these are for the owner's ChatGPT runs.
+- **Not done:** the images themselves, and wiring them (both wait on the
+  art).
 

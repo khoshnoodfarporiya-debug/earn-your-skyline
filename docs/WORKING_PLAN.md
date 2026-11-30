@@ -631,8 +631,13 @@ screen at a time:
      - [ ] **French, the rest:** the Chef's and the Physician's stories
        (events, messages, news), the Work screens' detail panels, joined text
        with numbers. A French speaker to read `fr.ts` over.
-     - [ ] **Visuals:** prompts for every missing picture, and more drawn in
-       code.
+     - [x] **Visuals, part one** (branch `feature/visuals`): a picture in
+       every tour stop from existing art (`lib/ui/tourArt.ts`); prompts for
+       Life (Batch 4: the first flat and seven life moments) and faces for
+       Life (Batch 5: ten partners, eight invented celebrities) in
+       [VISUALS.md](VISUALS.md).
+     - [ ] **Visuals, the owner's step:** make Batches 4 and 5 with ChatGPT;
+       then wire them in (steps under each batch in VISUALS.md).
    - [x] **Unfinished careers locked as "Coming soon"** (branch
      `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
      Architect, Engineer. Each opens again when it reaches the Physician's
