@@ -1,63 +1,76 @@
 # Translating the game
 
-The owner wants the game to be global (29 Nov 2026). This is how the
-language system works, and how to add text and languages.
+The owner wants the game to be global (29 Nov 2026); testers asked for
+French (30 Nov 2026). This is how the language system works, what is
+translated, and how to finish it.
 
 ## How it works
 
-- **The code:** `lib/i18n/`. `core.ts` is the plain part: the list of
-  languages, `detectLanguage` and `translate`. `index.tsx` is the React part:
-  `I18nProvider` (in `components/Providers.tsx`, around every screen) and
-  `useT()`.
-- **The text:** `lib/i18n/messages/en.ts` is the source. Every other language
-  is a file with exactly the same keys, for example `messages/es.ts`.
-  TypeScript refuses a language file with a missing or extra key, and an
-  engine check ("every language has exactly the English keys") does too.
+- **The English sentence is the key.** Screens wrap what they show in
+  `tr("English text")`; a language file maps English to its own words
+  (`lib/i18n/messages/fr.ts`). Anything not in the file stays English rather
+  than breaking. Text with numbers uses placeholders:
+  `tr("{n} blocks free", { n: 3 })`, and the translation keeps the same
+  `{n}` (an engine check holds every entry to that).
+- **`trx(value)`** is `tr` for something that may not be a string (a label
+  that is sometimes a node). Data from the careers' own files (an alert's
+  title, a screen's name) is translated where it is shown, with `trx`.
+- **The code:** `lib/i18n/core.ts` (plain: `tr`, `trx`, `translate`,
+  `detectLanguage`, the list of languages, the language in use) and
+  `lib/i18n/index.tsx` (React: `I18nProvider` in `components/Providers.tsx`,
+  `useT()`). Changing language redraws the whole app (a `key` on the tree),
+  so text built outside React changes too; the run is in storage, so
+  nothing is lost.
 - **Which language:** the first time, the first of the device's languages
-  the game has (`navigator.languages`), otherwise English. The player can
-  change it in Settings (the cog). The choice is kept on the device
-  (`career-tycoon:lang:v1`).
-- **A missing key** in a language falls back to English, so a
-  half-translated language never shows a blank.
+  the game has (a French phone gets French); otherwise English. Settings (the
+  cog) changes it, kept on the device (`career-tycoon:lang:v1`).
 
 Why not a library such as next-intl: the game is one page that runs in the
-browser, with no server rendering per language, so all it needs is a lookup
-and a setting. A library would add routing and server set-up the game does
-not use.
+browser, with no server rendering per language; and an English-keyed
+catalogue let the existing text be translated without inventing a key for
+each of about 5,500 strings.
 
-## Moving text into the message files
+## What is in French (30 Nov 2026)
 
-Today only the Settings dialog reads its text from `en.ts`. Everything else
-is still written straight into the components and the career files. Move it
-screen by screen:
+About 700 entries: everything a new player meets in a first session of the
+two open careers. The front door, the career choice, Settings, installing
+on an iPhone, Move my progress, the practice week and its tour of every tab,
+the Week screen, "Needs you", "What now", the plan card, the week's results
+frame and its first sentence, the phone's frame and Messages, your name and
+your people, the Life tab and the shop, the Physician's and the Chef's
+activities, goals, rules, mentors' advice, first-week lessons, screen names,
+the first premises and the main alerts.
 
-1. Add keys to `en.ts`, grouped by screen (`week.commit`, `review.title`).
-   Keep the game's voice: British English, dry and plain.
-2. In the component: `const { t } = useT();` and `t("week.commit")`. For a
-   value, put `{name}` in the text and call `t("review.lost", { amount })`.
-3. Text built in `lib/game/` (events, ledger lines, career copy) is read
-   outside React. Pass the language in, or return keys and values and let
-   the screen translate them. Decide this once, before the first career.
-4. Numbers, money and dates: use `Intl.NumberFormat` /
-   `Intl.DateTimeFormat` with the player's language, not hand-built strings.
+**Still English:** the careers' stories (events, most messages and news),
+ledger lines beyond the first week's, most of the Work screens' detail
+panels, the five "Coming soon" careers, and text built by joining several
+pieces with numbers in them (for example the status strip's small line
+"$24,000 cash · $165,000 owed").
 
-Do the most-seen screens first: the front door, career choice, the Week
-screen, the week's results, the tutorial.
+## Finding what is left
+
+Play in French and type `window.__untranslated` in the browser's console:
+every English text that went through `tr` without a French entry, in the
+order met. Text that never goes through `tr` is not in that list: find it
+on screen and wrap it.
+
+The first pass was done with a script that uses the TypeScript parser to
+wrap on-screen text (JSX text, readable string values, template text with
+numbers) and leave class names, ids and command strings alone. It is not in
+the repository; the method is: parse, find `JsxText` and readable literals
+in JSX, wrap them in `tr()`, add the import.
 
 ## Adding a language
 
-1. Copy `en.ts` to `<id>.ts` (`es`, `pt`, `fr`, `de`), typed as `Messages`.
-2. Translate. Plan: Claude drafts the whole file in one pass, keeping the
-   keys and the `{name}` placeholders; a native speaker checks the main
-   languages before release. No live machine translation while playing (it
-   costs money on every screen and names the same thing three ways).
-3. Add it to `LANGUAGES` in `core.ts` with its own name for itself
+1. Copy `fr.ts` to `<id>.ts` (`es`, `pt`, `de`), translate the values, keep
+   the keys and the `{placeholders}`.
+2. Add it to `LANGUAGES` in `core.ts`, with its own name for itself
    ("Español").
-4. Check the long words: German and French run about 30% longer. Look at
-   the Week screen, the header and the buttons at 375px wide.
-5. Arabic, Persian and Hebrew are written right to left: set `rtl: true`.
-   The layout needs a pass for that (margins and arrows that assume left to
-   right) before such a language ships.
+3. Check the long words at 375px wide: the header, the Week screen, the
+   buttons.
+4. Arabic, Persian and Hebrew are written right to left: set `rtl: true`,
+   and give the layout a pass first (margins and arrows that assume left to
+   right).
 
-Open question for the owner: which languages first. Suggested: Spanish,
-Portuguese, French, German.
+**Before release:** a French speaker should read `fr.ts` over. It was written
+by Claude, in the game's plain voice, with "vous".

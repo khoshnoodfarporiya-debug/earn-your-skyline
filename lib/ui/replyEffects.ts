@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { PostEffect } from "@/lib/game/medical/types";
 import type { LifeReplyEffect } from "@/lib/game/life";
 import { getCareer } from "@/lib/game/careers";
@@ -61,13 +62,13 @@ export function effectChips(careerId: string, effect: PostEffect): EffectChip[] 
 /** The same for a reply to your family or friend. */
 export function lifeChips(effect: LifeReplyEffect, who: string): EffectChip[] {
   const out: EffectChip[] = [];
-  if (effect.closeness) out.push({ label: `Close to ${who}`, value: sign(effect.closeness), good: effect.closeness > 0 });
-  if (effect.burnout) out.push({ label: "Burnout", value: sign(effect.burnout), good: effect.burnout < 0 });
-  if (effect.cash) out.push({ label: "Cash", value: `${effect.cash > 0 ? "+" : "−"}${money(Math.abs(effect.cash))}`, good: effect.cash > 0 });
-  if (effect.name) out.push({ label: "Your name", value: sign(effect.name), good: effect.name > 0 });
-  if (effect.join) out.push({ label: `Start seeing ${effect.join}`, value: "", good: true });
-  if (effect.stage === "together") out.push({ label: "Live together", value: "", good: true });
-  if (effect.stage === "married") out.push({ label: "Married", value: "", good: true });
-  if (effect.meet) out.push({ label: `Meet ${effect.meet}`, value: "", good: true });
+  if (effect.closeness) out.push({ label: tr("Close to {who}", { who: who }), value: sign(effect.closeness), good: effect.closeness > 0 });
+  if (effect.burnout) out.push({ label: tr("Burnout"), value: sign(effect.burnout), good: effect.burnout < 0 });
+  if (effect.cash) out.push({ label: tr("Cash"), value: `${effect.cash > 0 ? "+" : "−"}${money(Math.abs(effect.cash))}`, good: effect.cash > 0 });
+  if (effect.name) out.push({ label: tr("Your name"), value: sign(effect.name), good: effect.name > 0 });
+  if (effect.join) out.push({ label: tr("Start seeing {join}", { join: effect.join }), value: "", good: true });
+  if (effect.stage === "together") out.push({ label: tr("Live together"), value: "", good: true });
+  if (effect.stage === "married") out.push({ label: tr("Married"), value: "", good: true });
+  if (effect.meet) out.push({ label: tr("Meet {meet}", { meet: effect.meet }), value: "", good: true });
   return out;
 }

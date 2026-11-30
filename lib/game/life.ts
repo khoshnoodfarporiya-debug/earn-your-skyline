@@ -1,4 +1,5 @@
 import type { RunState } from "./types";
+import { tr } from "../i18n/core";
 import { isFiniteNumber, isInt, isObj, isStr, every, oneOf } from "./validate";
 import {
   SHARED_LIFESTYLE_BY_ID,
@@ -167,19 +168,19 @@ function target(s: RunState, circle: CirclePerson[]): number {
 
 /** What your name is known for, in a few words. */
 export function nameTitle(n: number): string {
-  if (n >= 80) return "Admired";
-  if (n >= 65) return "Well regarded";
-  if (n >= 45) return "Known";
-  if (n >= 30) return "Talked about";
-  return "Unknown";
+  if (n >= 80) return tr("Admired");
+  if (n >= 65) return tr("Well regarded");
+  if (n >= 45) return tr("Known");
+  if (n >= 30) return tr("Talked about");
+  return tr("Unknown");
 }
 
 /** How close someone is, in a word. */
 export function closenessWord(n: number): string {
-  if (n >= CLOSE) return "Close";
-  if (n >= 45) return "Fine";
-  if (n >= LONELY) return "Drifting";
-  return "Distant";
+  if (n >= CLOSE) return tr("Very close");
+  if (n >= 45) return tr("Fine");
+  if (n >= LONELY) return tr("Drifting");
+  return tr("Distant");
 }
 
 /**

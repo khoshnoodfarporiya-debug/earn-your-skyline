@@ -60,7 +60,7 @@ export function Settings({ className = "" }: { className?: string }) {
         className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-form border border-rule bg-card text-ink-soft transition hover:border-clinical hover:text-clinical ${className}`}
       >
         <CogIcon />
-        <span className="sr-only">{t("settings.open")}</span>
+        <span className="sr-only">{t("Settings")}</span>
       </button>
 
       <dialog
@@ -76,13 +76,13 @@ export function Settings({ className = "" }: { className?: string }) {
           <>
             <div className="form-head px-5 py-3">
               <h2 id="settings-title" className="t-card">
-                {t("settings.title")}
+                {t("Settings")}
               </h2>
             </div>
             <div className="space-y-5 px-5 py-4">
               <fieldset>
-                <legend className="t-label text-ink-faint">{t("settings.theme")}</legend>
-                <p className="mt-1 text-[13px] text-ink-soft">{t("settings.theme.hint")}</p>
+                <legend className="t-label text-ink-faint">{t("Look")}</legend>
+                <p className="mt-1 text-[13px] text-ink-soft">{t("Light or dark. System follows your phone or computer.")}</p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {THEME_CHOICES.map((c) => (
                     <button
@@ -92,7 +92,7 @@ export function Settings({ className = "" }: { className?: string }) {
                       onClick={() => choose(c)}
                       className={`choice ${theme === c ? "is-on" : ""}`}
                     >
-                      {t(`settings.theme.${c}`)}
+                      {t({ system: "System", light: "Light", dark: "Dark" }[c])}
                     </button>
                   ))}
                 </div>
@@ -100,7 +100,7 @@ export function Settings({ className = "" }: { className?: string }) {
 
               <div>
                 <label htmlFor="settings-language" className="t-label text-ink-faint">
-                  {t("settings.language")}
+                  {t("Language")}
                 </label>
                 <select
                   id="settings-language"
@@ -115,7 +115,7 @@ export function Settings({ className = "" }: { className?: string }) {
                   ))}
                 </select>
                 {LANGUAGES.length < 2 && (
-                  <p className="mt-1.5 text-[13px] text-ink-soft">{t("settings.language.hint")}</p>
+                  <p className="mt-1.5 text-[13px] text-ink-soft">{t("More languages are on the way.")}</p>
                 )}
               </div>
             </div>
@@ -125,7 +125,7 @@ export function Settings({ className = "" }: { className?: string }) {
                 onClick={() => dialog.current?.close()}
                 className="btn btn-secondary w-full"
               >
-                {t("settings.close")}
+                {t("Close")}
               </button>
             </div>
           </>

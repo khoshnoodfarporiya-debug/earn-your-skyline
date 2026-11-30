@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useState } from "react";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
@@ -97,29 +98,29 @@ export function PlanPicker({
     <div>
       <div className="px-4 pb-3 pt-4">
         <div className="flex items-center gap-2">
-          <p className="sign text-[11px] text-ink-faint">Your plan this week</p>
+          <p className="sign text-[11px] text-ink-faint">{tr("Your plan this week")}</p>
           {current && current === recommended && (
             <span className="sign rounded-full border border-clinical/50 px-2 py-0.5 text-[10.5px] text-clinical">
-              Recommended
+              {tr("Recommended")}
             </span>
           )}
         </div>
         <h3 className="display mt-1 text-[20px] leading-tight text-ink">
-          {title}
+          {tr(title)}
         </h3>
         {spent > 0 && (
           <p className="num mt-1 text-[13.5px] font-semibold text-ink">
             {describePlan(career, alloc)}
           </p>
         )}
-        <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">{reason}</p>
+        <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">{tr(reason)}</p>
         {/* Announced as the plan changes, the way the board used to. */}
         <p className="sr-only" aria-live="polite">
-          {spent} of {budget} blocks assigned in week {state.week}
+          {spent} {tr("of")} {budget} {tr("blocks assigned in week")} {state.week}
         </p>
 
         {/* The other weeks, one tap each. Pressed shows which one is on. */}
-        <div data-tour="choices" className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Plans">
+        <div data-tour="choices" className="mt-3 flex flex-wrap gap-2" role="group" aria-label={tr("Plans")}>
           {choices.map((c, i) => {
             const on = samePlan(c.alloc, alloc);
             const warn = restless(c.alloc);
@@ -132,14 +133,14 @@ export function PlanPicker({
                 title={describePlan(career, c.alloc)}
                 className={`choice ${on ? "is-on" : ""} ${warn ? "border-caution/50" : ""}`}
               >
-                {c.label}
-                {i === 0 && <span className="sr-only"> (recommended)</span>}
+                {trx(c.label)}
+                {i === 0 && <span className="sr-only"> {tr("(recommended)")}</span>}
                 {warn && (
                   <>
                     <span aria-hidden className="ml-1.5 text-caution">⚠</span>
                     <span className="sr-only">
                       {" "}
-                      — burnout is {Math.round(burnout)} and this week has no rest in it
+                      {tr("— burnout is")} {Math.round(burnout)} {tr("and this week has no rest in it")}
                     </span>
                   </>
                 )}
@@ -154,7 +155,7 @@ export function PlanPicker({
               title={describePlan(career, repeat)}
               className={`choice ${isRepeat ? "is-on" : ""}`}
             >
-              Repeat last week
+              {tr("Repeat last week")}
             </button>
           )}
         </div>
@@ -170,7 +171,7 @@ export function PlanPicker({
             className="flex min-h-[48px] flex-1 items-center gap-3 px-4 text-left transition hover:bg-card-high"
           >
             <span className="flex-1 text-[14px] font-semibold text-ink">
-              Change it yourself
+              {tr("Change it yourself")}
             </span>
             <span
               aria-hidden
@@ -185,7 +186,7 @@ export function PlanPicker({
               onClick={() => onAllocate(() => ({}))}
               className="btn btn-sm btn-quiet mr-3"
             >
-              Clear
+              {tr("Clear")}
             </button>
           )}
         </div>

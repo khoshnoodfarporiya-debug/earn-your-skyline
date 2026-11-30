@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type {
   CareerDef,
@@ -125,8 +126,8 @@ const SECTION_LINE: Partial<Record<SectionId, string>> = {
 };
 
 /** A screen's name and what it is for, from the navigation. */
-const screenLabel = (id: ScreenId) => `the ${screenOf(id).label} screen`;
-const screenPurpose = (id: ScreenId) => screenOf(id).purpose;
+const screenLabel = (id: ScreenId) => tr("the {label} screen", { label: trx(screenOf(id).label) });
+const screenPurpose = (id: ScreenId) => trx(screenOf(id).purpose);
 
 interface PendingWeek {
   week: number;
@@ -422,13 +423,13 @@ function GameScreen({
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
     .map(([id, n]) => {
       const label = career.actions.find((a) => a.id === id)?.label ?? id;
-      return `${n} × ${label}`;
+      return `${n} × ${tr(label)}`;
     });
   const tourSteps: TourStep[] = mentor
     ? [
         {
-          title: `Hi, I'm ${mentor.name}`,
-          text: "I've done this job. Let's play a practice week together, one thing at a time.",
+          title: tr("Hi, I'm {name}", { name: mentor.name }),
+          text: tr("I've done this job. Let's play a practice week together, one thing at a time."),
           points: [
             "This is a copy of your game. Nothing you do here counts, so try things.",
             "When it's over, your real week starts exactly as it is now: same cash, nothing spent.",
@@ -437,13 +438,13 @@ function GameScreen({
         },
         {
           target: "status",
-          title: "What you're playing for",
+          title: tr("What you're playing for"),
           text: career.objective(state).text,
         },
         {
           target: "status",
-          title: "Your numbers",
-          text: "This strip stays at the top of every screen.",
+          title: tr("Your numbers"),
+          text: tr("This strip stays at the top of every screen."),
           points: [
             "Cash is what you can spend right now. Every week some of it goes on fixed costs, even in a quiet week.",
             "What you owe is part of your goal: clear it and keep growing.",
@@ -452,7 +453,7 @@ function GameScreen({
         },
         {
           target: "plan",
-          title: `A week is ${budget} blocks of your time`,
+          title: tr("A week is {budget} blocks of your time", { budget: budget }),
           text: plannedLines.length
             ? "I've planned this one for you. Each block is one thing you do this week:"
             : "Each block is one thing you do this week. Put them into the activities below.",
@@ -460,8 +461,8 @@ function GameScreen({
         },
         {
           target: "choices",
-          title: "Other ways to spend the week",
-          text: "One tap swaps the whole plan:",
+          title: tr("Other ways to spend the week"),
+          text: tr("One tap swaps the whole plan:"),
           points: [
             "Steady week: a balance of work and rest. Good most weeks.",
             (state.careerId === "politician" ? "Campaign hard" : "Push for money") + ": more work, more to show for it, more burnout.",
@@ -470,18 +471,18 @@ function GameScreen({
           ],
         },
         {
-          title: "The one rule of this job",
+          title: tr("The one rule of this job"),
           text: career.distinctRule,
         },
         {
-          title: "What to focus on",
+          title: tr("What to focus on"),
           text: mentor.lines[1],
           points: mentor.focus,
         },
         ...(firstTask
           ? [
               {
-                title: "Before you play: one thing",
+                title: tr("Before you play: one thing"),
                 text: `${firstTask.title}. ${firstTask.detail}`,
                 points: [
                   "I'll take you to the screen where you fix it. Try it there: it's practice.",
@@ -490,26 +491,26 @@ function GameScreen({
               },
               {
                 screen: firstTask.destination,
-                title: `Here: ${firstTask.actionLabel}`,
-                text: `This is ${screenLabel(firstTask.destination)}. ${screenPurpose(firstTask.destination)}`,
+                title: tr("Here: {actionLabel}", { actionLabel: trx(firstTask.actionLabel) }),
+                text: tr("This is {v0}. {v1}", { v0: screenLabel(firstTask.destination), v1: screenPurpose(firstTask.destination) }),
                 points: ["Do it now, then press Next."],
               },
               {
                 screen: "overview",
-                title: "Back to your week",
-                text: "Your plan has caught up with what you just did. Have a look, then play the week.",
+                title: tr("Back to your week"),
+                text: tr("Your plan has caught up with what you just did. Have a look, then play the week."),
               },
             ]
           : []),
         {
           target: "commit",
-          title: "Play the week",
-          text: "Happy with the plan? Commit the week. It plays out, and you see exactly what happened and why. It's practice, so don't worry about getting it right.",
+          title: tr("Play the week"),
+          text: tr("Happy with the plan? Commit the week. It plays out, and you see exactly what happened and why. It's practice, so don't worry about getting it right."),
           waitFor: "Tap Commit week",
         },
         {
-          title: "That was your practice week",
-          text: "The review you just read is how you learn this job. Every week, look at what changed and why.",
+          title: tr("That was your practice week"),
+          text: tr("The review you just read is how you learn this job. Every week, look at what changed and why."),
           points: [
             mentor.lines[2],
             "The top line of the review says in one sentence how the week went.",
@@ -523,8 +524,11 @@ function GameScreen({
           .map((sec) => ({
             target: `nav-${sec.id}`,
             screen: sec.screens[0].id,
-            title: `${sec.label}: ${SECTION_LINE[sec.id] ?? "more of your career"}`,
-            text: sec.screens.length > 1 ? "Its screens, along the top:" : (sec.screens[0].purpose ?? ""),
+            title: tr("{label}: {line}", {
+              label: tr(sec.label),
+              line: tr(SECTION_LINE[sec.id] ?? "more of your career"),
+            }),
+            text: sec.screens.length > 1 ? tr("Its screens, along the top:") : tr(sec.screens[0].purpose ?? ""),
             points:
               sec.id === "life"
                 ? [
@@ -533,7 +537,9 @@ function GameScreen({
                     "Homes, cars and comforts: each eases burnout and raises your name, and costs upkeep every week.",
                   ]
                 : sec.screens.length > 1
-                  ? sec.screens.slice(0, 6).map((sc) => `${sc.label}: ${sc.purpose}`)
+                  ? sec.screens
+                      .slice(0, 6)
+                      .map((sc) => tr("{label}: {line}", { label: tr(sc.label), line: tr(sc.purpose) }))
                   : undefined,
           })),
         ...(phoneOf(state)
@@ -541,8 +547,8 @@ function GameScreen({
               {
                 target: "phone",
                 screen: "overview",
-                title: "Your phone: the people",
-                text: "Messages from people who want something from you, the news, and your public posts.",
+                title: tr("Your phone: the people"),
+                text: tr("Messages from people who want something from you, the news, and your public posts."),
                 points: [
                   "Every reply shows what it changes before you pick it.",
                   "Tap someone's face to see who they are and how they feel about you.",
@@ -552,13 +558,13 @@ function GameScreen({
             ]
           : []),
         {
-          title: "Whenever you're lost",
-          text: "My advice stays under \"Advice from\" on the Week screen, with \"Practice a week again\" to replay all of this.",
+          title: tr("Whenever you're lost"),
+          text: tr("My advice stays under \"Advice from\" on the Week screen, with \"Practice a week again\" to replay all of this."),
           points: ["\"Needs you\" at the top of the Week screen always says what is most urgent, with a button that goes there."],
         },
         {
-          title: "Now for real",
-          text: "Your real career starts now, with everything as it was before the practice: your full cash, and week 1 still to play.",
+          title: tr("Now for real"),
+          text: tr("Your real career starts now, with everything as it was before the practice: your full cash, and week 1 still to play."),
         },
       ]
     : [];
@@ -726,8 +732,8 @@ function GameScreen({
                 : undefined
             }
             onSkip={endTour}
-            skipLabel={practice ? "Skip practice" : undefined}
-            doneLabel={practice ? "Start for real" : undefined}
+            skipLabel={practice ? tr("Skip practice") : undefined}
+            doneLabel={practice ? tr("Start for real") : undefined}
           />
         )}
 
@@ -737,15 +743,15 @@ function GameScreen({
           className="mb-3 flex items-center gap-3 rounded-form border border-gold/40 bg-gold-tint px-3 py-2"
         >
           <p className="min-w-0 flex-1 text-[13px] leading-snug text-ink">
-            <span className="sign mr-1.5 text-[11px] text-gold">Practice week</span>
-            A copy of your game. Nothing here is saved.
+            <span className="sign mr-1.5 text-[11px] text-gold">{tr("Practice week")}</span>
+            {tr("A copy of your game. Nothing here is saved.")}
           </p>
           <button
             type="button"
             onClick={endTour}
             className="btn btn-sm btn-secondary shrink-0"
           >
-            Start for real
+            {tr("Start for real")}
           </button>
         </div>
       )}
@@ -772,18 +778,18 @@ function GameScreen({
           </span>
           <span className="min-w-0">
             <span className="display block truncate text-[15px] leading-tight">
-              {career.label}
+              {trx(career.label)}
             </span>
             {/* Where and when, in one line under the name. The Week screen's
                 hero used to repeat both; this is now the one place they live,
                 and it is on every screen, not only the Week. */}
             <span className="num block truncate text-[12px] text-ink-soft">
               {m && <span className="hidden text-clinical sm:inline">{titleFor(m)} · </span>}
-              {practice ? "Practice week" : `Week ${state.week}`}
+              {practice ? tr("Practice week") : tr("Week {week}", { week: state.week })}
               {homeCityName ? ` · ${homeCityName}` : ""}
             </span>
           </span>
-          <span className="sr-only">Back to career select</span>
+          <span className="sr-only">{tr("Back to career select")}</span>
         </button>
 
         <BetaBadge className="shrink-0" compact />
@@ -808,7 +814,7 @@ function GameScreen({
             className="ml-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-form border border-rule bg-card text-ink-soft transition hover:border-clinical hover:text-clinical lg:ml-3"
           >
             <MedIcon name="certificate" className="h-5 w-5" />
-            <span className="sr-only">What the words mean</span>
+            <span className="sr-only">{tr("What the words mean")}</span>
           </button>
         )}
 
@@ -831,7 +837,7 @@ function GameScreen({
               </span>
             )}
             <span className="sr-only">
-              {unread > 0 ? `Open phone — ${unread} unread` : "Open phone"}
+              {unread > 0 ? tr("Open phone — {unread} unread", { unread: unread }) : tr("Open phone")}
             </span>
           </button>
         )}
@@ -997,41 +1003,41 @@ function GameScreen({
             {screen === "staff" && (
               <SectionBanner
                 section="staff"
-                kicker="Work"
-                title="Your people"
-                status={`${m.staff.length} on the payroll · ${money(weeklyCosts(state))}/wk in fixed costs`}
+                kicker={tr("Work")}
+                title={tr("Your people")}
+                status={tr("{length} on the payroll · {v1}/wk in fixed costs", { length: m.staff.length, v1: money(weeklyCosts(state)) })}
               />
             )}
             {screen === "caseload" && (
               <SectionBanner
                 section="caseload"
-                kicker="Work"
-                title="The caseload"
-                status={`${m.lastCases.reduce((n, c) => n + c.arrived, 0)} cases arrived last week`}
+                kicker={tr("Work")}
+                title={tr("The caseload")}
+                status={tr("{v0} cases arrived last week", { v0: m.lastCases.reduce((n, c) => n + c.arrived, 0) })}
               />
             )}
             {screen === "career" && (
               <SectionBanner
                 section="career"
-                kicker="Career"
-                title="Your credentials"
-                status={`${m.qualifications.length} held · ${Math.round(state.r.cpd)} learning points banked`}
+                kicker={tr("Career")}
+                title={tr("Your credentials")}
+                status={tr("{length} held · {v1} learning points banked", { length: m.qualifications.length, v1: Math.round(state.r.cpd) })}
               />
             )}
             {screen === "life" && (
               <SectionBanner
                 section="life"
-                kicker="Life"
-                title="What it is all for"
-                status={`${m.lifestyle.length} thing${m.lifestyle.length === 1 ? "" : "s"} bought · burnout ${Math.round(state.r.burnout)}`}
+                kicker={tr("Life")}
+                title={tr("What it is all for")}
+                status={tr("{length} thing{v1} bought · burnout {v2}", { length: m.lifestyle.length, v1: m.lifestyle.length === 1 ? "" : "s", v2: Math.round(state.r.burnout) })}
               />
             )}
             {screen === "growth" && (
               <SectionBanner
                 section="growth"
-                kicker="World"
-                title="Growth"
-                status={`${m.campaigns.length} campaign${m.campaigns.length === 1 ? "" : "s"} running`}
+                kicker={tr("World")}
+                title={tr("Growth")}
+                status={tr("{length} campaign{v1} running", { length: m.campaigns.length, v1: m.campaigns.length === 1 ? "" : "s" })}
               />
             )}
 

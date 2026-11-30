@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { Alert } from "@/lib/ui/alerts";
 import type { Step } from "@/lib/ui/guidance";
 import { screenOf, type ScreenId } from "@/lib/ui/navigation";
@@ -33,24 +34,24 @@ export function WhatNow({
   return (
     <div
       role="status"
-      aria-label="What now"
+      aria-label={tr("What now")}
       className={`mb-3 flex items-center gap-3 rounded-form border px-3 py-2 ${
         item.urgent ? "border-alarm/40 bg-alarm-tint" : "border-rule bg-card"
       }`}
     >
       <p className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink">
-        <span className={`sign mr-1.5 text-[11px] ${item.urgent ? "text-alarm" : "text-clinical"}`}>What now</span>
-        {item.title}
-        {here && <span className="text-ink-soft"> It is on this screen.</span>}
+        <span className={`sign mr-1.5 text-[11px] ${item.urgent ? "text-alarm" : "text-clinical"}`}>{tr("What now")}</span>
+        {trx(item.title)}
+        {here && <span className="text-ink-soft"> {tr("It is on this screen.")}</span>}
       </p>
       {!here && (
         <button
           type="button"
           onClick={() => onNavigate(item.go)}
           className="btn btn-sm btn-secondary shrink-0"
-          title={screenOf(item.go).purpose}
+          title={trx(screenOf(item.go).purpose)}
         >
-          {item.label} →
+          {trx(item.label)} →
         </button>
       )}
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import {
   defaultScreen,
   sectionsFor,
@@ -31,7 +32,7 @@ export function PrimaryNav({
 }) {
   return (
     <nav
-      aria-label="Primary"
+      aria-label={tr("Primary")}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-rule bg-paper/95 backdrop-blur lg:static lg:z-auto lg:rounded-form lg:border-0 lg:bg-transparent lg:backdrop-blur-none"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
@@ -70,15 +71,13 @@ export function PrimaryNav({
                     >
                       <span aria-hidden>{badge.count}</span>
                       <span className="sr-only">
-                        {`${badge.count} ${
-                          badge.severity === "critical" ? "critical" : "warning"
-                        }${badge.count === 1 ? "" : "s"} in ${section.label}`}
+                        {tr("{count} {v1}{v2} in {label}", { count: badge.count, v1: badge.severity === "critical" ? "critical" : "warning", v2: badge.count === 1 ? "" : "s", label: section.label })}
                       </span>
                     </span>
                   )}
                 </span>
                 <span className="sign text-[11.5px] leading-none">
-                  {section.label}
+                  {trx(section.label)}
                 </span>
               </button>
             </li>

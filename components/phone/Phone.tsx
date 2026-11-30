@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -148,7 +149,7 @@ export function Phone({
         className="phone-in flex h-full w-full flex-col overflow-hidden border-rule bg-paper sm:h-[min(760px,90vh)] sm:w-[400px] sm:rounded-[28px] sm:border-4 sm:shadow-lift"
       >
         <h2 id={headingId} className="sr-only">
-          Phone
+          {tr("Phone")}
         </h2>
 
         <div className="min-h-0 flex-1">
@@ -167,11 +168,11 @@ export function Phone({
                     className="phone-receipt inline-flex items-center gap-2 rounded-full border border-rule bg-card-high px-3.5 py-1.5 text-[13px] text-ink shadow-lift"
                   >
                     <span className={`num font-semibold ${receipt.delta < 0 ? "text-caution" : "text-good"}`}>
-                      {receipt.delta < 0 ? `${money(-receipt.delta)} spent` : `+${money(receipt.delta)}`}
+                      {receipt.delta < 0 ? tr("{v0} spent", { v0: money(-receipt.delta) }) : `+${money(receipt.delta)}`}
                     </span>
                     <span className="text-ink-faint">·</span>
                     <span className={`num ${receipt.left < 0 ? "text-alarm" : "text-ink-soft"}`}>
-                      {money(receipt.left)} in hand
+                      {money(receipt.left)} {tr("in hand")}
                     </span>
                   </span>
                 )}

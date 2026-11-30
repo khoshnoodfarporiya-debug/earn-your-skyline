@@ -1,50 +1,39 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { type Messages } from "./messages/en";
-import { LANGUAGES, LANGUAGE_KEY, detectLanguage, translate } from "./core";
+import { Fragment, createContext, useCallback, useContext, useEffect, useState } from "react";
+import {
+  LANGUAGES,
+  LANGUAGE_KEY,
+  detectLanguage,
+  setCurrentLanguage,
+  tr,
+  translate,
+} from "./core";
 
-export { LANGUAGES, LANGUAGE_KEY, detectLanguage, translate };
+export { LANGUAGES, LANGUAGE_KEY, detectLanguage, translate, tr };
 export type { Language } from "./core";
 
 /**
- * LANGUAGES (owner, 29 Nov 2026: "we want it to be global").
+ * LANGUAGES (owner, 29 Nov 2026: "we want it to be global"; testers, 30 Nov:
+ * French). The plain part is lib/i18n/core.ts; this is the React part.
  *
- * How it works:
- *
- *   - Every piece of text the player reads moves, over time, into a message
- *     file: `messages/en.ts` is the source, and each other language is a copy
- *     with the same keys (`messages/es.ts`, ...). TypeScript refuses a
- *     language file with a missing or extra key.
- *   - Components read text with `useT()`: `t("settings.title")`, or with a
- *     value, `t("settings.language.count", { n: 3 })` for "{n}" in the text.
  *   - The language is detected from the device the first time (the first of
- *     `navigator.languages` the game has), and the player can change it in
- *     Settings. The choice is kept per device.
- *   - Languages are translated ahead of time and checked, never live while
- *     playing: live machine translation would cost money on every screen and
- *     call the same thing three names.
- *
- * Our own small module rather than a library: the game is one page that
- * runs in the browser, with no server rendering per language, so all it
- * needs is a lookup and a setting. A key that is missing in a language
- * falls back to English, so a half-translated language never shows a blank.
- *
- * Today only English exists. The rest of the game's text moves into
- * `messages/en.ts` screen by screen; see docs/TRANSLATION.md.
+ *     `navigator.languages` the game has: a French phone gets French), and
+ *     the player can change it in Settings. Kept per device.
+ *   - Components call `tr("English text")` (or `t` from `useT()`, the same
+ *     function). Text outside React calls `tr` too.
+ *   - A change of language redraws the whole app (a `key` on the tree), so
+ *     text that does not read the context still changes. The run is in the
+ *     page's own state and storage, so nothing is lost.
  */
 
 interface I18n {
   lang: string;
   setLang: (id: string) => void;
-  t: (key: keyof Messages, vars?: Record<string, string | number>) => string;
+  t: typeof tr;
 }
 
-const Ctx = createContext<I18n>({
-  lang: "en",
-  setLang: () => {},
-  t: (key, vars) => translate("en", key, vars),
-});
+const Ctx = createContext<I18n>({ lang: "en", setLang: () => {}, t: tr });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   /* English on the server and the first client frame, so they agree; the
@@ -60,6 +49,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     if (!id || !LANGUAGES.some((l) => l.id === id)) {
       id = detectLanguage(navigator.languages ?? [navigator.language]);
     }
+    setCurrentLanguage(id);
     setLangState(id);
   }, []);
   useEffect(() => {
@@ -74,13 +64,14 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     } catch {
       /* Kept for this visit only. */
     }
+    setCurrentLanguage(id);
     setLangState(id);
   }, []);
-  const t = useCallback(
-    (key: keyof Messages, vars?: Record<string, string | number>) => translate(lang, key, vars),
-    [lang],
+  return (
+    <Ctx.Provider value={{ lang, setLang, t: tr }}>
+      <Fragment key={lang}>{children}</Fragment>
+    </Ctx.Provider>
   );
-  return <Ctx.Provider value={{ lang, setLang, t }}>{children}</Ctx.Provider>;
 }
 
 export const useT = () => useContext(Ctx);

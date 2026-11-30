@@ -199,7 +199,6 @@ import { initialLife, lifeOf, tickLife, validLife, unreadLife } from "../lib/gam
 import { effectChips } from "../lib/ui/replyEffects";
 import { SHARED_LIFESTYLE_BY_ID, nameFromThings, ownedIds } from "../lib/game/lifestyle";
 import { LANGUAGES, detectLanguage, translate } from "../lib/i18n/core";
-import { en } from "../lib/i18n/messages/en";
 import { FLAGS } from "../lib/flags";
 import { join } from "node:path";
 
@@ -17858,12 +17857,18 @@ async function transferChecks() {
 
   check("English is the fallback for a language the game lacks", detectLanguage(["zz-ZZ", "xx"]) === "en");
   check("a regional tag finds its language", detectLanguage(["en-GB"]) === "en");
-  check("a key reads its English text", translate("en", "settings.title") === en["settings.title"]);
-  check("an unknown language falls back to English", translate("zz", "settings.close") === "Close");
-  const keys = Object.keys(en).sort().join();
+  check("English is its own key", translate("en", "Settings") === "Settings");
+  check("French reads its own words", translate("fr", "Settings") === "Paramètres");
+  check("a French phone gets French", detectLanguage(["fr-FR", "en"]) === "fr");
+  check("an unknown language falls back to English", translate("zz", "Close") === "Close");
+  check("untranslated text stays English rather than breaking", translate("fr", "zz no such text zz") === "zz no such text zz");
+  check("numbers go into their places", translate("en", "{n} blocks free", { n: 3 }) === "3 blocks free");
+  /* Which placeholders, not how often: French can need the plural "s" twice. */
+  const holes = (x: string) => [...new Set(x.match(/\{\w+\}/g) ?? [])].sort().join();
   check(
-    "every language has exactly the English keys",
-    LANGUAGES.every((l) => Object.keys(l.messages).sort().join() === keys),
+    "every translation keeps the English text's {placeholders}",
+    LANGUAGES.every((l) => Object.entries(l.messages).every(([k, v]) => holes(k) === holes(v))),
+    LANGUAGES.flatMap((l) => Object.entries(l.messages).filter(([k, v]) => holes(k) !== holes(v)).map(([k]) => k)).slice(0, 5).join(" | "),
   );
   check(
     "no message is empty",

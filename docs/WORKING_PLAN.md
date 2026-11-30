@@ -626,8 +626,11 @@ screen at a time:
        state); children, and getting older, if the owner wants them.
      - [x] **Testers' feedback (30 Nov 2026): a fuller tutorial and "What
        now"** (branch `feature/full-tutorial`).
-     - [ ] **French** (testers asked for it): the first session first, then
-       the Chef's and the Physician's stories.
+     - [x] **French, first session** (branch `feature/french`): see
+       [TRANSLATION.md](TRANSLATION.md). About 700 entries.
+     - [ ] **French, the rest:** the Chef's and the Physician's stories
+       (events, messages, news), the Work screens' detail panels, joined text
+       with numbers. A French speaker to read `fr.ts` over.
      - [ ] **Visuals:** prompts for every missing picture, and more drawn in
        code.
    - [x] **Unfinished careers locked as "Coming soon"** (branch

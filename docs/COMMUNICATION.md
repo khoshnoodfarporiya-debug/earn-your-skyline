@@ -167,8 +167,9 @@ touched. Run the browser tests when you change a screen.
   (branch `feature/life-tab`, session-log entry "a Life tab in every
   career"); Life part two (branch `feature/life-part-two`, session-log
   entry "life, part two"); a fuller tutorial and "What now" (branch
-  `feature/full-tutorial`, session-log entry "testers: a fuller tutorial").
-  Not released yet. Next: French, then visuals.
+  `feature/full-tutorial`, session-log entry "testers: a fuller tutorial");
+  French for the first session (branch `feature/french`, session-log entry
+  "French"). Not released yet. Next: visuals.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1968,4 +1969,40 @@ final check of the batch.
   says what to do now, and takes you there".
 - **Trap, again:** two test regexes lost their backslashes when a script
   wrote them; fixed with the Edit tool.
+
+### 30 Nov 2026 — Claude (Claude Code): French
+
+Branch `feature/french`, the testers' second request.
+
+- **The language system changed to English keys.** `lib/i18n/core.ts`:
+  `tr("English", vars)` looks the sentence up in the language in use
+  (`setCurrentLanguage`, set by the provider), `trx` for values that may not
+  be strings, `translate(lang, …)` for tests. Missing → English. Changing
+  language redraws the app (`Fragment key={lang}` in `lib/i18n/index.tsx`).
+  `messages/en.ts` is gone; Settings uses English keys.
+- **Wrapping:** a one-off script (TypeScript parser) wrapped on-screen text
+  in 37 screen files (407 places) and readable text built at render time in
+  `Game.tsx` (the tour), `lib/ui/alerts.ts`, `guidance.ts`, `recommend.ts`,
+  `purchases.ts`, `replyEffects.ts`, `orientation.ts` (170). Fixed by hand:
+  the week's first sentence (`weekVerdict`), "Week {week} closed", the
+  shop's headlines, the tour's joined lines ("{label}: {line}", the planned
+  activities), the plan card, the hero title, the commit bar's label, the
+  name titles and closeness words (`life.ts`). Three HTML entities the
+  script had left as text (`&rarr;`, quotes) became characters.
+- **"Close" meant two things** (close a window; close to someone): the
+  closeness word is now "Very close".
+- **`lib/i18n/messages/fr.ts`:** about 700 entries, written by Claude in the
+  game's voice with "vous". Collected by playing a first session of each
+  open career in French and reading `window.__untranslated`.
+- **Checked in the browser:** French at 375px (no sideways scroll); the
+  Chef's and the Physician's practice week, tour, Week screen, results,
+  phone and Life. **Still English:** stories (events, messages, news), most
+  Work detail panels, joined lines with numbers, the "Coming soon" careers.
+  Listed in [TRANSLATION.md](TRANSLATION.md).
+- **Tests:** engine checks (English is its own key, French reads its own
+  words, a French phone gets French, missing stays English, numbers go in,
+  every translation keeps its placeholders) and browser test "the game
+  speaks French, and Settings switches language".
+- **Trap, again:** heredoc scripts lost backslashes in regexes twice more;
+  scripts now go through the Write tool.
 
