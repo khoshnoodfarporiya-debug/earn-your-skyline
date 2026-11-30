@@ -6913,7 +6913,7 @@ test.describe("guidance in every career", () => {
 
     const bubble = page.locator(".tour-bubble");
     await expect(bubble).toContainText("Luc Moreau");
-    await expect(bubble).toContainText("1 of 11");
+    await expect(bubble).toContainText(/1 of \d+/);
     await expect(bubble).toContainText(/Nothing you do here counts/);
     const banner = page.getByRole("note").filter({ hasText: /Practice week/ });
     await expect(banner).toBeVisible();
@@ -6930,7 +6930,7 @@ test.describe("guidance in every career", () => {
     const seen: string[] = [];
     for (let n = 2; n <= 8; n++) {
       await next.click();
-      await expect(bubble).toContainText(`${n} of 11`);
+      await expect(bubble).toContainText(new RegExp(`${n} of \\d+`));
       seen.push((await bubble.textContent()) ?? "");
     }
     const all = seen.join(" ");
@@ -6941,7 +6941,17 @@ test.describe("guidance in every career", () => {
     expect(all).toMatch(/Prep/);
     /* Back re-reads the step before. */
     await bubble.getByRole("button", { name: /^Back$/ }).click();
-    await expect(bubble).toContainText("7 of 11");
+    await expect(bubble).toContainText(/7 of \d+/);
+    await next.click();
+    /* One real task first (30 Nov 2026): the larder is empty, so the tour
+       takes the Chef there, then back to the week. */
+    await expect(bubble).toContainText(/Before you play: one thing/);
+    await expect(bubble).toContainText(/Nothing in the larder/);
+    await next.click();
+    await expect(bubble).toContainText(/Here: Order produce/);
+    await expect(page.getByRole("main")).toContainText(/Larder|larder/);
+    await next.click();
+    await expect(bubble).toContainText(/Back to your week/);
     await next.click();
     /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
@@ -6951,11 +6961,19 @@ test.describe("guidance in every career", () => {
     await expect(review).toContainText(/^.*A (good|hard|quiet) week|You broke even/);
     await expect(review).toContainText(/none of this counts/);
     await dismissReview(page);
-    await expect(bubble).toContainText("9 of 11");
     await expect(bubble).toContainText(/That was your practice week/);
-    await next.click();
-    await next.click();
-    await expect(bubble).toContainText("11 of 11");
+    /* Then every tab, each opened while the mentor talks about it. */
+    const visited: string[] = [];
+    for (let i = 0; i < 12; i++) {
+      await next.click();
+      const text = (await bubble.textContent()) ?? "";
+      visited.push(text);
+      if (/Now for real/.test(text)) break;
+    }
+    const tour = visited.join(" ");
+    for (const tab of [/Work: where the job happens/, /World: the city around you/, /Career: you, rather than the business/, /Life: what the money is for/, /Your phone: the people/]) {
+      expect(tour).toMatch(tab);
+    }
     await expect(bubble).toContainText(/Now for real/);
     await bubble.getByRole("button", { name: /^Start for real$/ }).click();
     await expect(bubble).toHaveCount(0);
@@ -7072,6 +7090,30 @@ test.describe("guidance in every career", () => {
     await expect(phone).toContainText("You: I'll be there.");
     await phone.getByRole("button", { name: /^← Messages$/ }).click();
     await expect(family).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  /** WHAT NOW: on every screen but the Week, the most urgent thing and a
+      button that goes there (owner's testers, 30 Nov 2026). */
+  test("every screen says what to do now, and takes you there", async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto("/");
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    await expect(page.getByRole("status", { name: "What now" })).toHaveCount(0);
+    await page
+      .getByRole("navigation", { name: "Primary" })
+      .last()
+      .getByRole("button")
+      .filter({ hasText: /World/ })
+      .first()
+      .click();
+    const now = page.getByRole("status", { name: "What now" });
+    await expect(now).toContainText("Nothing in the larder");
+    await now.getByRole("button", { name: /^Order produce/ }).click();
+    await expect(now).toContainText("It is on this screen.");
     expect(problems).toEqual([]);
   });
 

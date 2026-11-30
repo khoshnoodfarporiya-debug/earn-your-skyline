@@ -166,7 +166,9 @@ touched. Run the browser tests when you change a screen.
   session-log entry "clearer conversations"); a Life tab in every career
   (branch `feature/life-tab`, session-log entry "a Life tab in every
   career"); Life part two (branch `feature/life-part-two`, session-log
-  entry "life, part two"). Not released yet.
+  entry "life, part two"); a fuller tutorial and "What now" (branch
+  `feature/full-tutorial`, session-log entry "testers: a fuller tutorial").
+  Not released yet. Next: French, then visuals.
 
 - **Artwork v2** (0.9.0-beta.11, branch `feature/art-v2`): 22 of the 24
   v2 masters from Codex's handoff are in the game; two kept at v1. See
@@ -1933,4 +1935,37 @@ holidays.
   joins your people" (plays 12 weeks).
 - **Trap, again:** a test regex lost its backslash when a script wrote it
   (`/^open\s*chef/` became `/^opens*chef/`). Fixed with the Edit tool.
+
+### 30 Nov 2026 — Claude (Claude Code): testers: a fuller tutorial, and "What now"
+
+Branch `feature/full-tutorial`. The owner's testers: the game is good and
+teaches something, but "a little bit confusing", "not much visuals", and the
+tutorial does not say "what should we do or what can we do"; some want
+French. The owner: plan it all and do it step by step, without asking
+between steps; all of it in 0.9.0-beta.17. Plan: the tutorial and "What
+now" (this entry), then French for the first session, then visuals, then a
+final check of the batch.
+
+- **One real task in the practice week.** `Game.tsx` reads the most urgent
+  alert with a screen of its own when the practice opens (`firstTask`,
+  frozen so doing it does not shift the steps): for a new Chef, "Nothing in
+  the larder" → Larder. Three steps before the commit: what it is, the
+  screen itself ("Here: Order produce", opened by the tour), and back to the
+  week, whose plan has followed what the player did.
+- **Every tab, shown.** After the commit the tour visits each destination
+  but Week (`sectionsFor`), opening its first screen while the mentor
+  explains it: a line per section (`SECTION_LINE`) and each screen's own
+  purpose from `lib/ui/navigation.ts` (Life has its own three points); then
+  the phone (`data-tour="phone"`), "Whenever you're lost", "Now for real".
+  `TourStep.screen` opens a screen as its step comes up. The Chef's tour is
+  19 steps; a career without an urgent first task has 3 fewer.
+- **What now.** `components/nav/WhatNow.tsx`, under the header on every
+  screen but the Week (which has "Needs you"): the first critical alert,
+  else a warning, else the plan's next step, else "Plan the week", with a
+  button that goes there ("It is on this screen." when you are there).
+- **Tests:** the practice-week test now walks the first task and checks
+  every tab is visited (counts are no longer fixed); new test "every screen
+  says what to do now, and takes you there".
+- **Trap, again:** two test regexes lost their backslashes when a script
+  wrote them; fixed with the Edit tool.
 

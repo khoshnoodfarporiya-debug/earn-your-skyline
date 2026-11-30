@@ -34,7 +34,7 @@ import { SectionBanner } from "./visuals/SectionBanner";
 import { titleFor } from "@/lib/game/medical/progression";
 import { deriveAlerts } from "@/lib/ui/alerts";
 import { nextStep } from "@/lib/ui/guidance";
-import { sectionOf, type ScreenId, type SectionId } from "@/lib/ui/navigation";
+import { sectionOf, screenOf, type ScreenId, type SectionId } from "@/lib/ui/navigation";
 import { CareerBadge } from "./Icons";
 import { MedIcon } from "./visuals/MedIcon";
 import { PrimaryNav } from "./nav/PrimaryNav";
@@ -94,6 +94,7 @@ import { unreadLife } from "@/lib/game/life";
 import { Phone } from "./phone/Phone";
 import { BetaBadge } from "./BetaBadge";
 import { Settings } from "./Settings";
+import { WhatNow } from "./nav/WhatNow";
 
 /** Handset glyph for the shell button. */
 function PhoneIcon() {
@@ -114,6 +115,18 @@ function PhoneIcon() {
     </svg>
   );
 }
+
+/** Each tab in a few words, for the tour of every tab. */
+const SECTION_LINE: Partial<Record<SectionId, string>> = {
+  work: "where the job happens",
+  world: "the city around you",
+  career: "you, rather than the business",
+  life: "what the money is for",
+};
+
+/** A screen's name and what it is for, from the navigation. */
+const screenLabel = (id: ScreenId) => `the ${screenOf(id).label} screen`;
+const screenPurpose = (id: ScreenId) => screenOf(id).purpose;
 
 interface PendingWeek {
   week: number;
@@ -366,6 +379,21 @@ function GameScreen({
   const mentor = mentorFor(state.careerId);
   const mentorId = mentorLessonId(state.careerId);
   const [tourStep, setTourStep] = useState<number | null>(null);
+  /*
+   * THE PRACTICE WEEK'S ONE REAL TASK (owner's testers, 30 Nov 2026: the
+   * tutorial did not say "what should we do or what can we do"). The most
+   * urgent thing the game can see on arrival, with a screen to fix it on:
+   * a new Chef's empty larder. Read once, when the practice opens, so doing
+   * it does not shift the steps under the player's feet.
+   */
+  const [firstTask] = useState(() => {
+    if (!practice) return null;
+    return (
+      deriveAlerts(state).find(
+        (a) => a.severity === "critical" && a.destination !== "overview",
+      ) ?? null
+    );
+  });
   const tourWeek = useRef<number | null>(null);
   useEffect(() => {
     if (practice && mentor) {
@@ -381,7 +409,6 @@ function GameScreen({
     if (practice) onEndPractice?.();
     else teach(mentorId);
   };
-  const workSection = sectionsFor(state.careerId)[1];
   /*
    * THE TOUR'S STEPS (longer since 29 Nov 2026: the owner found six one-line
    * steps taught nothing). Every sentence is either this career's own words
@@ -451,6 +478,29 @@ function GameScreen({
           text: mentor.lines[1],
           points: mentor.focus,
         },
+        ...(firstTask
+          ? [
+              {
+                title: "Before you play: one thing",
+                text: `${firstTask.title}. ${firstTask.detail}`,
+                points: [
+                  "I'll take you to the screen where you fix it. Try it there: it's practice.",
+                  "Then press Next, and I'll bring you back to plan the week.",
+                ],
+              },
+              {
+                screen: firstTask.destination,
+                title: `Here: ${firstTask.actionLabel}`,
+                text: `This is ${screenLabel(firstTask.destination)}. ${screenPurpose(firstTask.destination)}`,
+                points: ["Do it now, then press Next."],
+              },
+              {
+                screen: "overview",
+                title: "Back to your week",
+                text: "Your plan has caught up with what you just did. Have a look, then play the week.",
+              },
+            ]
+          : []),
         {
           target: "commit",
           title: "Play the week",
@@ -466,16 +516,45 @@ function GameScreen({
             "Each week arrives planned. Change the plan when the review shows you a problem.",
           ],
         },
+        /* WHAT YOU CAN DO: a visit to every tab, each shown while I talk
+           about it, with what each of its screens is for. */
+        ...sectionsFor(state.careerId)
+          .filter((sec) => sec.id !== "week")
+          .map((sec) => ({
+            target: `nav-${sec.id}`,
+            screen: sec.screens[0].id,
+            title: `${sec.label}: ${SECTION_LINE[sec.id] ?? "more of your career"}`,
+            text: sec.screens.length > 1 ? "Its screens, along the top:" : (sec.screens[0].purpose ?? ""),
+            points:
+              sec.id === "life"
+                ? [
+                    "Your name: what people say about you. It has to be held.",
+                    "Your people: rest blocks are time with them; they write to you on the phone.",
+                    "Homes, cars and comforts: each eases burnout and raises your name, and costs upkeep every week.",
+                  ]
+                : sec.screens.length > 1
+                  ? sec.screens.slice(0, 6).map((sc) => `${sc.label}: ${sc.purpose}`)
+                  : undefined,
+          })),
+        ...(phoneOf(state)
+          ? [
+              {
+                target: "phone",
+                screen: "overview",
+                title: "Your phone: the people",
+                text: "Messages from people who want something from you, the news, and your public posts.",
+                points: [
+                  "Every reply shows what it changes before you pick it.",
+                  "Tap someone's face to see who they are and how they feel about you.",
+                  "Your family and friends write too. Rest blocks are time with them.",
+                ],
+              },
+            ]
+          : []),
         {
-          target: workSection ? `nav-${workSection.id}` : undefined,
-          title: "Between weeks",
-          text: workSection
-            ? `${workSection.label} is where you buy, hire and build. Then come back to Week and plan the next one.`
-            : "Look around the other screens, then come back to Week and plan the next one.",
-          points: [
-            "My advice stays under \"Advice from\" on the Week screen.",
-            "\"Practice a week again\" there brings this practice back whenever you want it.",
-          ],
+          title: "Whenever you're lost",
+          text: "My advice stays under \"Advice from\" on the Week screen, with \"Practice a week again\" to replay all of this.",
+          points: ["\"Needs you\" at the top of the Week screen always says what is most urgent, with a button that goes there."],
         },
         {
           title: "Now for real",
@@ -494,6 +573,13 @@ function GameScreen({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.week]);
+  /* A step that shows a screen opens it (the tour of every tab). */
+  useEffect(() => {
+    const want = tourStep !== null ? tourSteps[tourStep]?.screen : undefined;
+    if (want && want !== screen) setScreen(want as ScreenId);
+    // Only when the step changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tourStep]);
   const showMentor = tourStep !== null;
   const step = useMemo(() => {
     const s = nextStep(state, alloc, spent, budget, state.history.length > 0);
@@ -625,7 +711,7 @@ function GameScreen({
         !phoneOpen &&
         !glossaryOpen &&
         !planOpen &&
-        (screen === "overview" || tourStep > COMMIT_STEP) && (
+        (screen === "overview" || tourStep > COMMIT_STEP || !!tourSteps[tourStep]?.screen) && (
           <GuidedTour
             mentor={mentor}
             steps={tourSteps}
@@ -733,6 +819,7 @@ function GameScreen({
         {phone && (
           <button
             ref={phoneButtonRef}
+            data-tour="phone"
             onClick={() => openPhoneOn()}
             aria-haspopup="dialog"
             className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-form border border-rule bg-card text-ink-soft transition hover:border-clinical hover:text-clinical"
@@ -749,6 +836,12 @@ function GameScreen({
           </button>
         )}
       </header>
+
+      {/* What now: the most urgent thing, on every screen but the Week,
+          which has "Needs you" (owner's testers, 30 Nov 2026). */}
+      {screen !== "overview" && (
+        <WhatNow screen={screen} alerts={alerts} step={step} onNavigate={setScreen} />
+      )}
 
       {screen !== "overview" && (
         <SectionNav
