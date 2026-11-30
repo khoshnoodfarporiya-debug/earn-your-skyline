@@ -156,8 +156,10 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (29 Nov 2026)
 
-- **The beta.17 batch is under way** (see WORKING_PLAN.md, "The beta.17
-  batch"). Done so far: the practice week (branch `feature/practice-week`,
+- **`main` = `beta` = v0.9.0-beta.17, released 30 Nov 2026** (PR 17, merge
+  commit `f99ff3a`; session-log entry "release 0.9.0-beta.17"). The first
+  release under rule 10 (one beta per batch). It brought the pieces below.
+- **The beta.17 batch** (see WORKING_PLAN.md, "The beta.17 batch"). Done so far: the practice week (branch `feature/practice-week`,
   session-log entry "a practice week"); Settings, with a light theme and
   the language system (branch `feature/settings`, session-log entry
   "settings: a light theme and languages"); your name and your people
@@ -2025,4 +2027,20 @@ Branch `feature/visuals`, the testers' third point: "not much visuals".
   make images; these are for the owner's ChatGPT runs.
 - **Not done:** the images themselves, and wiring them (both wait on the
   art).
+
+### 30 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.17
+
+The owner said "Yes, release it", then "Check and merge".
+
+- PR 17 (`beta` into `main`). Checks: verify 13m56s, balance, Vercel: all
+  passed; mergeable, clean. Merged with a merge commit, `f99ff3a`.
+- Tagged `v0.9.0-beta.17` on `f99ff3a` and pushed; `beta` fast-forwarded to
+  `main`.
+- Vercel production deployment for `f99ff3a` (`dpl_7Sy6weFENsRB9ek1dwEnmrySod7J`).
+- Ten pieces in one version: the practice week, Settings (theme and
+  language), your name and your people, clearer conversations, a Life tab
+  in every career, Life part two, a fuller tutorial and "What now", French
+  for the first session, pictures in the tour, and image prompts.
+- **Owner's next steps:** a French speaker to read `lib/i18n/messages/fr.ts`;
+  Batches 4 and 5 of VISUALS.md in ChatGPT.
 
