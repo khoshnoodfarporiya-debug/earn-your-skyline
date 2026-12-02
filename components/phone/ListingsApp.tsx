@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import {
@@ -49,7 +50,7 @@ export function ListingsApp({
     <div>
       <AppHeader
         app="listings"
-        title="The cause list"
+        title={tr("The cause list")}
         blurb={
           hasClerk(p)
             ? "Your clerk is on the list every morning, which is why fewer of these move than they otherwise would."
@@ -74,8 +75,7 @@ export function ListingsApp({
 
       {listed.length === 0 ? (
         <p className="px-4 py-8 text-center text-[14px] leading-relaxed text-ink-soft">
-          Nothing is listed. Take an instruction and the court will find you a
-          date, eventually, and then move it.
+          {tr("Nothing is listed. Take an instruction and the court will find you a date, eventually, and then move it.")}
         </p>
       ) : (
         <ul className="divide-y divide-rule/40">
@@ -92,24 +92,24 @@ export function ListingsApp({
               <li key={c.id} className="px-4 py-3.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-[14.5px] font-semibold text-ink">
-                    {k.label}
+                    {trx(k.label)}
                   </span>
                   <span
                     className={`num shrink-0 text-[11.5px] ${
                       away <= 2 ? "text-alarm" : "text-ink-faint"
                     }`}
                   >
-                    {away <= 0 ? "Listed this week" : `Week ${c.dueWeek}`}
+                    {away <= 0 ? tr("Listed this week") : tr("Week {dueWeek}", { dueWeek: c.dueWeek })}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[12.5px] leading-snug text-ink-faint">
                   {c.client}
-                  {c.opponent ? ` · against ${c.opponent}` : ""}
+                  {c.opponent ? tr(" · against {opponent}", { opponent: c.opponent }) : ""}
                 </p>
 
                 <p className="num mt-1.5 text-[12.5px] text-ink-soft">
-                  {Math.round(ready * 100)}% prepared ·{" "}
-                  {Math.round(odds * 100)}% as it stands
+                  {Math.round(ready * 100)}{tr("% prepared ·")}{" "}
+                  {Math.round(odds * 100)}{tr("% as it stands")}
                 </p>
 
                 {/*
@@ -119,17 +119,17 @@ export function ListingsApp({
                  */}
                 {putBack > 0 && (
                   <p className="mt-2 rounded-form border border-caution/50 bg-caution-tint px-2.5 py-1.5 text-[12.5px] leading-snug text-caution">
-                    Put back {putBack} time{putBack === 1 ? "" : "s"}.{" "}
+                    {tr("Put back")} {putBack} {tr("time")}{putBack === 1 ? "" : "s"}.{" "}
                     {capped
-                      ? "It will be heard next time; the list has run out of patience."
-                      : `Their offer is ${putBack * 4}% lower for it.`}
+                      ? tr("It will be heard next time; the list has run out of patience.")
+                      : tr("Their offer is {v0}% lower for it.", { v0: putBack * 4 })}
                   </p>
                 )}
 
                 {c.counsel ? (
                   <p className="mt-2.5">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-good-tint px-2.5 py-1 text-[12px] text-good">
-                      {counselOf(c.counselTier).label} briefed
+                      {trx(counselOf(c.counselTier).label)} {tr("briefed")}
                     </span>
                   </p>
                 ) : (
@@ -162,12 +162,12 @@ export function ListingsApp({
                               }
                               className="btn btn-secondary"
                             >
-                              {tier.label} · {money(fee)}
+                              {trx(tier.label)} · {money(fee)}
                             </SpendButton>
                             <span className="text-[12px] text-ink-faint">
                               {tooDear
-                                ? `Costs ${money(fee)} and you have ${money(state.r.cash)}.`
-                                : `+${Math.round(tier.odds * 100)} on the odds, and their costs fall to ${Math.round(tier.relief * 100)}% if it still goes against you.`}
+                                ? tr("Costs {v0} and you have {v1}.", { v0: money(fee), v1: money(state.r.cash) })
+                                : tr("+{v0} on the odds, and their costs fall to {v1}% if it still goes against you.", { v0: Math.round(tier.odds * 100), v1: Math.round(tier.relief * 100) })}
                             </span>
                           </div>
                         );
@@ -183,8 +183,8 @@ export function ListingsApp({
 
       <p className="px-4 py-4 text-center text-[12.5px] leading-relaxed text-ink-faint">
         {hasClerk(p)
-          ? "About one hearing in fifteen still moves. That is the list, not you."
-          : `About ${Math.round(relistChance(p, CASE_BY_ID.get("employment")!) * 100)}% of hearings move. A practice clerk takes that to a third of what it is.`}
+          ? tr("About one hearing in fifteen still moves. That is the list, not you.")
+          : tr("About {v0}% of hearings move. A practice clerk takes that to a third of what it is.", { v0: Math.round(relistChance(p, CASE_BY_ID.get("employment")!) * 100) })}
       </p>
     </div>
   );

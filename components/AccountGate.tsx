@@ -13,6 +13,7 @@ import {
 } from "@/lib/game/account";
 import { BrandLockup } from "./BrandLockup";
 import { InstallHint } from "./onboarding/InstallHint";
+import { HowItWorks } from "./onboarding/HowItWorks";
 import { MoveProgress } from "./MoveProgress";
 
 /**
@@ -127,6 +128,8 @@ export function AccountGate({
 
         {/* Before the account, on purpose: an iPhone player who installs
             the game first never has progress stranded in Safari. */}
+        <HowItWorks className="mt-5" />
+
         <InstallHint className="mt-5" />
 
         <div className="mt-6 rounded-lg border border-rule bg-card p-5">

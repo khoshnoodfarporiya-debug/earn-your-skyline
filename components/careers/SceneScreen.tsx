@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { kitchen } from "@/lib/game/careers/chef";
 import { cityOf } from "@/lib/game/careers/kitchen";
@@ -51,19 +52,19 @@ export function SceneScreen({ state }: { state: RunState }) {
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 id="city-h" className="text-sm font-semibold text-ink">
-            {city.name} in {season.label.toLowerCase()}
+            {city.name} {tr("in")} {season.label.toLowerCase()}
           </h2>
           <p className="text-xs text-ink-faint">
-            {ordinal(rank.rank)} of {rank.of} restaurants here
+            {ordinal(rank.rank)} {tr("of")} {rank.of} {tr("restaurants here")}
           </p>
         </div>
-        <p className="mt-1 text-xs text-ink-faint">{season.note}</p>
+        <p className="mt-1 text-xs text-ink-faint">{trx(season.note)}</p>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4">
-          <Figure label="Rent here" value={pct(city.rent)} />
-          <Figure label="Spend a head" value={pct(city.spend)} />
-          <Figure label="Looking for a table" value={pct(city.demand)} />
+          <Figure label={tr("Rent here")} value={pct(city.rent)} />
+          <Figure label={tr("Spend a head")} value={pct(city.spend)} />
+          <Figure label={tr("Looking for a table")} value={pct(city.demand)} />
           <Figure
-            label="Produce keeps"
+            label={tr("Produce keeps")}
             value={
               city.shelfLife === 0
                 ? "as normal"
@@ -86,9 +87,9 @@ export function SceneScreen({ state }: { state: RunState }) {
                         : "text-ink-faint"
                   }
                 >
-                  {driver.label}
+                  {trx(driver.label)}
                 </span>{" "}
-                <span className="text-ink-faint">{driver.note}</span>
+                <span className="text-ink-faint">{trx(driver.note)}</span>
               </li>
             ))}
           </ul>
@@ -101,12 +102,10 @@ export function SceneScreen({ state }: { state: RunState }) {
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="who-h" className="text-sm font-semibold text-ink">
-          Who is in the room
+          {tr("Who is in the room")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Eight kinds of people, and the thing that separates them is which part
-          of your standing they weigh. A kitchen built to please one of them is
-          visibly not built to please another.
+          {tr("Eight kinds of people, and the thing that separates them is which part of your standing they weigh. A kitchen built to please one of them is visibly not built to please another.")}
         </p>
         <ul className="mt-3 space-y-2">
           {scene.mix.map((share) => {
@@ -118,10 +117,10 @@ export function SceneScreen({ state }: { state: RunState }) {
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-medium text-ink">
-                    {share.segment.label}
+                    {trx(share.segment.label)}
                   </span>
                   <span className="text-ink-faint">
-                    {Math.round(share.share * 100)}% of the room · they rate you{" "}
+                    {Math.round(share.share * 100)}{tr("% of the room · they rate you")}{" "}
                     <span
                       className={
                         share.appeal >= 60
@@ -143,19 +142,18 @@ export function SceneScreen({ state }: { state: RunState }) {
                     }}
                   />
                 </span>
-                <p className="mt-1 text-ink-faint">{share.segment.blurb}</p>
+                <p className="mt-1 text-ink-faint">{trx(share.segment.blurb)}</p>
                 <p className="mt-1 text-ink-soft">
-                  Judged on {topWant(share.segment).toLowerCase()}. Pays about{" "}
-                  {Math.round(share.segment.spend * 100)}% of the room&rsquo;s
-                  ordinary spend.
+                  {tr("Judged on")} {topWant(share.segment).toLowerCase()}{tr(". Pays about")}{" "}
+                  {Math.round(share.segment.spend * 100)}{tr("% of the room’s ordinary spend.")}
                 </p>
                 <p className="mt-1 text-ink-faint">
                   {whySegment(share, k, state.week)}
                 </p>
                 {dish && (
                   <p className="mt-1 text-ink-faint">
-                    On your menu they come for the {dish.name.toLowerCase()} —{" "}
-                    {dish.why}.
+                    {tr("On your menu they come for the")} {dish.name.toLowerCase()} —{" "}
+                    {trx(dish.why)}.
                   </p>
                 )}
               </li>
@@ -170,11 +168,10 @@ export function SceneScreen({ state }: { state: RunState }) {
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="rivals-h" className="text-sm font-semibold text-ink">
-          The other kitchens
+          {tr("The other kitchens")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Three of them, and no more. Two hundred invisible restaurants would be
-          a number you cannot argue with; three named ones are a decision.
+          {tr("Three of them, and no more. Two hundred invisible restaurants would be a number you cannot argue with; three named ones are a decision.")}
         </p>
         <ul className="mt-3 space-y-2">
           {rivals.map((rival) => (
@@ -192,18 +189,18 @@ export function SceneScreen({ state }: { state: RunState }) {
               <p className="mt-1 text-ink-faint">{rival.concept}.</p>
               <p className="mt-1 text-ink-soft">
                 <span className="text-good">
-                  Strong on {STANDING_BY_ID.get(rival.strength)?.label.toLowerCase()}
+                  {tr("Strong on")} {STANDING_BY_ID.get(rival.strength)?.label.toLowerCase()}
                 </span>
                 {" · "}
                 <span className="text-alarm">
-                  weak on {STANDING_BY_ID.get(rival.weakness)?.label.toLowerCase()}
+                  {tr("weak on")} {STANDING_BY_ID.get(rival.weakness)?.label.toLowerCase()}
                 </span>
               </p>
               <p className="mt-1 text-ink-faint">
-                After: {rival.targets.join(", ")}.
+                {tr("After:")} {rival.targets.join(", ")}.
               </p>
               <p className="mt-1 text-ink">
-                {STRATEGY_BY_ID.get(rival.strategy)?.note}
+                {trx(STRATEGY_BY_ID.get(rival.strategy)?.note)}
               </p>
               <p className="mt-1 text-ink-faint">
                 {openingAgainst(rival, k, state.r.reputation)}
@@ -219,12 +216,10 @@ export function SceneScreen({ state }: { state: RunState }) {
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="critics-h" className="text-sm font-semibold text-ink">
-          Who writes about restaurants here
+          {tr("Who writes about restaurants here")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          None of them will tell you what they want. What is printed here is
-          what everybody in the trade already knows about them — which is not
-          the same as knowing which night they are coming.
+          {tr("None of them will tell you what they want. What is printed here is what everybody in the trade already knows about them — which is not the same as knowing which night they are coming.")}
         </p>
         <ul className="mt-3 space-y-2">
           {CRITICS.map((critic) => (
@@ -236,7 +231,7 @@ export function SceneScreen({ state }: { state: RunState }) {
                 <span className="font-medium text-ink">{critic.name}</span>
                 <span className="text-ink-faint">{critic.outlet}</span>
               </div>
-              <p className="mt-0.5 text-ink-faint">{critic.blurb}</p>
+              <p className="mt-0.5 text-ink-faint">{trx(critic.blurb)}</p>
             </li>
           ))}
         </ul>

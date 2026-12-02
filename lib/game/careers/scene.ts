@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { DemandDriver, KitchenState } from "./kitchen";
 import { cityOf } from "./kitchen";
 import { dinerMix, seasonOf, type SegmentShare } from "./diners";
@@ -63,7 +64,7 @@ export function sceneFor(
         top.appeal >= 58
           ? `${Math.round(top.share * 100)}% of the room, and this restaurant is built for them.`
           : top.appeal <= 40
-            ? `${Math.round(top.share * 100)}% of the room, and they are not getting what they came for.`
+            ? tr("{pct}% of the room, and they are not getting what they came for.", { pct: Math.round(top.share * 100) })
             : `${Math.round(top.share * 100)}% of the room.`,
     });
   }
@@ -73,19 +74,19 @@ export function sceneFor(
     const worst = Object.entries(pressure).sort((a, b) => b[1] - a[1])[0];
     const seg = mix.find((x) => x.segment.id === worst[0]);
     drivers.push({
-      label: "The other kitchens",
+      label: tr("The other kitchens"),
       effect: "down",
       note: seg
-        ? `${seg.segment.label} are being taken off you — about ${Math.round(worst[1] * 100)}% of them are eating somewhere else.`
+        ? tr("{who} are being taken off you — about {pct}% of them are eating somewhere else.", { who: tr(seg.segment.label), pct: Math.round(worst[1] * 100) })
         : "The city's other restaurants are taking covers off you.",
     });
   }
 
   if (interest > 1.02) {
     drivers.push({
-      label: "What you posted",
+      label: tr("What you posted"),
       effect: "up",
-      note: `People are coming because of something you said — ${Math.round((interest - 1) * 100)}% more of them. It fades.`,
+      note: tr("People are coming because of something you said — {v0}% more of them. It fades.", { v0: Math.round((interest - 1) * 100) }),
     });
   }
 
@@ -102,7 +103,7 @@ export function sceneFor(
 
   if (cityOf(k).shelfLife !== 0) {
     drivers.push({
-      label: `${cityOf(k).name} produce`,
+      label: tr("{name} produce", { name: cityOf(k).name }),
       effect: cityOf(k).shelfLife > 0 ? "up" : "down",
       note:
         cityOf(k).shelfLife > 0

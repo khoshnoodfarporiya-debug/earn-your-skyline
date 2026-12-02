@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { Avatar } from "../ui/Avatar";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
@@ -30,13 +31,11 @@ export function PeoplePanel({ state }: { state: RunState }) {
   if (people.length === 0) {
     return (
       <Panel
-        title="People"
-        note="Nobody yet. The people in a career arrive with the career."
+        title={tr("People")}
+        note={tr("Nobody yet. The people in a career arrive with the career.")}
       >
         <p className="text-[14px] text-ink-soft">
-          The people you trained under, the ones across the table from you and
-          the ones who will work for you appear as the run gives them a reason
-          to.
+          {tr("The people you trained under, the ones across the table from you and the ones who will work for you appear as the run gives them a reason to.")}
         </p>
       </Panel>
     );
@@ -48,9 +47,9 @@ export function PeoplePanel({ state }: { state: RunState }) {
 
   return (
     <Panel
-      title="People"
+      title={tr("People")}
       aside={`${people.filter((p) => p.status === "active").length} of ${people.length} on good terms`}
-      note="They remember what you decided. What they remember changes what they offer you later."
+      note={tr("They remember what you decided. What they remember changes what they offer you later.")}
       flush
     >
       <ul className="divide-y divide-rule-soft">
@@ -116,15 +115,15 @@ function PersonCard({
           <span className="flex flex-wrap items-baseline gap-x-2">
             <span className="t-card text-ink">{def.name}</span>
             <span className="num text-[11.5px] text-ink-faint">
-              {def.title}
+              {trx(def.title)}
             </span>
           </span>
           <span className={`num block text-[12px] ${tone}`}>
             {standing}
             {person.status === "gone"
-              ? " · no longer in your life"
+              ? tr(" · no longer in your life")
               : silence > 20
-                ? ` · not spoken in ${silence} weeks`
+                ? tr(" · not spoken in {silence} weeks", { silence: silence })
                 : person.recent[0]
                   ? ` · ${person.recent[0].text}`
                   : ""}
@@ -171,14 +170,14 @@ function PersonCard({
           </ul>
 
           <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-form bg-rule-soft">
-            <Stat label="Warmth" value={person.warmth} signed />
-            <Stat label="Trust" value={person.trust} />
-            <Stat label="Respect" value={person.respect} />
+            <Stat label={tr("Warmth")} value={person.warmth} signed />
+            <Stat label={tr("Trust")} value={person.trust} />
+            <Stat label={tr("Respect")} value={person.respect} />
           </dl>
 
           {person.recent.length > 0 && (
             <>
-              <p className="t-label mt-3.5 text-ink-faint">Between you</p>
+              <p className="t-label mt-3.5 text-ink-faint">{tr("Between you")}</p>
               <ul className="mt-1.5 space-y-1">
                 {person.recent.map((r, i) => (
                   <li
@@ -186,7 +185,7 @@ function PersonCard({
                     className="flex gap-2 text-[13px] leading-snug text-ink-soft"
                   >
                     <span className="num shrink-0 text-[11.5px] text-ink-faint">
-                      wk {r.week}
+                      {tr("wk")} {r.week}
                     </span>
                     <span
                       className={
@@ -197,7 +196,7 @@ function PersonCard({
                             : undefined
                       }
                     >
-                      {r.text}
+                      {trx(r.text)}
                     </span>
                   </li>
                 ))}

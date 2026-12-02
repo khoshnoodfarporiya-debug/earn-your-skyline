@@ -8,6 +8,7 @@ import {
   saveTheme,
   type ThemeChoice,
 } from "@/lib/ui/theme";
+import { musicOn, setMusic, setSound, soundOn } from "@/lib/ui/sound";
 
 /** A cog: the usual sign for settings. */
 function CogIcon() {
@@ -40,9 +41,13 @@ export function Settings({ className = "" }: { className?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeChoice>("dark");
+  const [sfx, setSfx] = useState(true);
+  const [music, setMusicState] = useState(false);
   useEffect(() => {
     if (!open) return;
     setTheme(loadTheme());
+    setSfx(soundOn());
+    setMusicState(musicOn());
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [open]);
 
@@ -95,6 +100,35 @@ export function Settings({ className = "" }: { className?: string }) {
                       {t({ system: "System", light: "Light", dark: "Dark" }[c])}
                     </button>
                   ))}
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend className="t-label text-ink-faint">{t("Sound")}</legend>
+                <p className="mt-1 text-[13px] text-ink-soft">{t("Short sounds when a week ends, money moves or a message arrives, and calm music behind the game.")}</p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={sfx}
+                    onClick={() => {
+                      setSfx(!sfx);
+                      setSound(!sfx);
+                    }}
+                    className={`choice ${sfx ? "is-on" : ""}`}
+                  >
+                    {t("Sound effects")}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={music}
+                    onClick={() => {
+                      setMusicState(!music);
+                      setMusic(!music);
+                    }}
+                    className={`choice ${music ? "is-on" : ""}`}
+                  >
+                    {t("Music")}
+                  </button>
                 </div>
               </fieldset>
 

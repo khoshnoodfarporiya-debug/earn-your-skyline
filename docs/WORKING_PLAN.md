@@ -628,9 +628,21 @@ screen at a time:
        now"** (branch `feature/full-tutorial`).
      - [x] **French, first session** (branch `feature/french`): see
        [TRANSLATION.md](TRANSLATION.md). About 700 entries.
-     - [ ] **French, the rest:** the Chef's and the Physician's stories
-       (events, messages, news), the Work screens' detail panels, joined text
-       with numbers. A French speaker to read `fr.ts` over.
+     - [x] **French, the rest** (beta.18, branch `feature/purpose-and-french`):
+       the two open careers' own text, about 3,500 entries in
+       `fr-game.ts` and `fr-more.ts`. Left: about 30 joined sentences with
+       numbers, and the five locked careers.
+   - **The beta.18 batch** (owner, 30 Nov 2026, second round of testers'
+     feedback: French incomplete, the game "misses being alive", the
+     purpose unclear, prompts for the Physician and the Chef):
+     - [x] What the game is, on the front door (`HowItWorks`).
+     - [x] French for the two open careers.
+     - [x] Image prompts for every missing Physician and Chef picture
+       (VISUALS.md, Batches 6–10).
+     - [x] Sound (the owner's first pick from the "more alive" ideas):
+       `lib/ui/sound.ts`, toggles in Settings.
+     - [ ] Next "more alive" ideas: animated moments, weekly goals, a
+       mentor line after each week, the VISUALS pictures wired in.
      - [x] **Visuals, part one** (branch `feature/visuals`): a picture in
        every tour stop from existing art (`lib/ui/tourArt.ts`); prompts for
        Life (Batch 4: the first flat and seven life moments) and faces for

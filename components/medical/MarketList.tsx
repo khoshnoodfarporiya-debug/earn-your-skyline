@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useMemo, useState } from "react";
 import type { CityId, MedicalState } from "@/lib/game/medical/types";
 import { cityOf, populationCeiling } from "@/lib/game/medical/cities";
@@ -92,37 +93,37 @@ export function MarketList({
           id="market-list-title"
           className="sign text-[11.5px] text-ink-faint"
         >
-          All markets
+          {tr("All markets")}
         </h3>
         <p className="num text-[12px] text-ink-faint">
-          {rows.length} of {networkNodes(m).length}
+          {rows.length} {tr("of")} {networkNodes(m).length}
         </p>
       </div>
 
       {/* ------------------------------------------------------------ filters */}
       <div className="flex flex-wrap items-center gap-2 border-b border-rule-soft px-4 py-2.5">
         <label className="min-w-0 flex-1">
-          <span className="sr-only">Search markets by city or country</span>
+          <span className="sr-only">{tr("Search markets by city or country")}</span>
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search city or country"
+            placeholder={tr("Search city or country")}
             className="w-full min-w-0 rounded-form border border-rule bg-paper px-2.5 py-1.5 text-[13.5px] text-ink placeholder:text-ink-faint focus-visible:border-clinical focus-visible:outline-none"
           />
         </label>
 
         <label className="flex items-center gap-1.5 text-[12.5px] text-ink-soft">
-          <span className="sr-only sm:not-sr-only">Sort by</span>
+          <span className="sr-only sm:not-sr-only">{tr("Sort by")}</span>
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            aria-label="Sort markets by"
+            aria-label={tr("Sort markets by")}
             className="rounded-form border border-rule bg-paper px-2 py-1.5 text-[13px] text-ink focus-visible:border-clinical focus-visible:outline-none"
           >
             {SORTS.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.label}
+                {trx(s.label)}
               </option>
             ))}
           </select>
@@ -134,13 +135,13 @@ export function MarketList({
           aria-pressed={minesOnly}
           className={`choice ${minesOnly ? "is-on" : ""}`}
         >
-          Mine only
+          {tr("Mine only")}
         </button>
       </div>
 
       {rows.length === 0 ? (
         <p className="px-4 py-6 text-[14px] text-ink-soft">
-          No market matches that search.
+          {tr("No market matches that search.")}
         </p>
       ) : (
         <ul className="divide-y divide-rule-soft">
@@ -184,21 +185,21 @@ export function MarketList({
                       </span>
                       {n.isHome && (
                         <span className="sign text-[11px] text-clinical">
-                          you are here
+                          {tr("you are here")}
                         </span>
                       )}
                       {n.outbreak && (
                         <span className="sign text-[11px] text-alarm">
-                          outbreak
+                          {tr("outbreak")}
                         </span>
                       )}
                     </span>
                     <span className="num mt-0.5 block text-[12px] text-ink-soft">
                       {n.state === "operating"
-                        ? `${n.sites} site${n.sites === 1 ? "" : "s"} · ${n.panel.toLocaleString("en-US")} patients · ${slotsIn(m, n.id)} slots`
+                        ? tr("{sites} site{v1} · {v2} patients · {v3} slots", { sites: n.sites, v1: n.sites === 1 ? "" : "s", v2: n.panel.toLocaleString("en-US"), v3: slotsIn(m, n.id) })
                         : n.state === "licensed"
-                          ? "Licensed · nothing built"
-                          : `Licence ${money(c.entryCost)}`}
+                          ? tr("Licensed · nothing built")
+                          : tr("Licence {v0}", { v0: money(c.entryCost) })}
                     </span>
                   </span>
 
@@ -207,7 +208,7 @@ export function MarketList({
                       summary above already carries the essentials. */}
                   <span className="num hidden shrink-0 gap-4 text-right text-[12px] sm:flex">
                     <span className="w-14">
-                      <span className="block text-ink-faint">fees</span>
+                      <span className="block text-ink-faint">{tr("fees")}</span>
                       <span
                         className={
                           c.feeIndex >= 1.3 ? "text-good" : "text-ink-soft"
@@ -217,7 +218,7 @@ export function MarketList({
                       </span>
                     </span>
                     <span className="w-14">
-                      <span className="block text-ink-faint">costs</span>
+                      <span className="block text-ink-faint">{tr("costs")}</span>
                       <span
                         className={
                           c.costIndex >= 1.3 ? "text-alarm" : "text-ink-soft"
@@ -228,7 +229,7 @@ export function MarketList({
                     </span>
                     <span className="w-16">
                       <span className="block text-ink-faint">
-                        {n.state === "operating" ? "ceiling" : "room to grow"}
+                        {n.state === "operating" ? "ceiling" : tr("room to grow")}
                       </span>
                       <span className="text-ink-soft">
                         {Math.round(
@@ -247,7 +248,7 @@ export function MarketList({
                   disabled={compareFull}
                   title={
                     compareFull
-                      ? "Three markets is the comparison's width"
+                      ? tr("Three markets is the comparison's width")
                       : undefined
                   }
                   className={`choice my-2 mr-3 shrink-0 self-center ${inCompare ? "is-on" : ""}`}

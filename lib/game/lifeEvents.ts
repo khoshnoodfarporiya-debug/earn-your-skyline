@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "./types";
 import type { LifeReply, LifeState } from "./life";
 import { makeRng } from "./rng";
@@ -78,14 +79,14 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
     out.push({
       key: `setup${w}`,
       from: "friend",
-      body: `There's someone I think you'd like. ${name}. Funny, kind, and has heard far too much about you. Drinks on Thursday?`,
+      body: tr("There's someone I think you'd like. {name}. Funny, kind, and has heard far too much about you. Drinks on Thursday?", { name: name }),
       choices: [
         {
-          label: `Go and meet ${name}`,
-          reply: "Fine. Thursday. If this is a disaster I'm blaming you.",
+          label: tr("Go and meet {name}", { name: name }),
+          reply: tr("Fine. Thursday. If this is a disaster I'm blaming you."),
           effect: { join: name, closeness: 4, burnout: -2 },
         },
-        { label: "Not now", reply: "Not now. Work is everything at the moment.", effect: { closeness: -2 } },
+        { label: tr("Not now"), reply: tr("Not now. Work is everything at the moment."), effect: { closeness: -2 } },
       ],
     });
   }
@@ -98,10 +99,10 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
       out.push({
         key: "movein",
         from: "partner",
-        body: "I've been thinking. Half my things are at yours anyway. Should we just live together?",
+        body: tr("I've been thinking. Half my things are at yours anyway. Should we just live together?"),
         choices: [
-          { label: "Yes, move in", reply: "Yes. Bring the plant. Not the other plant.", effect: { closeness: 12, stage: "together", burnout: -2 } },
-          { label: "Not yet", reply: "I want to. Just not yet.", effect: { closeness: -8 } },
+          { label: tr("Yes, move in"), reply: tr("Yes. Bring the plant. Not the other plant."), effect: { closeness: 12, stage: "together", burnout: -2 } },
+          { label: tr("Not yet"), reply: tr("I want to. Just not yet."), effect: { closeness: -8 } },
         ],
       });
     }
@@ -109,19 +110,19 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
       out.push({
         key: "propose",
         from: "partner",
-        body: "I'm asking properly, so read this twice. Will you marry me?",
+        body: tr("I'm asking properly, so read this twice. Will you marry me?"),
         choices: [
           {
-            label: "Yes, a small wedding",
-            reply: "Yes. Small, close, and the good wine.",
-            effect: { closeness: 15, stage: "married", cash: -12_000, name: 2, why: "You got married." },
+            label: tr("Yes, a small wedding"),
+            reply: tr("Yes. Small, close, and the good wine."),
+            effect: { closeness: 15, stage: "married", cash: -12_000, name: 2, why: tr("You got married.") },
           },
           {
-            label: "Yes, a big one",
-            reply: "Yes. Everyone. A band. Possibly a swan.",
-            effect: { closeness: 15, stage: "married", cash: -45_000, name: 6, why: "Your wedding was the talk of the city." },
+            label: tr("Yes, a big one"),
+            reply: tr("Yes. Everyone. A band. Possibly a swan."),
+            effect: { closeness: 15, stage: "married", cash: -45_000, name: 6, why: tr("Your wedding was the talk of the city.") },
           },
-          { label: "Not yet", reply: "I love you. I'm not ready to say yes yet.", effect: { closeness: -15 } },
+          { label: tr("Not yet"), reply: tr("I love you. I'm not ready to say yes yet."), effect: { closeness: -15 } },
         ],
       });
     }
@@ -142,14 +143,14 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
         from: "world",
         sender: who.name,
         tag: "Invitation",
-        body: `${who.name}, ${who.what}, would be glad of your company at ${who.where}. Your name came up.`,
+        body: tr("{name}, {what}, would be glad of your company at {where}. Your name came up.", { name: who.name, what: who.what, where: who.where }),
         choices: [
           {
-            label: "Go",
-            reply: "Accepted. Something to wear, and something to say.",
-            effect: { name: 3, burnout: 2, meet: who.name, why: `You were seen with ${who.name}.` },
+            label: tr("Go"),
+            reply: tr("Accepted. Something to wear, and something to say."),
+            effect: { name: 3, burnout: 2, meet: who.name, why: tr("You were seen with {name}.", { name: who.name }) },
           },
-          { label: "Send your regrets", reply: "With thanks, and regrets. Another time.", effect: {} },
+          { label: tr("Send your regrets"), reply: tr("With thanks, and regrets. Another time."), effect: {} },
         ],
       });
     }
@@ -166,9 +167,9 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
           ? "A week away. Somewhere with a sea and no signal. Say yes before you think about it."
           : "A few of us are renting a place by the coast. There's a room with your name on it.",
       choices: [
-        { label: "Book a week away", reply: "Booked. Out of office is on. Do not call me.", effect: { cash: -3_500, burnout: -14, closeness: 10 } },
-        { label: "A long weekend", reply: "I can do a long weekend. Friday to Monday.", effect: { cash: -1_000, burnout: -6, closeness: 5 } },
-        { label: "Can't get away", reply: "I can't. Not now. Send pictures.", effect: { closeness: -5 } },
+        { label: tr("Book a week away"), reply: tr("Booked. Out of office is on. Do not call me."), effect: { cash: -3_500, burnout: -14, closeness: 10 } },
+        { label: tr("A long weekend"), reply: tr("I can do a long weekend. Friday to Monday."), effect: { cash: -1_000, burnout: -6, closeness: 5 } },
+        { label: tr("Can't get away"), reply: tr("I can't. Not now. Send pictures."), effect: { closeness: -5 } },
       ],
     });
   }
@@ -182,11 +183,11 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
       out.push({
         key: `party${w}`,
         from: "friend",
-        body: `Your ${home.label.toLowerCase()} is the obvious venue and you know it. Party?`,
+        body: tr("Your {v0} is the obvious venue and you know it. Party?", { v0: home.label.toLowerCase() }),
         choices: [
-          { label: "Throw a party", reply: "Saturday. Tell everyone. Tell nobody about the pool.", effect: { cash: -6_000, name: 4, closeness: 8, burnout: 2, why: "Everyone is talking about your party." } },
-          { label: "A small dinner", reply: "Dinner for six. Bring wine.", effect: { cash: -800, closeness: 4 } },
-          { label: "Not this year", reply: "Not this year. I need the quiet.", effect: { closeness: -3 } },
+          { label: tr("Throw a party"), reply: tr("Saturday. Tell everyone. Tell nobody about the pool."), effect: { cash: -6_000, name: 4, closeness: 8, burnout: 2, why: tr("Everyone is talking about your party.") } },
+          { label: tr("A small dinner"), reply: tr("Dinner for six. Bring wine."), effect: { cash: -800, closeness: 4 } },
+          { label: tr("Not this year"), reply: tr("Not this year. I need the quiet."), effect: { closeness: -3 } },
         ],
       });
     }
@@ -198,10 +199,10 @@ export function lifeEventsFor(s: RunState, life: LifeState): LifeNote[] {
           from: "world",
           sender: "The police",
           tag: "Your home",
-          body: "Someone got into your home while you were at work. The television, a laptop and your nerves. A report number is on its way.",
+          body: tr("Someone got into your home while you were at work. The television, a laptop and your nerves. A report number is on its way."),
           choices: [
-            { label: "Claim on the insurance", reply: "Claim filed. The excess stings.", effect: { cash: -1_500, burnout: 3 } },
-            { label: "Claim, and fit better locks", reply: "Claim filed, locks changed, alarm fitted. Sleeping a little better.", effect: { cash: -4_000, burnout: 1 } },
+            { label: tr("Claim on the insurance"), reply: tr("Claim filed. The excess stings."), effect: { cash: -1_500, burnout: 3 } },
+            { label: tr("Claim, and fit better locks"), reply: tr("Claim filed, locks changed, alarm fitted. Sleeping a little better."), effect: { cash: -4_000, burnout: 1 } },
           ],
         });
       }

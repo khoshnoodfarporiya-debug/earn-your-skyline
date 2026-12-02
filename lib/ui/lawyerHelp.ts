@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { money } from "../game/format";
 import {
@@ -63,10 +64,10 @@ export function lawyerAlerts(state: RunState): Alert[] {
       out.push({
         id: `hearing:unready:${c.id}`,
         severity: away <= 1 ? "critical" : "warning",
-        title: `${k.label} is ${Math.round(ready * 100)}% prepared`,
-        detail: `Heard ${away <= 0 ? "this week" : `in ${away} week${away === 1 ? "" : "s"}`}, and ${Math.round(hoursNeededFor(p, k) - c.hoursDone)} hours short. Arriving without the hours is close to conceding — and losing costs you their costs as well as your own.`,
+        title: tr("{label} is {v1}% prepared", { label: k.label, v1: Math.round(ready * 100) }),
+        detail: tr("Heard {v0}, and {v1} hours short. Arriving without the hours is close to conceding — and losing costs you their costs as well as your own.", { v0: away <= 0 ? "this week" : `in ${away} week${away === 1 ? "" : "s"}`, v1: Math.round(hoursNeededFor(p, k) - c.hoursDone) }),
         destination: "casework",
-        actionLabel: "See the file",
+        actionLabel: tr("See the file"),
       });
       continue;
     }
@@ -81,10 +82,10 @@ export function lawyerAlerts(state: RunState): Alert[] {
       out.push({
         id: `hearing:odds:${c.id}`,
         severity: "warning",
-        title: `${k.label} is ${Math.round(odds * 100)}% as it stands`,
-        detail: `Heard ${away <= 0 ? "this week" : `in ${away} week${away === 1 ? "" : "s"}`}. Settling pays ${money(settlementFor(c, p, state.r.skill))} today and avoids their costs entirely; the door pays everything or nothing.`,
+        title: tr("{label} is {v1}% as it stands", { label: k.label, v1: Math.round(odds * 100) }),
+        detail: tr("Heard {v0}. Settling pays {v1} today and avoids their costs entirely; the door pays everything or nothing.", { v0: away <= 0 ? "this week" : `in ${away} week${away === 1 ? "" : "s"}`, v1: money(settlementFor(c, p, state.r.skill)) }),
         destination: "casework",
-        actionLabel: "Settle or run it",
+        actionLabel: tr("Settle or run it"),
       });
     }
   }
@@ -101,9 +102,9 @@ export function lawyerAlerts(state: RunState): Alert[] {
           ? "A hearing has been put back"
           : `${putBack.length} hearings have been put back`,
       detail:
-        "Every adjournment is more weeks of chambers rent against the same fee, and a lower offer from the other side. A practice clerk keeps most of your dates where the court put them.",
+        tr("Every adjournment is more weeks of chambers rent against the same fee, and a lower offer from the other side. A practice clerk keeps most of your dates where the court put them."),
       destination: "firm",
-      actionLabel: "Look at the firm",
+      actionLabel: tr("Look at the firm"),
     });
   }
 
@@ -112,19 +113,19 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "cash:negative",
       severity: "critical",
-      title: "Overdrawn",
-      detail: `${money(state.r.cash)} in the client account. Far enough under and the practice goes into administration — a setback you trade your way out of, not an ending, and an expensive one.`,
+      title: tr("Overdrawn"),
+      detail: tr("{v0} in the client account. Far enough under and the practice goes into administration — a setback you trade your way out of, not an ending, and an expensive one.", { v0: money(state.r.cash) }),
       destination: "ledger",
-      actionLabel: "Open the books",
+      actionLabel: tr("Open the books"),
     });
   } else if (weekly > 0 && state.r.cash < weekly * 3) {
     out.push({
       id: "cash:thin",
       severity: "warning",
-      title: "Under three weeks of cover",
-      detail: `${money(state.r.cash)} against ${money(weekly)} a week that falls due whether or not anything settles. In this career the next fee is usually further away than three weeks.`,
+      title: tr("Under three weeks of cover"),
+      detail: tr("{v0} against {v1} a week that falls due whether or not anything settles. In this career the next fee is usually further away than three weeks.", { v0: money(state.r.cash), v1: money(weekly) }),
       destination: "ledger",
-      actionLabel: "Open the books",
+      actionLabel: tr("Open the books"),
     });
   }
 
@@ -140,10 +141,10 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "bills:owed",
       severity: "warning",
-      title: `${money(owed)} owed to you, and none of it is money`,
-      detail: `The next lands week ${soonest?.dueWeek ?? state.week}. A factor will buy the wait off you today at a discount — which is worse arithmetic and better solvency.`,
+      title: tr("{v0} owed to you, and none of it is money", { v0: money(owed) }),
+      detail: tr("The next lands week {v0}. A factor will buy the wait off you today at a discount — which is worse arithmetic and better solvency.", { v0: soonest?.dueWeek ?? state.week }),
       destination: "ledger",
-      actionLabel: "Sell a judgment",
+      actionLabel: tr("Sell a judgment"),
     });
   }
 
@@ -155,10 +156,10 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "hours:short",
       severity: "warning",
-      title: "More work on the books than hours to do it",
-      detail: `${Math.round(owedHours)} hours outstanding against about ${Math.round(canFind)} a week if you spend the whole week on files. Somebody else's hours are the only other source.`,
+      title: tr("More work on the books than hours to do it"),
+      detail: tr("{v0} hours outstanding against about {v1} a week if you spend the whole week on files. Somebody else's hours are the only other source.", { v0: Math.round(owedHours), v1: Math.round(canFind) }),
       destination: "firm",
-      actionLabel: "Look at the firm",
+      actionLabel: tr("Look at the firm"),
     });
   }
 
@@ -166,11 +167,11 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "pipeline:empty",
       severity: "warning",
-      title: "Nothing on the books and nothing on the table",
+      title: tr("Nothing on the books and nothing on the table"),
       detail:
-        "Chambers rent is due either way. Pitching for work is the block that puts instructions in the door; standing is what decides how big they are.",
+        tr("Chambers rent is due either way. Pitching for work is the block that puts instructions in the door; standing is what decides how big they are."),
       destination: "instructions",
-      actionLabel: "See what is on the table",
+      actionLabel: tr("See what is on the table"),
     });
   }
 
@@ -182,10 +183,10 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "conflict:offered",
       severity: "warning",
-      title: "You are being asked to act against a former client",
-      detail: `${conflicted[0].client} wants you against ${conflicted[0].opponent}. You may take it. If you do, the regulator may read the file after judgment, and standing decides the size of everything you are sent afterwards.`,
+      title: tr("You are being asked to act against a former client"),
+      detail: tr("{client} wants you against {opponent}. You may take it. If you do, the regulator may read the file after judgment, and standing decides the size of everything you are sent afterwards.", { client: conflicted[0].client, opponent: conflicted[0].opponent }),
       destination: "instructions",
-      actionLabel: "Read the instruction",
+      actionLabel: tr("Read the instruction"),
     });
   }
 
@@ -200,9 +201,9 @@ export function lawyerAlerts(state: RunState): Alert[] {
           ? "An instruction goes cold next week"
           : `${cooling.length} instructions go cold next week`,
       detail:
-        "Nobody waits. What is on the table now is what this market and your standing currently produce.",
+        tr("Nobody waits. What is on the table now is what this market and your standing currently produce."),
       destination: "instructions",
-      actionLabel: "Take it or leave it",
+      actionLabel: tr("Take it or leave it"),
     });
   }
 
@@ -211,21 +212,21 @@ export function lawyerAlerts(state: RunState): Alert[] {
     out.push({
       id: "burnout:critical",
       severity: "critical",
-      title: "Burnout critical",
+      title: tr("Burnout critical"),
       detail:
-        "At 100 you are signed off — a setback you climb out of, not an ending. Rest is the only thing that brings it down, and a week of rest is a week of hours nobody put into a file.",
+        tr("At 100 you are signed off — a setback you climb out of, not an ending. Rest is the only thing that brings it down, and a week of rest is a week of hours nobody put into a file."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   } else if (state.r.burnout >= 68) {
     out.push({
       id: "burnout:high",
       severity: "warning",
-      title: "Burnout high",
+      title: tr("Burnout high"),
       detail:
-        "Above 80 your week is five blocks rather than six, which in this career is a fifth of the hours going into every file you are carrying.",
+        tr("Above 80 your week is five blocks rather than six, which in this career is a fifth of the hours going into every file you are carrying."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   }
 
@@ -247,29 +248,29 @@ export function lawyerStep(state: RunState, alloc: Record<string, number>): Step
   if (p.cases.length === 0 && p.offers.length === 0) {
     return {
       id: "law:pitch",
-      title: "Nobody has instructed you yet",
+      title: tr("Nobody has instructed you yet"),
       detail:
-        "A block spent pitching puts work on the table. Nothing else fills the pipeline in week one.",
+        tr("A block spent pitching puts work on the table. Nothing else fills the pipeline in week one."),
     };
   }
 
   if (p.cases.length === 0 && p.offers.length > 0) {
     return {
       id: "law:take",
-      title: "There is work on the table",
+      title: tr("There is work on the table"),
       detail:
-        "Read who is paying and when before you accept — that is a term of the instruction, not a surprise afterwards.",
+        tr("Read who is paying and when before you accept — that is a term of the instruction, not a surprise afterwards."),
       destination: "instructions",
-      actionLabel: "Open Instructions",
+      actionLabel: tr("Open Instructions"),
     };
   }
 
   if (hoursOutstanding(p) > 0 && (alloc.casework ?? 0) === 0) {
     return {
       id: "law:casework",
-      title: "Nobody is doing the work",
+      title: tr("Nobody is doing the work"),
       detail:
-        "Casework is the block that puts hours into files. A matter that reaches its date short of hours is close to conceding.",
+        tr("Casework is the block that puts hours into files. A matter that reaches its date short of hours is close to conceding."),
     };
   }
 
@@ -284,10 +285,10 @@ export function lawyerStep(state: RunState, alloc: Record<string, number>): Step
     if (k && odds < 0.6) {
       return {
         id: "law:settle",
-        title: `${k.label} is heard in ${Math.max(0, soon.dueWeek - week)} weeks`,
-        detail: `${Math.round(odds * 100)}% as it stands. Settling is certain money and no costs order; the door is the whole fee or nothing at all.`,
+        title: tr("{label} is heard in {v1} weeks", { label: k.label, v1: Math.max(0, soon.dueWeek - week) }),
+        detail: tr("{v0}% as it stands. Settling is certain money and no costs order; the door is the whole fee or nothing at all.", { v0: Math.round(odds * 100) }),
         destination: "casework",
-        actionLabel: "Open Casework",
+        actionLabel: tr("Open Casework"),
       };
     }
   }
@@ -296,11 +297,11 @@ export function lawyerStep(state: RunState, alloc: Record<string, number>): Step
   if (week >= 8 && p.staff.length === 0 && hoursOutstanding(p) > mine * 2) {
     return {
       id: "law:hire",
-      title: "Every hour in every file is your own",
+      title: tr("Every hour in every file is your own"),
       detail:
-        "Somebody else's hours are the only way the practice carries more than you can personally reach. The roll is on the phone.",
+        tr("Somebody else's hours are the only way the practice carries more than you can personally reach. The roll is on the phone."),
       destination: "firm",
-      actionLabel: "Open The firm",
+      actionLabel: tr("Open The firm"),
     };
   }
 
@@ -308,22 +309,22 @@ export function lawyerStep(state: RunState, alloc: Record<string, number>): Step
   if (billsOwed(p) > 0 && weekly > 0 && state.r.cash < weekly * 4) {
     return {
       id: "law:factor",
-      title: "You are owed money you cannot spend",
+      title: tr("You are owed money you cannot spend"),
       detail:
-        "A judgment is not a payment. Selling one raises cash today at a discount that gets worse the further off it is.",
+        tr("A judgment is not a payment. Selling one raises cash today at a discount that gets worse the further off it is."),
       destination: "ledger",
-      actionLabel: "Open The books",
+      actionLabel: tr("Open The books"),
     };
   }
 
   if (week >= 14 && workInProgress(p) > 0 && p.cases.length >= 3) {
     return {
       id: "law:wip",
-      title: `${money(workInProgress(p))} of work in progress`,
+      title: tr("{v0} of work in progress", { v0: money(workInProgress(p)) }),
       detail:
-        "Hours already spent on matters that have not paid. It is the number that kills firms, and it is not on the balance sheet as cash.",
+        tr("Hours already spent on matters that have not paid. It is the number that kills firms, and it is not on the balance sheet as cash."),
       destination: "ledger",
-      actionLabel: "Open The books",
+      actionLabel: tr("Open The books"),
     };
   }
 

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { MedicalState, PostEffect, SocialMetrics } from "./types";
 
 /**
@@ -106,50 +107,50 @@ export function identityOf(social: SocialMetrics): Identity {
 
   if (followers < 250 && trust <= 56) {
     return {
-      label: "Unknown",
-      blurb: "Nobody outside your waiting room knows who you are yet.",
+      label: tr("Unknown"),
+      blurb: tr("Nobody outside your waiting room knows who you are yet."),
     };
   }
   if (scrutiny >= 55 && followers > 2_000) {
     return {
-      label: "Controversial disruptor",
+      label: tr("Controversial disruptor"),
       blurb:
-        "Enormous reach, and a regulator who reads everything you publish.",
+        tr("Enormous reach, and a regulator who reads everything you publish."),
     };
   }
   if (trust >= 72 && followers >= 6_000) {
     return {
-      label: "Research authority",
-      blurb: "Cited by people who do not otherwise agree with each other.",
+      label: tr("Research authority"),
+      blurb: tr("Cited by people who do not otherwise agree with each other."),
     };
   }
   if (trust >= 68) {
     return {
-      label: "Trusted educator",
-      blurb: "Colleagues send patients to you on the strength of your writing.",
+      label: tr("Trusted educator"),
+      blurb: tr("Colleagues send patients to you on the strength of your writing."),
     };
   }
   if (followers >= 12_000 && trust < 48) {
     return {
-      label: "Luxury influencer",
-      blurb: "Very famous. Not, professionally speaking, taken seriously.",
+      label: tr("Luxury influencer"),
+      blurb: tr("Very famous. Not, professionally speaking, taken seriously."),
     };
   }
   if (followers >= 8_000 && sentiment >= 60) {
     return {
-      label: "Celebrity doctor",
-      blurb: "The public adores you. The profession is reserving judgement.",
+      label: tr("Celebrity doctor"),
+      blurb: tr("The public adores you. The profession is reserving judgement."),
     };
   }
   if (sentiment >= 58 && followers >= 1_500) {
     return {
-      label: "Healthcare entrepreneur",
-      blurb: "Known for building things rather than for publishing them.",
+      label: tr("Healthcare entrepreneur"),
+      blurb: tr("Known for building things rather than for publishing them."),
     };
   }
   return {
-    label: "Local name",
-    blurb: "Recognised in your own city, and not much beyond it.",
+    label: tr("Local name"),
+    blurb: tr("Recognised in your own city, and not much beyond it."),
   };
 }
 

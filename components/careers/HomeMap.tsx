@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import { getCareer } from "@/lib/game/careers";
@@ -51,7 +52,7 @@ export function HomeMap({ state }: { state: RunState }) {
           <h2 id="home-map-h" className="text-sm font-semibold text-ink">
             {home.name}, {home.country}
           </h2>
-          <p className="mt-1 text-xs text-ink-faint">{home.blurb}</p>
+          <p className="mt-1 text-xs text-ink-faint">{trx(home.blurb)}</p>
         </div>
 
         <div className="relative w-full" style={{ aspectRatio: "100 / 56" }}>
@@ -66,7 +67,7 @@ export function HomeMap({ state }: { state: RunState }) {
             preserveAspectRatio="none"
             className="absolute inset-0 h-full w-full"
             role="img"
-            aria-label={`Map of the world. You are in ${home.name}, ${home.country}. ${cities.length} places this trade is done.`}
+            aria-label={tr("Map of the world. You are in {name}, {country}. {length} places this trade is done.", { name: home.name, country: home.country, length: cities.length })}
           >
             {cities.map((c) => {
               const p = pointFor(c.position);
@@ -159,7 +160,7 @@ export function HomeMap({ state }: { state: RunState }) {
                     {c.name}
                   </span>
                   <span className="text-ink-faint">
-                    {isHome ? "Where you are" : c.country}
+                    {isHome ? tr("Where you are") : c.country}
                   </span>
                 </button>
               </li>
@@ -175,12 +176,12 @@ export function HomeMap({ state }: { state: RunState }) {
       >
         <h3 className="text-sm font-semibold text-ink">
           {shown.name}
-          {away ? " — not where you are" : ""}
+          {away ? tr(" — not where you are") : ""}
         </h3>
         <p className="mt-1 text-xs text-ink-faint">
           {away
-            ? "You did not start here, and there is no moving to it. This is what it would have been."
-            : "This is the market every week of this run is played against."}
+            ? tr("You did not start here, and there is no moving to it. This is what it would have been.")
+            : tr("This is the market every week of this run is played against.")}
         </p>
         <ul className="mt-3 space-y-1">
           {shown.effects.map((e) => (

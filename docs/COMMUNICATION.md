@@ -156,8 +156,14 @@ touched. Run the browser tests when you change a screen.
 
 ## 6. Where the work stands (29 Nov 2026)
 
-- **The beta.17 batch is under way** (see WORKING_PLAN.md, "The beta.17
-  batch"). Done so far: the practice week (branch `feature/practice-week`,
+- **The beta.18 batch is under way** (WORKING_PLAN.md, "The beta.18
+  batch"): the front door explains the game, French for both open careers,
+  prompts for their missing pictures (session-log entry "beta.18: purpose,
+  French, prompts"). Not released yet.
+- **`main` = v0.9.0-beta.17, released 30 Nov 2026** (PR 17, merge
+  commit `f99ff3a`; session-log entry "release 0.9.0-beta.17"). The first
+  release under rule 10 (one beta per batch). It brought the pieces below.
+- **The beta.17 batch** (see WORKING_PLAN.md, "The beta.17 batch"). Done so far: the practice week (branch `feature/practice-week`,
   session-log entry "a practice week"); Settings, with a light theme and
   the language system (branch `feature/settings`, session-log entry
   "settings: a light theme and languages"); your name and your people
@@ -2025,4 +2031,75 @@ Branch `feature/visuals`, the testers' third point: "not much visuals".
   make images; these are for the owner's ChatGPT runs.
 - **Not done:** the images themselves, and wiring them (both wait on the
   art).
+
+### 30 Nov 2026 — Claude (Claude Code): release 0.9.0-beta.17
+
+The owner said "Yes, release it", then "Check and merge".
+
+- PR 17 (`beta` into `main`). Checks: verify 13m56s, balance, Vercel: all
+  passed; mergeable, clean. Merged with a merge commit, `f99ff3a`.
+- Tagged `v0.9.0-beta.17` on `f99ff3a` and pushed; `beta` fast-forwarded to
+  `main`.
+- Vercel production deployment for `f99ff3a` (`dpl_7Sy6weFENsRB9ek1dwEnmrySod7J`).
+- Ten pieces in one version: the practice week, Settings (theme and
+  language), your name and your people, clearer conversations, a Life tab
+  in every career, Life part two, a fuller tutorial and "What now", French
+  for the first session, pictures in the tour, and image prompts.
+- **Owner's next steps:** a French speaker to read `lib/i18n/messages/fr.ts`;
+  Batches 4 and 5 of VISUALS.md in ChatGPT.
+
+### 30 Nov 2026 — Claude (Claude Code): beta.18: purpose, French, prompts
+
+Branch `feature/purpose-and-french`, version 0.9.0-beta.18 (a new batch;
+beta.17 is released). The testers' second round: the French "is not
+complete", the game "misses being alive", some "didn't understand at all
+what was the game for"; the owner asked for ChatGPT prompts for the
+Physician and the Chef, and for ideas to make it more interesting.
+
+- **What the game is:** `components/onboarding/HowItWorks.tsx` on the front
+  door: run a career from nothing, one week at a time, learn how a business
+  really works; and the goal in one sentence.
+- **The install card's buttons** ("Move my progress", "Not now") are
+  translated.
+- **French for the two open careers.** The parser script wrapped the rest of
+  the screens (1,179 places) and the careers' own text built while playing
+  (697 places in `lib/game` and `lib/ui`), then every English text either
+  career can show was extracted (3,188 strings, 27,000 words), translated in
+  ten checked batches (same placeholders, same count) into
+  `lib/i18n/messages/fr-game.ts`, plus `fr-more.ts` for what a French
+  playthrough still showed (family and friend messages, short labels, and
+  sentences now templated in the code: "Costs {v0} and you have {v1}.",
+  "Burnout is {burnout}…", the status strip's cash line, the plan card's
+  "Recommended:", the phone's counts…). After a full Physician walk-through
+  in French, 32 English texts remained, 29 of them joined sentences with
+  numbers. Text made at the moment it happens (the log, ledger lines,
+  messages) is stored in the language it was made in.
+- **Fixed on the way:** three HTML entities the first script had left as
+  text (`&ldquo;`…) in `ReputationScreen` and `PostComposer` would have shown
+  literally in English too.
+- **Prompts:** VISUALS.md Batches 6–10: 15 Physician events, 16 Chef events,
+  17 dishes, 11 kitchen equipment items, 8 brigade portraits, 6 suppliers, 5
+  critics and Chef Renard, with file names and where each goes.
+- **Checks:** engine checks (placeholders over all 3,500 entries); browser
+  tests (see the release entry).
+
+### 30 Nov 2026 — Claude (Claude Code): beta.18: sound
+
+Branch `feature/sound`, same batch (0.9.0-beta.18). The owner picked
+"Sound + mute" from the ideas for making the game more alive.
+
+- **`lib/ui/sound.ts`:** every sound is synthesised with the Web Audio API,
+  so there are no audio files and nothing to licence. Cues: `commit` (the
+  week turns), `good` / `bad` (cash up or down over the week), `event` (a
+  decision is waiting), `message` (new unread on the phone or from your
+  people), `spend` (any command that lowers cash), `tap`. Music is a quiet
+  four-chord loop with a few random notes on top, started on the first
+  tap or key (browsers block audio before that) by `armMusic()` in `Game`.
+- **Settings:** a "Sound" group with two toggles, "Sound effects" (on by
+  default) and "Music" (off by default), saved as
+  `career-tycoon:sound:v1` and `career-tycoon:music:v1`. French added in
+  `fr-more.ts`.
+- **Where it plays:** `commit()` and `dispatch()` in `components/Game.tsx`.
+- **Checks:** typecheck, lint, engine checks; checked in the browser
+  (toggles save, a week commits with sound on, no console errors).
 

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { money } from "../game/format";
 import {
@@ -54,29 +55,29 @@ export function founderAlerts(state: RunState): Alert[] {
     out.push({
       id: "founder:alive",
       severity: "info",
-      title: "Default alive",
+      title: tr("Default alive"),
       detail:
-        "Revenue covers burn. The clock has stopped, and it is the only thing in this career that stops for good.",
+        tr("Revenue covers burn. The clock has stopped, and it is the only thing in this career that stops for good."),
       destination: "runway",
-      actionLabel: "See the numbers",
+      actionLabel: tr("See the numbers"),
     });
   } else if (weeks < 4) {
     out.push({
       id: "founder:runway:critical",
       severity: "critical",
-      title: "Weeks from zero",
-      detail: `${money(burn - revenue)} leaves every week and ${money(state.r.cash)} is left — about ${Math.max(0, Math.floor(weeks))} of them. Cut the burn or close a round.`,
+      title: tr("Weeks from zero"),
+      detail: tr("{v0} leaves every week and {v1} is left — about {v2} of them. Cut the burn or close a round.", { v0: money(burn - revenue), v1: money(state.r.cash), v2: Math.max(0, Math.floor(weeks)) }),
       destination: "runway",
-      actionLabel: "Look at the burn",
+      actionLabel: tr("Look at the burn"),
     });
   } else if (weeks < 10) {
     out.push({
       id: "founder:runway:warning",
       severity: "warning",
-      title: "Runway is short",
-      detail: `About ${Math.floor(weeks)} weeks left. A round takes several of them to pitch, so the time to start is before it is urgent.`,
+      title: tr("Runway is short"),
+      detail: tr("About {v0} weeks left. A round takes several of them to pitch, so the time to start is before it is urgent.", { v0: Math.floor(weeks) }),
       destination: "raising",
-      actionLabel: "Look at a round",
+      actionLabel: tr("Look at a round"),
     });
   }
 
@@ -87,10 +88,10 @@ export function founderAlerts(state: RunState): Alert[] {
       out.push({
         id: "founder:payroll",
         severity: "critical",
-        title: "Payroll is the burn",
-        detail: `${v.team.length} on the payroll at ${money(wages)} a week, against ${money(state.r.cash)}. Letting somebody go buys weeks immediately.`,
+        title: tr("Payroll is the burn"),
+        detail: tr("{length} on the payroll at {v1} a week, against {v2}. Letting somebody go buys weeks immediately.", { length: v.team.length, v1: money(wages), v2: money(state.r.cash) }),
         destination: "crew",
-        actionLabel: "Look at the team",
+        actionLabel: tr("Look at the team"),
       });
     }
   }
@@ -102,10 +103,10 @@ export function founderAlerts(state: RunState): Alert[] {
       out.push({
         id: "founder:techdebt",
         severity: "warning",
-        title: "The corners you cut are compounding",
-        detail: `Technical debt is at ${Math.round(debt)} of 100 — about ${(debt * 0.02).toFixed(1)}% extra churn a week and dearer servers. Stability weeks on the roadmap pay it down.`,
+        title: tr("The corners you cut are compounding"),
+        detail: tr("Technical debt is at {v0} of 100 — about {v1}% extra churn a week and dearer servers. Stability weeks on the roadmap pay it down.", { v0: Math.round(debt), v1: (debt * 0.02).toFixed(1) }),
         destination: "product",
-        actionLabel: "Open the roadmap",
+        actionLabel: tr("Open the roadmap"),
       });
     }
   }
@@ -117,10 +118,10 @@ export function founderAlerts(state: RunState): Alert[] {
     out.push({
       id: "founder:churn",
       severity: "warning",
-      title: "Leaking customers",
-      detail: `${Math.round(leaving)} leave a week and ${Math.round(arriving)} arrive on their own. Selling refills the bucket; only building fixes it.`,
+      title: tr("Leaking customers"),
+      detail: tr("{v0} leave a week and {v1} arrive on their own. Selling refills the bucket; only building fixes it.", { v0: Math.round(leaving), v1: Math.round(arriving) }),
       destination: "runway",
-      actionLabel: "See where they go",
+      actionLabel: tr("See where they go"),
     });
   }
 
@@ -132,10 +133,10 @@ export function founderAlerts(state: RunState): Alert[] {
       out.push({
         id: "founder:diligence",
         severity: "warning",
-        title: `The ${round.label} would fail diligence`,
-        detail: `${blocked} If that is still true when the round closes, the money does not arrive and the weeks spent pitching are gone.`,
+        title: tr("The {label} would fail diligence", { label: round.label }),
+        detail: tr("{blocked} If that is still true when the round closes, the money does not arrive and the weeks spent pitching are gone.", { blocked: blocked }),
         destination: "raising",
-        actionLabel: "See the round",
+        actionLabel: tr("See the round"),
       });
     }
   }
@@ -164,11 +165,11 @@ export function founderStep(
   if (alive) {
     return {
       id: "founder:compound",
-      title: "Build on a company that pays for itself",
+      title: tr("Build on a company that pays for itself"),
       detail:
-        "Revenue covers burn, so every week from here is yours. Hiring now costs weeks you actually have.",
+        tr("Revenue covers burn, so every week from here is yours. Hiring now costs weeks you actually have."),
       destination: "crew",
-      actionLabel: "Look at the team",
+      actionLabel: tr("Look at the team"),
     };
   }
 
@@ -178,18 +179,18 @@ export function founderStep(
     return reachable
       ? {
           id: "founder:raise-now",
-          title: `Go out and raise the ${reachable.label}`,
-          detail: `About ${Math.max(0, Math.floor(weeks))} weeks of cash left, and a round takes weeks of pitching before it pays anything.`,
+          title: tr("Go out and raise the {label}", { label: reachable.label }),
+          detail: tr("About {v0} weeks of cash left, and a round takes weeks of pitching before it pays anything.", { v0: Math.max(0, Math.floor(weeks)) }),
           destination: "raising",
-          actionLabel: "Start raising",
+          actionLabel: tr("Start raising"),
         }
       : {
           id: "founder:cut",
-          title: "Cut the burn while cutting it still helps",
+          title: tr("Cut the burn while cutting it still helps"),
           detail:
-            "No round will have you yet, so the only thing that buys weeks is spending fewer of them on payroll.",
+            tr("No round will have you yet, so the only thing that buys weeks is spending fewer of them on payroll."),
           destination: "crew",
-          actionLabel: "Look at the team",
+          actionLabel: tr("Look at the team"),
         };
   }
 
@@ -198,10 +199,10 @@ export function founderStep(
     const round = ROUND_BY_ID.get(v.pitchRound);
     return {
       id: "founder:pitch",
-      title: "Spend a block pitching",
-      detail: `You are out raising the ${round?.label ?? "round"} and it moves only on the weeks you work it. It is at ${Math.round(v.pitch)}%.`,
+      title: tr("Spend a block pitching"),
+      detail: tr("You are out raising the {v0} and it moves only on the weeks you work it. It is at {v1}%.", { v0: round?.label ?? "round", v1: Math.round(v.pitch) }),
       destination: "raising",
-      actionLabel: "See the round",
+      actionLabel: tr("See the round"),
     };
   }
 
@@ -209,11 +210,11 @@ export function founderStep(
   if (v.users === 0) {
     return {
       id: "founder:first-customer",
-      title: "Go and find the first customer",
+      title: tr("Go and find the first customer"),
       detail:
-        "Selling is the only thing that puts somebody on the books this week. Nothing else in the career works until somebody is.",
+        tr("Selling is the only thing that puts somebody on the books this week. Nothing else in the career works until somebody is."),
       destination: "runway",
-      actionLabel: "See where they come from",
+      actionLabel: tr("See where they come from"),
     };
   }
 
@@ -221,10 +222,10 @@ export function founderStep(
   if (v.users * churnRate(v) > organicUsers(v) && v.product < 60) {
     return {
       id: "founder:build",
-      title: "Spend a block building",
-      detail: `Customers leave at ${(churnRate(v) * 100).toFixed(1)}% a week and the product is at ${Math.round(v.product)}. Building is the only thing that slows that down.`,
+      title: tr("Spend a block building"),
+      detail: tr("Customers leave at {v0}% a week and the product is at {v1}. Building is the only thing that slows that down.", { v0: (churnRate(v) * 100).toFixed(1), v1: Math.round(v.product) }),
       destination: "runway",
-      actionLabel: "See the product",
+      actionLabel: tr("See the product"),
     };
   }
 
@@ -232,11 +233,11 @@ export function founderStep(
   if (v.brand < 25 && (alloc.market ?? 0) === 0 && v.users > 0) {
     return {
       id: "founder:market",
-      title: "Put a block into marketing",
+      title: tr("Put a block into marketing"),
       detail:
-        "Selling stops working the week you stop. Brand is the only thing that keeps bringing people in after you have moved on.",
+        tr("Selling stops working the week you stop. Brand is the only thing that keeps bringing people in after you have moved on."),
       destination: "runway",
-      actionLabel: "See the arrivals",
+      actionLabel: tr("See the arrivals"),
     };
   }
 
@@ -246,11 +247,11 @@ export function founderStep(
     if (reachable) {
       return {
         id: "founder:first-round",
-        title: `The ${reachable.label} is open to you`,
+        title: tr("The {label} is open to you", { label: reachable.label }),
         detail:
-          "Nothing has put a price on the company yet. The first round is what does, and it buys the weeks to earn the second.",
+          tr("Nothing has put a price on the company yet. The first round is what does, and it buys the weeks to earn the second."),
         destination: "raising",
-        actionLabel: "Look at it",
+        actionLabel: tr("Look at it"),
       };
     }
   }

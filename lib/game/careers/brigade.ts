@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import {
   KIT_BY_ID,
   ROLE_BY_ID,
@@ -438,7 +439,7 @@ export function staffingWarnings(
     if (load.capacity >= bar) continue;
     out.push({
       station: load.station,
-      why: `${load.capacity} tickets a quarter-hour against the ${Math.ceil(bar)} a full room would send. ${load.cause}`,
+      why: tr("{capacity} tickets a quarter-hour against the {v1} a full room would send. {cause}", { capacity: load.capacity, v1: Math.ceil(bar), cause: tr(load.cause) }),
       fix: bottleneckFix(load.station, k),
     });
   }

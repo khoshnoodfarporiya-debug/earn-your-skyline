@@ -1,6 +1,6 @@
 "use client";
 
-import { tr } from "@/lib/i18n/core";
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import {
   TransferError,
@@ -95,7 +95,7 @@ export function MoveProgress({
         aria-haspopup="dialog"
         className={className}
       >
-        {label}
+        {trx(label)}
       </button>
 
       <dialog

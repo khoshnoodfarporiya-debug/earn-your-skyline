@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 import type { CityId } from "./types";
 import { CITIES, cityOf } from "./cities";
@@ -265,17 +266,17 @@ export function marketMood(m: CityMarket): {
     return {
       word: "Growing",
       tone: "good",
-      detail: "More work arriving than usual, and it is holding.",
+      detail: tr("More work arriving than usual, and it is holding."),
     };
   }
   if (m.demand <= 0.93) {
     return {
       word: "Soft",
       tone: "bad",
-      detail: "Fewer people coming through the door than this market normally sends.",
+      detail: tr("Fewer people coming through the door than this market normally sends."),
     };
   }
-  return { word: "Steady", tone: "neutral", detail: "Nothing much is moving either way." };
+  return { word: "Steady", tone: "neutral", detail: tr("Nothing much is moving either way.") };
 }
 
 /**
@@ -308,7 +309,7 @@ export function marketHeadlines(
 
   if (m.regulation >= 35) {
     out.push({
-      label: "Regulation",
+      label: tr("Regulation"),
       value: m.regulation >= 55 ? "Heavy" : "Rising",
       tone: "bad",
     });

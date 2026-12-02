@@ -90,7 +90,7 @@ export function PlanPicker({
       ? "The same week you committed last time."
       : spent === 0
         ? recommended
-          ? `Recommended: ${recommended.label}. ${recommended.reason}`
+          ? tr("Recommended: {label}. {reason}", { label: tr(recommended.label), reason: tr(recommended.reason) })
           : "Pick a plan below, or change it yourself."
         : "Planned block by block.";
 
