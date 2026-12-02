@@ -8,6 +8,7 @@
  * Run: npx tsx scripts/commands.ts
  */
 
+import { lifeMessageScene } from "../lib/ui/lifeArt";
 import { doctor, med, netWorth, startDebtOf } from "../lib/game/careers/doctor";
 import {
   advanceWeek,
@@ -2206,6 +2207,15 @@ const panelIn = (s: RunState, city: string) => med(s).panels[city] ?? 0;
    * belonging to *no* career's events is still the failure this catches.
    */
   const eventIds = CAREERS.flatMap((c) => c.events.map((e) => e.id));
+  for (const career of CAREERS.filter((c) => c.id === "doctor" || c.id === "chef")) {
+    const missing = career.events.filter((e) => !eventVisual(e.id));
+    check(career.id + " has artwork for every event", missing.length === 0, missing.map((e) => e.id).join(", "));
+  }
+  for (const key of ["setup12", "movein", "propose", "invite16", "holiday14", "party9", "burglary4"]) {
+    const scene = lifeMessageScene(`world-${key}-16`);
+    check(`life message ${key} has its illustration`, !!scene && existsSync(join("public", scene)));
+  }
+  check("ordinary family notes use the text-only layout", !lifeMessageScene("family-birthday-16"));
   const orphan = Object.keys(EVENT_VISUALS).filter(
     (id) => !eventIds.includes(id),
   );
@@ -3452,6 +3462,18 @@ check(
 {
   console.log("\nPeople\n" + "─".repeat(52));
 
+  {
+    let state = startRun(doctor, 500);
+    const replies = new Map<string, string>();
+    for (let week = 0; week < 8; week++) {
+      state = advanceWeek(doctor, state, { clinic: 3, people: 1 }).state;
+      for (const msg of med(state).phone.messages) {
+        if (msg.id.startsWith("msg.rel.")) replies.set(msg.from, msg.body);
+      }
+    }
+    check("different contacts answer visits in their own words",
+      replies.size >= 3 && new Set(replies.values()).size === replies.size);
+  }
   const p0 = startRun(doctor, 500);
   check(
     "a fresh run arrives with the cast that is present from week one",
@@ -5872,7 +5894,7 @@ console.log("\nPurchase artwork\n" + "─".repeat(52));
     Object.values(PURCHASE_ART).every(
       (a) =>
         !!ART_SIZES[
-          a.src.replace("/visuals/purchases/", "").replace(".webp", "")
+          a.src.replace(/^\/visuals\/(?:purchases\/)?/, "").replace(".webp", "")
         ],
     ),
   );
@@ -12533,7 +12555,7 @@ console.log("\nThe fleet\n" + "─".repeat(52));
   /* Derived, not restated. A hardcoded 45 had to be edited every time the
      catalogue grew, which makes it a chore rather than a check — and a chore
      gets updated to whatever number makes it pass. */
-  const catalogueSize = catalogueIds().length;
+  const catalogueSize = catalogueIds("doctor").length;
   check(
     "the shelf lists every purchasable item",
     items.length === catalogueSize,

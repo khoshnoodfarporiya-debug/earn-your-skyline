@@ -8,6 +8,20 @@ import type { Catalogue } from "../core";
  * `fr` in ./fr.ts.
  */
 export const frMore: Catalogue = {
+  "Good to compare notes in person. The numbers tell me very little about how another practice feels to run.": "Merci pour cet échange en personne. Les chiffres me disent peu de choses sur le quotidien d’un autre cabinet.",
+  "Thanks for the conversation away from the cameras. I get fewer of those than you might think.": "Merci d’avoir pris le temps de discuter loin des caméras. J’en ai rarement l’occasion.",
+  "Thank you for meeting me. I like to know the people behind the practices I follow.": "Merci pour cet entretien. J’aime connaître les personnes qui dirigent les cabinets que je suis.",
+  "I'm glad you stopped by. Bring a difficult case next time. I miss going through the notes with you.": "Merci pour votre visite. La prochaine fois, apportez un cas difficile. Nos discussions de dossiers me manquent.",
+  "Good to see you. Funny how we can spend a whole conversation comparing our practices and still call it catching up.": "Ça m’a fait plaisir. On compare nos cabinets pendant une heure et on appelle ça prendre des nouvelles.",
+  "Thanks for making time for me. It’s easier to raise things in person than between two appointments.": "Merci de m’avoir accordé du temps. C’est plus facile de parler en face à face qu’entre deux rendez-vous.",
+  "I appreciated the conversation. If I want to quote you, I’ll call you first.": "Merci pour cet échange. Si je souhaite vous citer, je vous appellerai d’abord.",
+  "Thanks for the catch-up. It's easier to picture who would fit your practice after a proper conversation.": "Merci pour cet échange. Après avoir pris le temps de discuter, je vois mieux qui pourrait rejoindre votre cabinet.",
+  "Thanks for stopping by. It was good to have time to finish a thought.": "Merci pour votre visite. Ça fait du bien de pouvoir aller au bout d’une idée.",
+  "Thanks for finding a moment for me during the week. I know what the rota looks like.": "Merci d’avoir trouvé un moment pour moi cette semaine. Je sais à quoi ressemble le planning.",
+  "I'm glad we got a chance to talk. Let’s do it again.": "Je suis contente que nous ayons pu discuter. Remettons ça.",
+  "I appreciate you making time. You can learn more in one conversation than in a page of figures.": "Merci pour votre temps. Une conversation en dit parfois plus qu’une page de chiffres.",
+  "Thanks for coming by. We ought to make time for each other more often.": "Merci d’être passé. On devrait prendre le temps de se voir plus souvent.",
+  "Thanks for taking the time to see me this week.": "Merci d’avoir pris le temps de me voir cette semaine.",
   /* sentences with numbers, now templated in the code */
   "{v0}/wk out": "{v0}/sem. de sorties",
   "Costs {v0} and you have {v1}.": "Coûte {v0} et vous avez {v1}.",

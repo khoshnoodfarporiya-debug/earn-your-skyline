@@ -162,3 +162,17 @@ export function ChefThumb({
     </div>
   );
 }
+
+/** A compact photograph beside an already labelled dish, supplier or role. */
+export function CataloguePhoto({ art }: { art?: ChefArt }) {
+  if (!art) return null;
+  return (
+    <Image
+      src={art.src}
+      alt=""
+      width={56}
+      height={56}
+      className="float-left mr-3 mb-1 h-14 w-14 rounded-form object-cover"
+    />
+  );
+}
