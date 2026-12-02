@@ -5,6 +5,7 @@ import {
 } from "../game/medical/data";
 import { LIFESTYLE } from "../game/medical/lifestyle";
 import { FLEET } from "../game/medical/fleet";
+import { SHARED_LIFESTYLE } from "../game/lifestyle";
 import { ART_SIZES } from "./purchaseArt.generated";
 
 /**
@@ -105,6 +106,13 @@ function art(
  * empty alt instead — see `PurchaseCard`.
  */
 export const PURCHASE_ART: Record<string, PurchaseArt> = {
+  first_flat: {
+    src: "/visuals/life/home-first-flat.webp",
+    large: "/visuals/life/home-first-flat@2x.webp",
+    ...(ART_SIZES["life/home-first-flat"] ?? UNKNOWN),
+    focus: "center",
+    alt: "An open door leads into a first flat with boxes still waiting to be unpacked.",
+  },
   // ------------------------------------------------------------ facilities
   room: art(
     "facilities",
@@ -482,12 +490,12 @@ export const purchaseArt = (id: string): PurchaseArt | null =>
   PURCHASE_ART[id] ?? null;
 
 /** Every id the game can sell you, across all five catalogues. */
-export const catalogueIds = (): string[] => [
+export const catalogueIds = (career: "all" | "doctor" = "all"): string[] => [
   ...FACILITY_TYPES.map((f) => f.id),
   ...SPECIALTIES.map((s) => s.id),
   ...EQUIPMENT.map((e) => e.id),
   ...FLEET.map((v) => v.id),
-  ...LIFESTYLE.map((l) => l.id),
+  ...new Set((career === "doctor" ? LIFESTYLE : [...LIFESTYLE, ...SHARED_LIFESTYLE]).map((l) => l.id)),
 ];
 
 /**

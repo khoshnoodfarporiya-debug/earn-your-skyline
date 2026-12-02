@@ -154,12 +154,15 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (29 Nov 2026)
+## 6. Where the work stands (2 Dec 2026)
 
-- **The beta.18 batch is under way** (WORKING_PLAN.md, "The beta.18
-  batch"): the front door explains the game, French for both open careers,
-  prompts for their missing pictures (session-log entry "beta.18: purpose,
-  French, prompts"). Not released yet.
+- Production is beta.18. PR #18 and tag v0.9.0-beta.18 point to merge commit c5a38ba.
+- Beta.19 is on feature/bots-and-art-dec01. See the 2 December handoff below.
+
+- **Beta.18 was verified** at `8ced6ee`. It includes a clearer front
+  door, expanded French for both open careers, art prompts, sound effects
+  and optional music. The full local browser suite passed with 453 tests
+  and one planned skip. See the latest session entry for the audio checks.
 - **`main` = v0.9.0-beta.17, released 30 Nov 2026** (PR 17, merge
   commit `f99ff3a`; session-log entry "release 0.9.0-beta.17"). The first
   release under rule 10 (one beta per batch). It brought the pieces below.
@@ -286,12 +289,9 @@ touched. Run the browser tests when you change a screen.
 ### What to pick up next
 
 In priority order (details in [`WORKING_PLAN.md`](WORKING_PLAN.md)):
-1. Give the Solicitor and Engineer bots a strategy that reaches the objective
-   somewhere.
-2. Explain the Founder's Berlin-vs-everywhere-else gap.
-3. Fix the victory screen, which shows the Physician's hospital for every
-   career. The images are specified in [`VISUALS.md`](VISUALS.md), batch 1.
-4. Human playtests: one full run per career, with notes. For the Chef, watch
+1. Investigate the Founder bot’s Berlin advantage using the same seeds and horizon across cities.
+2. Play the new Chef and Life screens on an iPhone. Check the picture crops and audio together.
+3. Human playtests: one full run per career, with notes. For the Chef, watch
    whether a human who moves up from the stall early finds it too easy.
 
 ---
@@ -2103,3 +2103,33 @@ Branch `feature/sound`, same batch (0.9.0-beta.18). The owner picked
 - **Checks:** typecheck, lint, engine checks; checked in the browser
   (toggles save, a week commits with sound on, no console errors).
 
+### 1 Dec 2026 — Codex verifies beta.18
+
+Verified `beta` at `8ced6ee` from the active checkout documented in the
+practice-week entry. The older checkout still held the earlier practice
+changes. Its five affected game files match `add7917`. The merged spec
+also enables automatic planning before the practice replay.
+
+- The earlier clinical ladder and glossary failures both passed on mobile
+  and desktop in a focused retry and in the full suite. The earlier log
+  named the tests, so the cause of those failures is still unknown.
+- Typecheck, lint, engine checks, production build and the 12-seed city
+  balance checks passed. The full Playwright run finished with 453 passed
+  and one planned desktop skip for the phone-only commit bar (11.6 min).
+- A separate Chromium check at 375px and 1440px confirmed the week cue
+  starts on a running Web Audio context, mute suppresses cues, music
+  starts and stops scheduling notes, and preferences survive a reload.
+  Listening on a physical iPhone remains open.
+- The handoff notes are on `docs/beta18-verification`. The remote beta is
+  still at `8ced6ee` and the production branch is at beta.17.
+
+### 2 Dec 2026 — Codex integrates the November art and improves the bots
+
+Beta.18 reached main through PR #18 after its GitHub checks passed. The new batch is beta.19 on feature/bots-and-art-dec01.
+
+- All 105 originals from the November 30 Artwork pack (batches 4–10) are in art-source/visuals. Git LFS tracks the PNG masters. The app serves 210 WebPs totalling 8,678,188 bytes. Rebuild with npm run build:art. The engine IDs for linked events differ from the filenames, so keep the explicit mappings in lib/ui/visuals.ts.
+- Every Physician and Chef decision event has art. Chef dishes, equipment, hiring roles, suppliers, critics and Chef Renard use the new pictures. Life uses the first-flat picture, seven illustrated message types, ten partner portraits and eight celebrity portraits. Saved message IDs and names select the pictures in existing runs.
+- Physician contacts answer a visit in their own voice in English and French. The inbox remembers which interaction prompted a reply so another eligible contact can get a turn.
+- The settlement Solicitor prepares files, settles and pays down the loan from surplus. It reached its goal in 240/240 runs across six cities. The disciplined Engineer starts with an affordable product and reinvests in a controller. It reached its goal in 160/160 runs across four cities. The plain control bots won zero of those 400 runs. Each city ran 40 seeds for 120 weeks. Only the simulated strategies changed.
+- Local production build, typecheck during build, lint, engine checks and the two 40-seed bot runs passed.
+- Claude can start with the Founder city comparison. Check the new art crops and audio on a physical iPhone during the next playtest.

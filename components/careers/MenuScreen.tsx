@@ -1,5 +1,7 @@
 "use client";
 
+import { DISH_ART } from "@/lib/ui/chefArt";
+import { CataloguePhoto } from "./ChefScene";
 import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -165,6 +167,7 @@ export function MenuScreen({
                           : "border-rule-soft"
                   }`}
                 >
+                  <CataloguePhoto art={DISH_ART[recipe.id]} />
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="font-medium text-ink">
                       {recipeName(recipe, progress)}
@@ -357,6 +360,7 @@ function RecipeRow({
             : "border-rule-soft opacity-75"
       }`}
     >
+      <CataloguePhoto art={DISH_ART[recipe.id]} />
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-medium text-ink">
           {recipeName(recipe, progress)}

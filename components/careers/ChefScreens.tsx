@@ -48,6 +48,7 @@ import {
 } from "@/lib/game/careers/chef";
 import {
   BRIGADE_ART,
+  KIT_ART,
   SUPPLIER_ART,
   larderArt,
   premisesArt,
@@ -225,6 +226,7 @@ function RoomScreen({
             return {
               id: x.id,
               label: x.label,
+              art: KIT_ART[x.id],
               blurb: x.blurb,
               price,
               meta: [`${money(upkeep)}/wk`, ...kitEffects(x)].join(" · "),

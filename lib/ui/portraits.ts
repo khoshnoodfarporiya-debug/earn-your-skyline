@@ -1,3 +1,4 @@
+import { CELEBRITIES, PARTNER_NAMES } from "../game/lifeEvents";
 import { ART_SIZES } from "./purchaseArt.generated";
 import { FULL_CAST } from "../game/medical/cast";
 
@@ -57,7 +58,7 @@ export interface Portrait {
   focus: string;
 }
 
-type Collection = "cast" | "social";
+type Collection = "cast" | "social" | "life";
 
 function portrait(collection: Collection, file: string): Portrait {
   const base = `/visuals/characters/${collection}/${file}`;
@@ -97,6 +98,25 @@ export const CAST_PORTRAITS: Record<string, Portrait> = {
   northgate: portrait("cast", "character-northgate-sofia-aranda"),
 };
 
+const CRITIC_PORTRAITS: Record<string, Portrait> = {
+  "critic-traditionalist": portrait("cast", "chef-critic-arnaud"),
+  "critic-modernist": portrait("cast", "chef-critic-gallo"),
+  "critic-value": portrait("cast", "chef-critic-rowntree"),
+  "critic-service": portrait("cast", "chef-critic-halasz"),
+  "critic-sustain": portrait("cast", "chef-critic-fenn"),
+};
+
+const LIFE_PORTRAITS: Record<string, Portrait> = Object.fromEntries([
+  ...PARTNER_NAMES.map((name) => [
+    "life-partner-" + name,
+    portrait("life", "partner-" + name.toLowerCase()),
+  ]),
+  ...CELEBRITIES.map(({ name }) => [
+    "life-world-" + name,
+    portrait("life", "celebrity-" + name.toLowerCase().replaceAll(" ", "-")),
+  ]),
+]);
+
 /* ------------------------------------------------------------- the phone */
 
 /**
@@ -112,6 +132,8 @@ export const CAST_PORTRAITS: Record<string, Portrait> = {
  * than falling through to a person's initials.
  */
 export const SOCIAL_PORTRAITS: Record<string, Portrait> = {
+  "@renard": portrait("cast", "chef-renard"),
+  "@p.arnaud": CRITIC_PORTRAITS["critic-traditionalist"],
   "@h_sand": portrait("cast", "character-sand"),
   "@i.duarte": portrait("cast", "character-duarte"),
   "@a.nwosu": portrait("social", "social-nwosu"),
@@ -176,10 +198,10 @@ const CAST_BY_HANDLE: Record<string, Portrait> = Object.fromEntries(
 /* ----------------------------------------------------------------- lookup */
 
 export const portraitForPerson = (personId: string): Portrait | null =>
-  CAST_PORTRAITS[personId] ?? null;
+  CAST_PORTRAITS[personId] ?? CRITIC_PORTRAITS[personId] ?? null;
 
 export const hasPortraitForPerson = (personId: string): boolean =>
-  personId in CAST_PORTRAITS;
+  portraitForPerson(personId) !== null;
 
 /**
  * The portrait for a social account, or null.
@@ -188,10 +210,11 @@ export const hasPortraitForPerson = (personId: string): boolean =>
  * the caller distinguishes with `isOrganisation`. Never falls back to a person
  * id: that is the path that would put a face on a press release.
  */
-export const portraitForSocialHandle = (handle: string): Portrait | null => {
+export const portraitForSocialHandle = (handle: string, name?: string): Portrait | null => {
   /* An institution short-circuits before any face can be found for it. */
   if (ORGANISATIONS.has(handle)) return null;
-  return SOCIAL_PORTRAITS[handle] ?? CAST_BY_HANDLE[handle] ?? null;
+  const lifeHandle = handle === "life-partner" ? `life-partner-${name}` : handle;
+  return LIFE_PORTRAITS[lifeHandle] ?? SOCIAL_PORTRAITS[handle] ?? CAST_BY_HANDLE[handle] ?? null;
 };
 
 /** Every handle a cast member answers to, for the harness. */
@@ -204,4 +227,6 @@ export const isOrganisation = (handle: string): boolean =>
 export const allPortraits = (): Portrait[] => [
   ...Object.values(CAST_PORTRAITS),
   ...Object.values(SOCIAL_PORTRAITS),
+  ...Object.values(CRITIC_PORTRAITS),
+  ...Object.values(LIFE_PORTRAITS),
 ];

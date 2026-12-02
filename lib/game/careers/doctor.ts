@@ -217,6 +217,22 @@ const MESSAGE_ROLE_FOR: Record<PersonRole, PhoneMessage["role"]> = {
   investor: "recruiter",
 };
 
+const VISIT_REPLY: Record<string, string> = {
+  meridian: "Good to compare notes in person. The numbers tell me very little about how another practice feels to run.",
+  voss: "Thanks for the conversation away from the cameras. I get fewer of those than you might think.",
+  northgate: "Thank you for meeting me. I like to know the people behind the practices I follow.",
+  hallam: "I'm glad you stopped by. Bring a difficult case next time. I miss going through the notes with you.",
+  okoro: "Good to see you. Funny how we can spend a whole conversation comparing our practices and still call it catching up.",
+  lindqvist: "Thanks for making time for me. It’s easier to raise things in person than between two appointments.",
+  raman: "I appreciated the conversation. If I want to quote you, I’ll call you first.",
+  duarte: "Thanks for the catch-up. It's easier to picture who would fit your practice after a proper conversation.",
+  sand: "Thanks for stopping by. It was good to have time to finish a thought.",
+  mbeki: "Thanks for finding a moment for me during the week. I know what the rota looks like.",
+  vasquez: "I'm glad we got a chance to talk. Let’s do it again.",
+  thorne: "I appreciate you making time. You can learn more in one conversation than in a page of figures.",
+  adeyemi: "Thanks for coming by. We ought to make time for each other more often.",
+};
+
 /**
  * One message a week, from whoever has the most to say.
  *
@@ -235,7 +251,8 @@ function weeklyRelationshipMessage(
   /* Only reacts to something that happened this week or last — otherwise the
      same grievance would be re-sent forever. */
   const fresh = people.filter(
-    (p) => p.status !== "gone" && p.recent[0] && p.recent[0].week >= s.week - 1,
+    (p) => p.status !== "gone" && p.recent[0] && p.recent[0].week >= s.week - 1 &&
+      !m.phone.messages.some((msg) => msg.id === `msg.rel.${p.id}.${p.recent[0].week}`),
   );
   if (fresh.length === 0) return null;
 
@@ -249,12 +266,13 @@ function weeklyRelationshipMessage(
   const def = CAST_BY_ID.get(worst.id);
   if (!def) return null;
 
-  const id = `msg.rel.${worst.id}.${s.week}`;
+  const id = `msg.rel.${worst.id}.${worst.recent[0].week}`;
   if (m.phone.messages.some((x) => x.id === id)) return null;
 
   const tone = worst.recent[0].tone;
-  const body =
-    tone === "bad"
+  const body = worst.recent[0].text === "you made time for them"
+    ? tr(VISIT_REPLY[worst.id] ?? "Thanks for taking the time to see me this week.")
+    : tone === "bad"
       ? `I wanted to say this directly rather than let it sit: ${worst.recent[0].text}. I am not going to make a thing of it. I did want you to know I noticed.`
       : tone === "good"
         ? `Just so you know — ${worst.recent[0].text}. It was noticed, and by more people than me.`
