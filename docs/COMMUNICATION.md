@@ -157,7 +157,7 @@ touched. Run the browser tests when you change a screen.
 ## 6. Where the work stands (2 Dec 2026)
 
 - Production is beta.18. PR #18 and tag v0.9.0-beta.18 point to merge commit c5a38ba.
-- Beta.19 is on feature/bots-and-art-dec01. See the 2 December handoff below.
+- Beta.19 is merged into beta through PR #19 at 9dac6aa. See the 2 December handoff below.
 
 - **Beta.18 was verified** at `8ced6ee`. It includes a clearer front
   door, expanded French for both open careers, art prompts, sound effects
@@ -2125,11 +2125,11 @@ also enables automatic planning before the practice replay.
 
 ### 2 Dec 2026 — Codex integrates the November art and improves the bots
 
-Beta.18 reached main through PR #18 after its GitHub checks passed. The new batch is beta.19 on feature/bots-and-art-dec01.
+Beta.18 reached main through PR #18 after its GitHub checks passed. Beta.19 merged into beta through PR #19 at 9dac6aa after all GitHub checks passed.
 
 - All 105 originals from the November 30 Artwork pack (batches 4–10) are in art-source/visuals. Git LFS tracks the PNG masters. The app serves 210 WebPs totalling 8,678,188 bytes. Rebuild with npm run build:art. The engine IDs for linked events differ from the filenames, so keep the explicit mappings in lib/ui/visuals.ts.
 - Every Physician and Chef decision event has art. Chef dishes, equipment, hiring roles, suppliers, critics and Chef Renard use the new pictures. Life uses the first-flat picture, seven illustrated message types, ten partner portraits and eight celebrity portraits. Saved message IDs and names select the pictures in existing runs.
 - Physician contacts answer a visit in their own voice in English and French. The inbox remembers which interaction prompted a reply so another eligible contact can get a turn.
 - The settlement Solicitor prepares files, settles and pays down the loan from surplus. It reached its goal in 240/240 runs across six cities. The disciplined Engineer starts with an affordable product and reinvests in a controller. It reached its goal in 160/160 runs across four cities. The plain control bots won zero of those 400 runs. Each city ran 40 seeds for 120 weeks. Only the simulated strategies changed.
-- Local production build, typecheck during build, lint, engine checks and the two 40-seed bot runs passed.
+- Local production build, typecheck during build, lint, engine checks and the two 40-seed bot runs passed. The full local browser suite reported 453 passed and one intentional desktop skip in 11.7 minutes. GitHub verification passed in 20m9s, balance in 1m54s, and the Vercel preview deployed. All 210 WebPs were checked against their source dimensions. Menu and equipment images loaded at 375px and 1440px without horizontal overflow.
 - Claude can start with the Founder city comparison. Check the new art crops and audio on a physical iPhone during the next playtest.
