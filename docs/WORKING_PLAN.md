@@ -1,5 +1,15 @@
 # Working plan
 
+## Current focus — making the first ten weeks playable
+
+- [x] Chef milestones, stock ordering and cost/burnout guidance on the Week screen.
+- [x] A six-step Chef practice week and a recommended plan with rest.
+- [x] Operating results that include food used, with save validation and French text.
+- [x] Stop charging a second cash payment for prepaid crates that spoil.
+- [x] Check ten guided weeks across all seven Chef cities and retain the balance contracts.
+- [ ] Watch new players play those ten weeks on a physical phone and record what still confuses them.
+- [ ] Apply the findings to the Physician’s opening.
+
 Started 23 Nov 2026 on branch `docs/review-and-plan`. This is the live to-do
 list for the next stretch of work. Tick items off as they land; move anything
 abandoned to "Dropped" with a one-line reason instead of deleting it.

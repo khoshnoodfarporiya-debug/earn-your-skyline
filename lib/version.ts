@@ -23,6 +23,8 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: "0.9.0-beta.19",
     date: "2026-12-02",
     changes: [
+      "A clearer start for the Chef: a short practice week, early milestones, stock ordering from the Week screen and plans with time to rest.",
+      "Kitchen results include food used and wasted. Spoiled crates no longer take cash a second time.",
       "New artwork illustrates the kitchen, life outside work, and the decisions you face as a Chef or Physician.",
       "People in the Physician’s practice now answer visits in their own words.",
     ],

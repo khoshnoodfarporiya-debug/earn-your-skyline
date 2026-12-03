@@ -220,7 +220,8 @@ export interface CareerDef {
     rng: Rng,
   ) => { log?: string; raiseEvent?: string } | void;
   /** Passive weekly maths: income, payroll, interest, drift, attrition. */
-  resolveWeek: (s: RunState, rng: Rng) => LedgerLine[];
+  /** actionCash is the outlay the engine already charged for this week's activities. */
+  resolveWeek: (s: RunState, rng: Rng, actionCash?: number) => LedgerLine[];
   /**
    * Serious trouble the run has fallen into this week.
    *

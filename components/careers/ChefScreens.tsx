@@ -898,6 +898,11 @@ function MoneyScreen({
         <h2 id="cash-h" className="text-sm font-semibold text-ink">
           {tr("The week")}
         </h2>
+        {k.opening && (
+          <p className={`mt-2 text-sm font-semibold ${k.opening.lastProfit >= 0 ? "text-good" : "text-alarm"}`}>
+            {tr("Kitchen operating result: {profit}.", { profit: money(k.opening.lastProfit) })}
+          </p>
+        )}
         <p className="mt-1 text-xs text-ink-faint">
           {tr("Takings clear the same night you serve. Everything below them arrives whether or not you unlock the door.")}
         </p>
