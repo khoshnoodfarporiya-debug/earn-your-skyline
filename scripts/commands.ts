@@ -8,6 +8,9 @@
  * Run: npx tsx scripts/commands.ts
  */
 
+import { planChoices } from "../lib/ui/recommend";
+import { whatChanged } from "../lib/ui/whatChanged";
+import { chefWeek, chefMilestones } from "../lib/ui/chefWeek";
 import { lifeMessageScene } from "../lib/ui/lifeArt";
 import { doctor, med, netWorth, startDebtOf } from "../lib/game/careers/doctor";
 import {
@@ -18120,6 +18123,84 @@ function tickLifeOnly(s: import("../lib/game/types").RunState, rest: number): nu
     "standing takes the career's own word",
     effectChips("chef", { reputation: 1 })[0]?.label === "Reviews",
   );
+}
+
+
+{
+  console.log("\nChef opening weeks\n" + "─".repeat(52));
+  const old = startRun(chef, 77);
+  check("an old kitchen without opening milestones still loads", chef.validateData!(old.data));
+  const bad = structuredClone(old);
+  (bad.data.kitchen as ReturnType<typeof kitchen>).opening = {
+    serviceWeeks: 0, profitableWeeks: -1, lastProfit: 0, lastFoodCost: 0, hired: false,
+  };
+  check("negative opening progress is rejected", !chef.validateData!(bad.data));
+  kitchen(bad).opening = { serviceWeeks: 0, profitableWeeks: 0, lastProfit: NaN, lastFoodCost: 0, hired: false };
+  check("non-finite operating results are rejected", !chef.validateData!(bad.data));
+  const quietChef = { ...chef, events: [] };
+  const clean = startRun(quietChef, 77);
+  const oldStock = structuredClone(clean);
+  kitchen(oldStock).larder.push({ id: "expired", produce: "basic", left: 95, unitCost: 10, boughtWeek: -20 });
+  const cleanResult = advanceWeek(quietChef, clean, { rest: 6 });
+  const wasteResult = advanceWeek(quietChef, oldStock, { rest: 6 });
+  check("discarding prepaid stock leaves cash equal to an otherwise identical quiet week",
+    cleanResult.state.r.cash === wasteResult.state.r.cash);
+  const studyResult = advanceWeek(quietChef, clean, { develop: 1, rest: 5 });
+  check("operating profit includes the outlay already charged for planned work",
+    kitchen(studyResult.state).opening!.lastProfit === kitchen(cleanResult.state).opening!.lastProfit - 150);
+  check("discarded crates still count against operating profit",
+    kitchen(wasteResult.state).opening!.lastProfit === kitchen(cleanResult.state).opening!.lastProfit - 950);
+  check("the waste ledger records an asset loss without a second payment",
+    wasteResult.ledger.some((line) => line.label.includes("Spoiled produce") && line.kind === "info" && line.amount === undefined));
+  const before = JSON.stringify(old);
+  const openingPlan = planChoices(chef, old, chef.timeBudget(old))[0].alloc;
+  const stock = chefWeek(old, openingPlan);
+  check("a new Chef is recommended work with two blocks of rest", openingPlan.rest === 2 && stock.services === 2);
+  check("stock guidance asks for food before the opening services", stock.needsStock && stock.target > 0);
+  check("forecast and milestone reads leave a save untouched",
+    (chefMilestones(old), JSON.stringify(old) === before));
+  const ordered = runCommand(chef, old, "buyProduce", "market:basic");
+  check("a real crate order satisfies the solo opening plan", !chefWeek(ordered, openingPlan).needsStock);
+  const served = advanceWeek(quietChef, ordered, openingPlan);
+  const k = kitchen(served.state);
+  const foodUsed = k.lastService!.lines.reduce((sum, line) => sum + line.foodCost, 0) + (k.lastService!.ingredientCost ?? 0);
+  check("operating results include the food consumed", k.opening!.lastFoodCost >= Math.round(foodUsed));
+  check("a completed service earns the first milestone", chefMilestones(served.state)[0].done && k.opening!.serviceWeeks === 1);
+  check("completed opening progress survives the save validator", chef.validateData!(served.state.data) && validateRun(JSON.parse(JSON.stringify(served.state))));
+  const spoiled = structuredClone(old);
+  kitchen(spoiled).larder.push({ id: "stale", produce: "basic", left: 95, unitCost: 10, boughtWeek: -20 });
+  check("expired crates do not satisfy the stock checklist", chefWeek(spoiled, openingPlan).stock === 0);
+  const emptyService = advanceWeek(quietChef, clean, openingPlan);
+  check("an empty service review explains the food shortage",
+    whatChanged(clean, emptyService.state, emptyService.ledger).risks.some((risk) => risk.go?.destination === "larder"));
+  check("a newly reached milestone is celebrated once",
+    whatChanged(ordered, served.state, served.ledger).opportunities.length >= 1 &&
+    whatChanged(served.state, served.state, served.ledger).opportunities.length === 0);
+  const resting = planChoices(chef, { ...old, r: { ...old.r, burnout: 80 } }, 5)[0];
+  check("a tired Chef is offered rest before more work", resting.kind === "rest" && chefWeek(old, resting.alloc).services > 0);
+
+  for (const city of KITCHEN_CITIES.map((city) => city.id)) {
+    let successes = 0;
+    let peak = 0;
+    for (let seed = 1; seed <= 12; seed++) {
+      let state = startRun(chef, seed, { city });
+      for (let week = 0; week < 10; week++) {
+        const plan = planChoices(chef, state, chef.timeBudget(state))[0].alloc;
+        for (let order = 0; order < 3; order++) {
+          const info = chefWeek(state, plan);
+          if (!info.needsStock || state.r.cash < info.price) break;
+          state = runCommand(chef, state, "buyProduce", "market:basic");
+        }
+        const result = advanceWeek(chef, state, plan);
+        state = result.event ? resolveEventChoice(chef, result.state, result.event.def, 0) : result.state;
+        peak = Math.max(peak, state.r.burnout);
+      }
+      if (kitchen(state).opening!.profitableWeeks >= 3 && state.r.cash > 0) successes++;
+    }
+    check(city + ": the guided first ten weeks reach three profitable weeks with cash left",
+      successes === 12, successes + "/12 runs");
+    check(city + ": the recommended opening keeps burnout below the lost-block threshold", peak <= 78, String(peak));
+  }
 }
 
 transferChecks().then(() => {

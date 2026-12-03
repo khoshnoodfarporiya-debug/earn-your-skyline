@@ -157,7 +157,8 @@ touched. Run the browser tests when you change a screen.
 ## 6. Where the work stands (2 Dec 2026)
 
 - Production is beta.18. PR #18 and tag v0.9.0-beta.18 point to merge commit c5a38ba.
-- Beta.19 is merged into beta through PR #19 at 9dac6aa. See the 2 December handoff below.
+- Beta.19 includes the art and bot work through PR #19 at 9dac6aa.
+- The Chef playability pass is on `feature/chef-first-ten-weeks`, in the same beta.19 batch. The latest session below records the first-ten-week flow and the spoilage accounting fix.
 
 - **Beta.18 was verified** at `8ced6ee`. It includes a clearer front
   door, expanded French for both open careers, art prompts, sound effects
@@ -289,9 +290,11 @@ touched. Run the browser tests when you change a screen.
 ### What to pick up next
 
 In priority order (details in [`WORKING_PLAN.md`](WORKING_PLAN.md)):
-1. Investigate the Founder bot’s Berlin advantage using the same seeds and horizon across cities.
-2. Play the new Chef and Life screens on an iPhone. Check the picture crops and audio together.
-3. Human playtests: one full run per career, with notes. For the Chef, watch
+1. Play the Chef opening on a real phone with a new player. Watch whether they understand the stock order, rest and operating result without help. Record where they hesitate.
+2. Apply what that test teaches to the Physician’s opening.
+3. Investigate the Founder bot’s Berlin advantage using the same seeds and horizon across cities.
+4. Play the new Chef and Life screens on an iPhone. Check the picture crops and audio together.
+5. Human playtests: one full run per career, with notes. For the Chef, watch
    whether a human who moves up from the stall early finds it too easy.
 
 ---
@@ -2133,3 +2136,18 @@ Beta.18 reached main through PR #18 after its GitHub checks passed. Beta.19 merg
 - The settlement Solicitor prepares files, settles and pays down the loan from surplus. It reached its goal in 240/240 runs across six cities. The disciplined Engineer starts with an affordable product and reinvests in a controller. It reached its goal in 160/160 runs across four cities. The plain control bots won zero of those 400 runs. Each city ran 40 seeds for 120 weeks. Only the simulated strategies changed.
 - Local production build, typecheck during build, lint, engine checks and the two 40-seed bot runs passed. The full local browser suite reported 453 passed and one intentional desktop skip in 11.7 minutes. GitHub verification passed in 20m9s, balance in 1m54s, and the Vercel preview deployed. All 210 WebPs were checked against their source dimensions. Menu and equipment images loaded at 375px and 1440px without horizontal overflow.
 - Claude can start with the Founder city comparison. Check the new art crops and audio on a physical iPhone during the next playtest.
+
+### 2 Dec 2026 — Codex makes the Chef’s first ten weeks easier to follow
+
+The owner found the game difficult and confusing and agreed to a Chef-first playability pass. Branch `feature/chef-first-ten-weeks`, within beta.19.
+
+- The Chef’s practice has six steps. It teaches ordering food, sharing the brigade’s capacity across services, keeping rest in the plan, and reading the result. Advanced tabs stay available for exploration.
+- A Week-screen card contains the next milestone, stock available versus planned kitchen workload, a priced standard-crate order, weekly fixed costs and estimated burnout after the planned work. The next goals are serving customers, earning an operating profit, three profitable weeks and a first hire. Find a cook opens the existing agency.
+- The steady Chef week has two service blocks, prep, two rest blocks and time front of house. More work uses the same brigade capacity. Existing time-budget limits still apply. The card calculates stock requirements without mutating the save. Named menus can still need specific pantry ingredients.
+- Each kitchen now optionally records `opening` counters and its latest operating result. Older saves load as before and begin counting profit milestones on their next week. Operating profit subtracts food and drink used, wasted stock, rent, wages, upkeep, accrued loan interest and the action outlay the engine already charged. Purchases, loan repayments and personal spending still have their own cash effects. The Week screen, review and Books screen show the result consistently.
+- Found and fixed a double charge. A crate was paid for when ordered and then charged again when it spoiled. Discarding it now records the asset loss and hygiene consequence, without another cash payment, matching the existing pantry rule. A regression check compares a quiet week with and without expired stock.
+- The Chef review names food shortages and celebrates newly reached milestones. Its sound follows the operating result. New player-facing text has French translations.
+- Engine opening checks use 12 seeds in each of the seven cities, ten weeks each. All 84 runs reached three profitable weeks with cash left and burnout below the lost-time threshold. The existing Chef balance contracts held at 40 seeds per city.
+- Next for Claude is a human playtest of those ten weeks, especially on an iPhone. Check that the player can explain the difference between cash and operating profit. Use those findings before applying the same approach to the Physician.
+- Verification completed locally. Production build and TypeScript, lint and engine checks passed. The full browser run passed 455 tests with one intentional desktop skip (7.1 min). After the final review and agency refinements, 62 focused browser tests passed (1.3 min). The 40-seed Chef balance run held every contract. English and French layouts were inspected at 375px, and English at 1440px.
+- The working changes are local on feature/chef-first-ten-weeks. The production preview is available at http://localhost:3500 while the local server is running.

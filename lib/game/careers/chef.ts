@@ -488,7 +488,7 @@ export const chef: CareerDef = {
     {
       id: "burnout",
       label: "Burnout",
-      hint: "Kitchens run hot. At 100 you stop, and the room stops with you.",
+      hint: "Above 78 you lose a time block. At 100, a collapse forces a setback. Rest brings burnout down.",
       format: "int",
       min: 0,
       max: 100,
@@ -1874,7 +1874,7 @@ export const chef: CareerDef = {
     return;
   },
 
-  resolveWeek: (s, rng) => {
+  resolveWeek: (s, rng, actionCash = 0) => {
     const k = kitchen(s);
     const out: LedgerLine[] = [];
     const prep = s.r._prep ?? 0;
@@ -1913,9 +1913,8 @@ export const chef: CareerDef = {
     if (spoiled.covers > 0) {
       out.push({
         label: tr("Spoiled produce — {covers} covers' worth", { covers: spoiled.covers }),
-        amount: -spoiled.cost,
-        kind: "expense",
-        note: tr("Bought, never served."),
+        kind: "info",
+        note: tr("{cost} of stock wasted. Paid for when ordered.", { cost: money(spoiled.cost) }),
       });
       /* Waste is not only money. A kitchen throwing food away is a kitchen
          that ordered badly, and it shows up on the plate soon enough. */
@@ -2608,8 +2607,8 @@ export const chef: CareerDef = {
       });
     }
 
+    const interest = loanInterest(s.r.debt);
     if (s.r.debt > 0) {
-      const interest = loanInterest(s.r.debt);
       s.r.debt += interest;
       out.push({
         label: tr("Fit-out loan interest"),
@@ -2650,7 +2649,7 @@ export const chef: CareerDef = {
      * added to cash where it was calculated — the same rule the crates,
      * rent, wages and upkeep have always followed.
      */
-    s.r.cash += revenue - r - w - kitCost - spoiled.cost;
+    s.r.cash += revenue - r - w - kitCost;
     s.r._lastRevenue = revenue;
 
     /*
@@ -2680,6 +2679,16 @@ export const chef: CareerDef = {
     }
     /* Kept for the Money screen, which reports the week rather than recomputing
        it: what food cost, what was thrown away, and what the pantry is worth. */
+    const foodUsed = ingredientCost + poured.cost + lines.reduce((sum, line) => sum + line.foodCost, 0);
+    const foodCost = Math.round(foodUsed + spoiled.cost + binned.cost);
+    const operatingProfit = Math.round(revenue - r - w - kitCost - interest - foodCost - actionCash);
+    k.opening = {
+      serviceWeeks: (k.opening?.serviceWeeks ?? 0) + (served > 0 ? 1 : 0),
+      profitableWeeks: (k.opening?.profitableWeeks ?? 0) + (operatingProfit > 0 ? 1 : 0),
+      lastProfit: operatingProfit,
+      lastFoodCost: foodCost,
+      hired: !!k.opening?.hired || k.staff.length > 0,
+    };
     s.r._ingredientSpend = Math.round(ingredientCost);
     s.r._wasteCost = Math.round(spoiled.cost + binned.cost);
     s.r._burnoutPeak = Math.max(s.r._burnoutPeak ?? 0, s.r.burnout);
@@ -2913,6 +2922,15 @@ export const chef: CareerDef = {
     if (typeof k !== "object" || k === null) return false;
     const st = k as KitchenState;
     if (!PREMISES_BY_ID.has(st.premises)) return false;
+    if (st.opening !== undefined) {
+      const o = st.opening;
+      if (!o || typeof o !== "object" ||
+        !Number.isSafeInteger(o.serviceWeeks) || o.serviceWeeks < 0 ||
+        !Number.isSafeInteger(o.profitableWeeks) || o.profitableWeeks < 0 ||
+        typeof o.lastProfit !== "number" || !Number.isFinite(o.lastProfit) ||
+        typeof o.lastFoodCost !== "number" || !Number.isFinite(o.lastFoodCost) || o.lastFoodCost < 0 ||
+        typeof o.hired !== "boolean") return false;
+    }
     if (!Array.isArray(st.larder) || !Array.isArray(st.staff)) return false;
     if (st.larder.some((l) => !PRODUCE_BY_ID.has(l.produce))) return false;
     /* Optional, like the fleet: undefined is a valid older save. */

@@ -18,6 +18,7 @@ import { PlanPicker } from "./PlanPicker";
 import { CommitBar } from "./CommitBar";
 import { TrendCard } from "./TrendCard";
 import { LifeCard } from "./LifeCard";
+import { ChefWeek } from "./ChefWeek";
 import Image from "next/image";
 import { mentorFor } from "@/lib/ui/mentors";
 
@@ -68,6 +69,8 @@ export function Overview({
   onDismissStep,
   onPayLoan,
   onShowAround,
+  dispatch,
+  onFindCook,
 }: {
   career: CareerDef;
   state: RunState;
@@ -84,6 +87,8 @@ export function Overview({
   onNavigate: (screen: ScreenId) => void;
   onDismissStep: (id: string) => void;
   onPayLoan: () => void;
+  dispatch: (command: string, arg: string) => void;
+  onFindCook: () => void;
   /** Start the mentor's first-run tour again, from its first step. */
   onShowAround?: () => void;
 }) {
@@ -141,6 +146,9 @@ export function Overview({
               `topAlerts`. Inside the left column rather than above the grid,
               so the pinned commit card beside it starts level with them
               instead of a screen further down. */}
+          {state.careerId === "chef" && (
+            <ChefWeek state={state} alloc={alloc} dispatch={dispatch} onNavigate={onNavigate} onFindCook={onFindCook} />
+          )}
           <NeedsYou
             alerts={topAlerts(alerts)}
             remaining={Math.max(0, alerts.length - topAlerts(alerts).length)}

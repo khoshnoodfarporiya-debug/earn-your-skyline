@@ -1,6 +1,7 @@
 "use client";
 
 import { tr, trx } from "@/lib/i18n/core";
+import { kitchen } from "@/lib/game/careers/chef";
 import { weekVerdict } from "@/lib/ui/whatChanged";
 import { lifeOf } from "@/lib/game/life";
 import { useEffect, useRef } from "react";
@@ -50,6 +51,7 @@ export function WeekReview({
   returnFocusTo?: React.RefObject<HTMLElement | null>;
 }) {
   const net = ledger.reduce((sum, l) => sum + (l.amount ?? 0), 0);
+  const opening = state.careerId === "chef" ? kitchen(state).opening : undefined;
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = "week-review-title";
 
@@ -127,8 +129,13 @@ export function WeekReview({
             it feel human). */}
         <div className="border-b border-rule px-5 py-3">
           <p className="text-[15px] font-semibold leading-snug text-ink">
-            {weekVerdict(ledger)}
+            {opening
+              ? tr("Kitchen operating result: {profit}.", { profit: money(opening.lastProfit) })
+              : weekVerdict(ledger)}
           </p>
+          {opening && <p className="mt-1 text-[13px] leading-snug text-ink-soft">
+            {tr("After food used and wasted, rent, wages, upkeep, loan interest and planned work. Food used and wasted cost {food}.", { food: money(opening.lastFoodCost) })}
+          </p>}
           {(() => {
             /* Your name, when it moved this week (lib/game/life.ts). */
             const moved = lifeOf(state).log[0];
@@ -211,7 +218,7 @@ export function WeekReview({
             <tfoot>
               <tr className="border-t-2 border-rule">
                 <td className="pt-3 text-[14px] font-semibold">
-                  {tr("Net for the week")}
+                  {state.careerId === "chef" ? tr("Weekly ledger total") : tr("Net for the week")}
                 </td>
                 <td className="pt-3 text-right">
                   <span
@@ -315,7 +322,7 @@ export function WeekReview({
                 It used to say "nothing went wrong" underneath a list of the
                 things that had gone wrong. */}
             <p className="text-[14.5px] leading-relaxed text-ink-soft">
-              {isQuiet(changes)
+              {isQuiet(changes) && !opening
                 ? tr("A quiet week. Nothing went wrong, which is its own kind of result.")
                 : tr("No event to decide this week. Everything above happened on its own.")}
             </p>
