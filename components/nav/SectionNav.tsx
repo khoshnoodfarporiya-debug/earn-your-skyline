@@ -3,6 +3,7 @@
 import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import { sectionOf, type ScreenId } from "@/lib/ui/navigation";
+import type { Severity } from "@/lib/ui/alerts";
 
 /**
  * Sub-navigation within a section: the sibling screens, and nothing else.
@@ -18,6 +19,7 @@ export function SectionNav({
   active,
   careerId,
   onNavigate,
+  badges = {},
 }: {
   active: ScreenId;
   /* Which career is looking. Two careers can share a screen id — `home` is
@@ -25,6 +27,8 @@ export function SectionNav({
      sibling screens are different in each. */
   careerId: string;
   onNavigate: (screen: ScreenId) => void;
+  /** Per-screen alert badges so players can spot which sub-tab needs attention. */
+  badges?: Partial<Record<ScreenId, { severity: Severity; count: number }>>;
 }) {
   const section = sectionOf(active, careerId);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -70,15 +74,26 @@ export function SectionNav({
         >
           {section.screens.map((screen) => {
             const isActive = screen.id === active;
+            const badge = badges[screen.id];
             return (
               <button
                 key={screen.id}
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onNavigate(screen.id)}
-                className={`tab shrink-0 ${isActive ? "is-on" : ""}`}
+                className={`tab shrink-0 gap-1.5 ${isActive ? "is-on" : ""}`}
               >
-                {trx(screen.label)}
+                <span>{trx(screen.label)}</span>
+                {badge && (
+                  <span
+                    aria-hidden
+                    className={`h-2 w-2 rounded-full ${
+                      badge.severity === "critical"
+                        ? "bg-alarm"
+                        : "bg-caution"
+                    }`}
+                  />
+                )}
               </button>
             );
           })}

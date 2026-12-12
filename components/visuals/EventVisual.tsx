@@ -40,6 +40,7 @@ export function EventVisual({
       scrim="bottom"
       sizes="(max-width: 640px) 100vw, 512px"
       className="border-b border-rule"
+      imageClassName="art-drift"
     >
       <div className="absolute inset-x-0 top-0 flex flex-wrap items-center gap-1.5 p-3">
         <span className="sign rounded-full border border-rule bg-void/80 px-2 py-0.5 text-[11.5px] text-ink-soft backdrop-blur-[2px]">

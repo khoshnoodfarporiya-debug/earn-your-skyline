@@ -2151,3 +2151,22 @@ The owner found the game difficult and confusing and agreed to a Chef-first play
 - Next for Claude is a human playtest of those ten weeks, especially on an iPhone. Check that the player can explain the difference between cash and operating profit. Use those findings before applying the same approach to the Physician.
 - Verification completed locally. Production build and TypeScript, lint and engine checks passed. The full browser run passed 455 tests with one intentional desktop skip (7.1 min). After the final review and agency refinements, 62 focused browser tests passed (1.3 min). The 40-seed Chef balance run held every contract. English and French layouts were inspected at 375px, and English at 1440px.
 - The working changes are local on feature/chef-first-ten-weeks. The production preview is available at http://localhost:3500 while the local server is running.
+
+### 12 Dec 2026 — Antigravity: motion, clarity and design mastery upgrades (Phases 1–3)
+
+Branch `feature/practice-week` (PR #21, rebased/merged cleanly on top of `origin/beta` at `e3ab5c2`, preserving all beta.17–beta.19 work including French i18n, Settings audio/music, tour art, Life layer, and Chef opening improvements):
+
+- **Phase 1 (Motion & core turn loop):**
+  - `components/ui/AnimatedNumber.tsx`: rolling tabular-num interpolation (ease-out quart, reduced-motion safe) wired into `StatusStrip` (Cash, Debt, Goal %) and `WeekReview` (rolling Net hero figure).
+  - `components/ui/SkylineProgress.tsx`: living architectural SVG skyline whose windows illuminate progressively from 0% to 100% Goal progress, shown in `OverviewHero` (sm+) and `StatusStrip` (mobile).
+  - `app/globals.css`: career-tinted ambient room glow on `[data-career]`, staggered reveals (`.stagger-1..3`), subtle hero/event Ken Burns drift (`.art-drift`), and tactile pill settle (`.choice.is-on`), all disabled under `prefers-reduced-motion: reduce`.
+  - `components/overview/StatusStrip.tsx` & `Overview.tsx`: live projected cash delta pill in the sticky strip while planning.
+  - `components/WeekReview.tsx`: leads with the 1-sentence verdict + rolling Net figure, collapses `Every line` inside `<details>` when an event or key changes are present so urgent decisions never sit below a long table.
+- **Phase 2 (Easiness & clarity):**
+  - `components/overview/PlanPicker.tsx`: colour-coded segmented time-block bar (Work / Growth / Rest / Free) + live micro-impact preview on each one-tap plan pill, wired to `lib/ui/sound.ts` (`play("tap")`).
+  - `components/nav/SectionNav.tsx` & `components/Game.tsx`: per-screen alert dots routed straight to the sub-tab that needs attention; practice week always pre-fills its demo plan.
+  - `components/onboarding/GuidedTour.tsx`: slim top progress bar across all tour steps.
+  - `components/purchase/PurchaseShelf.tsx` & `PurchaseCard.tsx`: smart shop filter pills (`All` / `Can buy` / `Owned` / `Later`) and progress-to-afford bars on unaffordable items.
+- **Phase 3 (Visual unity):**
+  - Unified legacy bordered panels in `Shelf.tsx`, `AccountGate.tsx`, and semantic palette tokens in `Meters.tsx`.
+

@@ -212,6 +212,16 @@ export function GuidedTour({
             />
           </div>
         )}
+        {/* Slim progress bar across the top so the tour feels light and bounded. */}
+        <div
+          aria-hidden
+          className="mb-3 h-[2px] w-full overflow-hidden rounded-full bg-rule-soft"
+        >
+          <div
+            className="h-full rounded-full bg-clinical transition-[width] duration-300 ease-out"
+            style={{ width: `${((step + 1) / Math.max(1, steps.length)) * 100}%` }}
+          />
+        </div>
         <div key={step} className="swap-in flex items-start gap-3">
           <Image
             src={mentor.portrait}

@@ -52,14 +52,20 @@ export function Shelf({
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="rounded-lg border border-rule bg-card p-4">
-      <h2 className="text-sm font-semibold text-ink">{title}</h2>
-      <p className="mt-1 text-xs text-ink-faint">{note}</p>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+    <section className="form overflow-hidden">
+      <div className="form-head px-4 py-3 sm:px-5">
+        <h2 className="t-card text-ink">{title}</h2>
+        <p className="mt-0.5 text-[12.5px] text-ink-soft">{note}</p>
+      </div>
+      <ul className="grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4">
         {items.map((i) => (
           <li
             key={i.id}
-            className="flex flex-col justify-between gap-2 overflow-hidden rounded border border-rule-soft p-3 text-xs"
+            className={`flex flex-col justify-between gap-2.5 overflow-hidden rounded-form p-3 text-xs transition ${
+              i.disabled
+                ? "well opacity-85"
+                : "bg-card-high shadow-form hover:ring-1 hover:ring-clinical/40"
+            }`}
           >
             <div>
               {i.art && (
@@ -69,16 +75,16 @@ export function Shelf({
                   className="mb-2.5 w-full"
                 />
               )}
-              <p className="font-medium text-ink">{trx(i.label)}</p>
-              <p className="mt-0.5 text-ink-faint">{trx(i.blurb)}</p>
-              <p className="mt-1 text-ink-faint">{i.meta}</p>
+              <p className="text-[14px] font-semibold text-ink">{trx(i.label)}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">{trx(i.blurb)}</p>
+              <p className="num mt-1.5 text-[12px] text-ink-faint">{i.meta}</p>
             </div>
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-1">
               <button
                 type="button"
                 disabled={i.disabled}
                 onClick={() => onCommand(cmd, i.id)}
-                className="btn btn-sm btn-secondary"
+                className={`btn btn-sm ${i.disabled ? "btn-secondary" : "btn-primary"}`}
               >
                 {i.price > 0 ? money(i.price) : tr("Take it")}
               </button>
@@ -86,7 +92,7 @@ export function Shelf({
                   a tooltip is not reachable by keyboard and is not read out,
                   so the one player who most needs the reason never gets it. */}
               {i.disabled && i.why && (
-                <span className="text-ink-faint">{trx(i.why)}</span>
+                <span className="text-[12px] text-caution/90">{trx(i.why)}</span>
               )}
             </div>
           </li>

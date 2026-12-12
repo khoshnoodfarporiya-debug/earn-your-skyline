@@ -335,7 +335,7 @@ function GameScreen({
   const budget = career.timeBudget(state);
   const spent = timeSpent(career, alloc);
   useEffect(() => {
-    if (autoplan !== true || state.outcome) return;
+    if ((!practice && autoplan !== true) || state.outcome) return;
     if (filledWeek.current === state.week) return;
     filledWeek.current = state.week;
     if (spent > 0) return;
@@ -346,7 +346,7 @@ function GameScreen({
     }
     // Once per week, on arrival: deliberately not on every change of state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplan, state.week]);
+  }, [autoplan, practice, state.week]);
   /* Between arrival and commit the run can change (a purchase, a hire). While
      the week is still exactly the plan the game filled in, follow the new
      recommendation; once the player has changed it, it is theirs. */
@@ -737,6 +737,12 @@ function GameScreen({
       { severity: "critical" | "warning" | "info"; count: number }
     >
   > = {};
+  const screenBadges: Partial<
+    Record<
+      ScreenId,
+      { severity: "critical" | "warning" | "info"; count: number }
+    >
+  > = {};
   for (const alert of alerts) {
     const target = sectionOf(alert.destination, state.careerId).id;
     const existing = badges[target];
@@ -745,6 +751,13 @@ function GameScreen({
     } else {
       existing.count += 1;
       if (alert.severity === "critical") existing.severity = "critical";
+    }
+    const existingScreen = screenBadges[alert.destination];
+    if (!existingScreen) {
+      screenBadges[alert.destination] = { severity: alert.severity, count: 1 };
+    } else {
+      existingScreen.count += 1;
+      if (alert.severity === "critical") existingScreen.severity = "critical";
     }
   }
 
@@ -911,6 +924,7 @@ function GameScreen({
           active={screen}
           careerId={state.careerId}
           onNavigate={setScreen}
+          badges={screenBadges}
         />
       )}
 

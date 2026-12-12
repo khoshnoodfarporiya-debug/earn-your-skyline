@@ -13,6 +13,9 @@ import { MedIcon } from "../visuals/MedIcon";
 import { PurchaseCard } from "./PurchaseCard";
 import { PurchaseDetail } from "./PurchaseDetail";
 import { PurchaseToast, ToastStack } from "./PurchaseToast";
+import { play } from "@/lib/ui/sound";
+
+type ShopFilter = "all" | "ready" | "owned" | "later";
 
 /**
  * A CATALOGUE
@@ -63,6 +66,7 @@ export function PurchaseShelf({
 }) {
   const shown = purchaseGroups(state, groups);
   const [tab, setTab] = useState<PurchaseGroupId>(groups[0]);
+  const [filter, setFilter] = useState<ShopFilter>("all");
   const [detail, setDetail] = useState<PurchaseItem | null>(null);
   const [toasts, setToasts] = useState<
     { key: number; item: PurchaseItem; spent: number; balance: number }[]
@@ -149,13 +153,25 @@ export function PurchaseShelf({
 
   if (shown.length === 0) return null;
 
+  const readyCount = active.items.filter(
+    (i) => !i.owned && i.affordable && !purchaseBlocker(i),
+  ).length;
+  const ownedCount = active.items.filter((i) => i.owned).length;
+  const laterCount = active.items.length - readyCount - ownedCount;
+  const visibleItems = active.items.filter((i) => {
+    if (filter === "ready") return !i.owned && i.affordable && !purchaseBlocker(i);
+    if (filter === "owned") return i.owned;
+    if (filter === "later") return !i.owned && (!i.affordable || !!purchaseBlocker(i));
+    return true;
+  });
+
   return (
     <section className="form overflow-hidden" aria-label={heading ?? tr("Purchases")}>
       {heading && (
         <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
           <h3 className="sign text-[11.5px] text-ink-soft">{heading}</h3>
           <span className="num text-[12px] text-ink-soft">
-            {active.items.filter((i) => i.owned).length} {tr("of")}{" "}
+            {ownedCount} {tr("of")}{" "}
             {active.items.length} {tr("owned")}
           </span>
         </div>
@@ -172,7 +188,10 @@ export function PurchaseShelf({
               key={g.id}
               role="tab"
               aria-selected={g.id === active.id}
-              onClick={() => setTab(g.id)}
+              onClick={() => {
+                setTab(g.id);
+                setFilter("all");
+              }}
               className={`tab shrink-0 gap-1.5 ${g.id === active.id ? "is-on" : ""}`}
             >
               <MedIcon name={g.icon} className="h-4 w-4" />
@@ -182,33 +201,70 @@ export function PurchaseShelf({
         </div>
       )}
 
-      <p className="border-b border-rule-soft px-5 py-3 text-[12.5px] leading-relaxed text-ink-soft">
-        {trx(active.note)}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule-soft px-4 py-3 sm:px-5">
+        <p className="min-w-0 flex-1 text-[12.5px] leading-relaxed text-ink-soft">
+          {trx(active.note)}
+        </p>
+        {active.items.length >= 4 && (
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label={tr("Filter items")}>
+            {(
+              [
+                ["all", `${tr("All")} (${active.items.length})`],
+                ["ready", `${tr("Can buy")} (${readyCount})`],
+                ["owned", `${tr("Owned")} (${ownedCount})`],
+                ["later", `${tr("Later")} (${laterCount})`],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={filter === id}
+                onClick={() => {
+                  play("tap");
+                  setFilter(id);
+                }}
+                className={`choice min-h-[32px] px-2.5 text-[11.5px] ${
+                  filter === id ? "is-on" : ""
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/*
        * Compact rows (Nov 2026, the owner's request): a small picture, the
        * name, the price and one status line, with the full picture and every
-       * detail one tap away in `PurchaseDetail`. The big 4:3 cards made the
-       * Physician's Build screen about 13,300px tall on a phone. One column on
-       * a phone, two from 640, three from 1024.
+       * detail one tap away in `PurchaseDetail`.
        */}
-      <div className={`grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4 ${narrow ? "" : "lg:grid-cols-3"}`}>
-        {active.items.map((item) => (
-          <PurchaseCard
-            key={item.id}
-            item={item}
-            busy={pending.current === item.id}
-            justAffordable={justAffordable.has(item.id)}
-            onOpen={(e?: unknown) => {
-              void e;
-              openerRef.current = document.activeElement as HTMLElement;
-              setDetail(item);
-            }}
-            onBuy={() => buy(item)}
-          />
-        ))}
-      </div>
+      {visibleItems.length === 0 ? (
+        <p className="px-5 py-6 text-center text-[13px] text-ink-faint">
+          {filter === "ready"
+            ? tr("Nothing here is within reach just yet.")
+            : filter === "owned"
+              ? tr("You do not own anything in this group yet.")
+              : tr("Nothing waiting here.")}
+        </p>
+      ) : (
+        <div className={`grid gap-2.5 p-3 sm:grid-cols-2 sm:p-4 ${narrow ? "" : "lg:grid-cols-3"}`}>
+          {visibleItems.map((item) => (
+            <PurchaseCard
+              key={item.id}
+              item={item}
+              busy={pending.current === item.id}
+              justAffordable={justAffordable.has(item.id)}
+              onOpen={(e?: unknown) => {
+                void e;
+                openerRef.current = document.activeElement as HTMLElement;
+                setDetail(item);
+              }}
+              onBuy={() => buy(item)}
+            />
+          ))}
+        </div>
+      )}
 
       {detail && (
         <PurchaseDetail
