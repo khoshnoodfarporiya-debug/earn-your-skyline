@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import {
   overallReputation,
@@ -39,9 +40,9 @@ export function StandingPanel({
   return (
     <div className="stack">
       <Panel
-        title="Overall"
+        title={tr("Overall")}
         aside={`${Math.round(overall)} · ${repWord(overall)}`}
-        note="A weighted blend of the five standing categories, scaled by whether you are believed to be honest. Credibility carries the most weight; ethics multiplies the rest."
+        note={tr("A weighted blend of the five standing categories, scaled by whether you are believed to be honest. Credibility carries the most weight; ethics multiplies the rest.")}
       >
         <Bar value={overall} />
       </Panel>
@@ -54,7 +55,7 @@ export function StandingPanel({
        * and what raises it. Those four things are a paragraph each, so the
        * layout is a list.
        */}
-      <Panel title="How you are seen" flush>
+      <Panel title={tr("How you are seen")} flush>
         <ul className="divide-y divide-rule-soft">
           {rows.map((row) => {
             /* The most recent movement for this category, so the "why" is
@@ -67,7 +68,7 @@ export function StandingPanel({
                     <span className="text-ink-faint">
                       <MedIcon name={row.guide.icon} className="h-4 w-4" />
                     </span>
-                    {row.label}
+                    {trx(row.label)}
                   </h4>
                   <p className="flex items-baseline gap-2">
                     {/* Direction over twelve weeks, which a value and a
@@ -105,10 +106,10 @@ export function StandingPanel({
                     }
                   >
                     {Math.abs(row.delta) < 0.5
-                      ? "Flat over 12 weeks"
-                      : `${row.delta > 0 ? "+" : "−"}${Math.abs(row.delta).toFixed(1)} over 12 weeks`}
+                      ? tr("Flat over 12 weeks")
+                      : tr("{v0}{v1} over 12 weeks", { v0: row.delta > 0 ? "+" : "−", v1: Math.abs(row.delta).toFixed(1) })}
                   </span>
-                  {last && <span className="text-ink-soft"> — {last.why}</span>}
+                  {last && <span className="text-ink-soft"> — {trx(last.why)}</span>}
                 </p>
 
                 <dl className="mt-2.5 space-y-1.5 border-t border-rule-soft pt-2">
@@ -116,19 +117,19 @@ export function StandingPanel({
                     {/* The mechanisms that touch this number, from the game
                         data — kept distinct from the route below, which is
                         advice about what to do next. */}
-                    <dt className="t-label text-ink-faint">Moved by:</dt>
+                    <dt className="t-label text-ink-faint">{tr("Moved by:")}</dt>
                     <dd className="num mt-0.5 text-[12px] text-ink-faint">
                       {row.driver}
                     </dd>
                   </div>
                   <div>
-                    <dt className="t-label text-ink-faint">What it does</dt>
+                    <dt className="t-label text-ink-faint">{tr("What it does")}</dt>
                     <dd className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">
                       {row.guide.effect}
                     </dd>
                   </div>
                   <div>
-                    <dt className="t-label text-ink-faint">How to raise it</dt>
+                    <dt className="t-label text-ink-faint">{tr("How to raise it")}</dt>
                     <dd className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">
                       {row.guide.route}
                     </dd>
@@ -138,7 +139,7 @@ export function StandingPanel({
                         onClick={() => onNavigate(row.guide.destination)}
                         className="btn btn-secondary"
                       >
-                        Go there
+                        {tr("Go there")}
                       </button>
                     </dd>
                   </div>
@@ -150,15 +151,14 @@ export function StandingPanel({
       </Panel>
 
       <Panel
-        title="What changed"
+        title={tr("What changed")}
         aside={`last ${Math.min(6, state.week)} weeks`}
-        note="Every movement, with the reason recorded at the moment it happened."
+        note={tr("Every movement, with the reason recorded at the moment it happened.")}
         flush
       >
         {changes.length === 0 ? (
           <p className="px-5 py-5 text-[14px] text-ink-soft">
-            Nothing has moved recently. Standing drifts slowly when the weeks
-            are quiet.
+            {tr("Nothing has moved recently. Standing drifts slowly when the weeks are quiet.")}
           </p>
         ) : (
           <ul className="divide-y divide-rule-soft">
@@ -168,7 +168,7 @@ export function StandingPanel({
                 className="flex items-baseline gap-3 px-5 py-2"
               >
                 <span className="num w-12 shrink-0 text-[12px] text-ink-faint">
-                  wk {c.week}
+                  {tr("wk")} {c.week}
                 </span>
                 <span
                   className={`num w-12 shrink-0 text-[12.5px] ${
@@ -179,7 +179,7 @@ export function StandingPanel({
                   {Math.abs(c.delta).toFixed(1)}
                 </span>
                 <span className="min-w-0 flex-1 text-[13px] leading-snug text-ink-soft">
-                  {c.why}
+                  {trx(c.why)}
                 </span>
               </li>
             ))}

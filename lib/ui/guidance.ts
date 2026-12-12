@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { med } from "../game/careers/doctor";
 import { activeCities, capacityIn } from "../game/medical/sim";
@@ -65,25 +66,25 @@ export function nextStep(
   if (allocatedBlocks === 0) {
     return {
       id: "allocate",
-      title: "Assign your time",
-      detail: "Nothing happens until you spend at least one block.",
+      title: tr("Assign your time"),
+      detail: tr("Nothing happens until you spend at least one block."),
     };
   }
 
   if (allocatedBlocks < budget) {
     return {
       id: "allocate:partial",
-      title: `${budget - allocatedBlocks} block${budget - allocatedBlocks === 1 ? "" : "s"} still unassigned`,
+      title: tr("{v0} block{v1} still unassigned", { v0: budget - allocatedBlocks, v1: budget - allocatedBlocks === 1 ? "" : "s" }),
       detail:
-        "Unused blocks are wasted — the week resolves whether or not you spend them.",
+        tr("Unused blocks are wasted — the week resolves whether or not you spend them."),
     };
   }
 
   if (!hasCommitted && state.week === 1) {
     return {
       id: "intro:commit",
-      title: "Commit the week",
-      detail: "Nothing is spent, and nothing resolves, until you do.",
+      title: tr("Commit the week"),
+      detail: tr("Nothing is spent, and nothing resolves, until you do."),
     };
   }
 
@@ -114,11 +115,11 @@ export function nextStep(
   if (week >= 3 && capacity > 0 && demand > capacity * 1.15) {
     return {
       id: "capacity",
-      title: "More patients than you can see",
+      title: tr("More patients than you can see"),
       detail:
-        "Hiring adds hours; premises add room. Whichever you have less of is the one to buy.",
+        tr("Hiring adds hours; premises add room. Whichever you have less of is the one to buy."),
       destination: "staff",
-      actionLabel: "Open Staff",
+      actionLabel: tr("Open Staff"),
     };
   }
 
@@ -126,22 +127,22 @@ export function nextStep(
   if (week >= 6 && m.departments.length === 1 && state.r.cash > 20_000) {
     return {
       id: "departments",
-      title: "You only treat general practice",
+      title: tr("You only treat general practice"),
       detail:
-        "Everything else that walks in gets referred out. A second department is the biggest single earner available to you.",
+        tr("Everything else that walks in gets referred out. A second department is the biggest single earner available to you."),
       destination: "build",
-      actionLabel: "Open Build",
+      actionLabel: tr("Open Build"),
     };
   }
 
   if (week >= 10 && m.staff.length === 0) {
     return {
       id: "delegate",
-      title: "Every hour of treatment is still your own",
+      title: tr("Every hour of treatment is still your own"),
       detail:
-        "Hired clinicians add capacity that does not cost you burnout. This is how the practice outgrows you.",
+        tr("Hired clinicians add capacity that does not cost you burnout. This is how the practice outgrows you."),
       destination: "staff",
-      actionLabel: "Open Staff",
+      actionLabel: tr("Open Staff"),
     };
   }
 
@@ -149,22 +150,22 @@ export function nextStep(
   if (week >= 14 && state.r.cpd >= 40 && m.qualifications.length === 1) {
     return {
       id: "qualifications",
-      title: "You have CPD banked",
+      title: tr("You have CPD banked"),
       detail:
-        "Qualifications let you personally treat what would otherwise need a consultant on the payroll.",
+        tr("Qualifications let you personally treat what would otherwise need a consultant on the payroll."),
       destination: "career",
-      actionLabel: "Open Career",
+      actionLabel: tr("Open Career"),
     };
   }
 
   if (week >= 18 && cities.length === 1 && state.r.cash > 60_000) {
     return {
       id: "expand",
-      title: "One city will eventually cap you",
+      title: tr("One city will eventually cap you"),
       detail:
-        "A market can only hold as many patients as live in it. Expanding is how the late game exists.",
+        tr("A market can only hold as many patients as live in it. Expanding is how the late game exists."),
       destination: "cities",
-      actionLabel: "Open Cities",
+      actionLabel: tr("Open Cities"),
     };
   }
 

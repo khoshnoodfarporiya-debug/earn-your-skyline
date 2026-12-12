@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { EmptyState } from "../ui/EmptyState";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
@@ -74,10 +75,10 @@ export function CasesPanel({
       {/* --------------------------------------------------------- triage */}
       <section className="form">
         <div className="form-head px-5 py-2.5">
-          <h3 className="sign text-[11.5px] text-ink-soft">Triage policy</h3>
+          <h3 className="sign text-[11.5px] text-ink-soft">{tr("Triage policy")}</h3>
         </div>
         <p className="border-b border-rule-soft px-5 py-2.5 text-[12px] text-ink-soft">
-          When more arrives than you can treat, this decides who gets seen.
+          {tr("When more arrives than you can treat, this decides who gets seen.")}
         </p>
         <div className="grid gap-px bg-rule-soft sm:grid-cols-3">
           {TRIAGE.map((t) => (
@@ -100,11 +101,11 @@ export function CasesPanel({
                   }`}
                 />
                 <h4 className="text-[14px] font-semibold text-ink">
-                  {t.label}
+                  {trx(t.label)}
                 </h4>
               </div>
               <p className="mt-1 text-[12px] leading-snug text-ink-soft">
-                {t.blurb}
+                {trx(t.blurb)}
               </p>
             </button>
           ))}
@@ -117,11 +118,11 @@ export function CasesPanel({
       <section className="form" aria-labelledby="caseload-title">
         <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
           <h3 id="caseload-title" className="sign text-[11.5px] text-ink-soft">
-            Last week&rsquo;s caseload
+            {tr("Last week’s caseload")}
           </h3>
           {cases.length > 0 && (
             <span className="num text-[12px] text-ink-soft">
-              {cases.reduce((n, c) => n + c.arrived, 0)} presented
+              {cases.reduce((n, c) => n + c.arrived, 0)} {tr("presented")}
             </span>
           )}
         </div>
@@ -149,11 +150,8 @@ export function CasesPanel({
 
         {missed.length > 0 && (
           <p className="border-t border-rule bg-paper px-5 py-3 text-[12.5px] leading-relaxed text-ink-soft">
-            <span className="text-caution">Amber</span> figures are patients you
-            turned away — about{" "}
-            <span className="num text-ink">{money(missedValue)}</span> of
-            billing. Open the department, buy the equipment or hire the staff
-            and that becomes yours.
+            <span className="text-caution">{tr("Amber")}</span> {tr("figures are patients you turned away — about")}{" "}
+            <span className="num text-ink">{money(missedValue)}</span> {tr("of billing. Open the department, buy the equipment or hire the staff and that becomes yours.")}
           </p>
         )}
       </section>

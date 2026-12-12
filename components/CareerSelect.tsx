@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useState } from "react";
 import {
   CAREER_PREVIEWS,
@@ -11,6 +12,7 @@ import { careerVisual } from "@/lib/ui/visuals";
 import { ArtFrame } from "./visuals/ArtFrame";
 import { StartCityPicker } from "./StartCityPicker";
 import { BetaBadge } from "./BetaBadge";
+import { Settings } from "./Settings";
 import { BrandLockup } from "./BrandLockup";
 import { InstallHint } from "./onboarding/InstallHint";
 import { MoveProgress } from "./MoveProgress";
@@ -80,7 +82,10 @@ export function CareerSelect({
       <header className="rise">
         <div className="flex items-center justify-between gap-3">
           <BrandLockup size="sm" />
-          <BetaBadge compact />
+          <div className="flex items-center gap-2">
+            <BetaBadge compact />
+            <Settings />
+          </div>
         </div>
 
         {/*
@@ -90,7 +95,7 @@ export function CareerSelect({
         {playerName && (
           <p className="mt-2 flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-ink-faint">
             <span>
-              Signed in as{" "}
+              {tr("Signed in as")}{" "}
               <span className="font-medium text-ink-soft">{playerName}</span>
             </span>
             {onSignOut && (
@@ -101,7 +106,7 @@ export function CareerSelect({
                   onClick={onSignOut}
                   className="min-h-[32px] rounded-form px-1 text-clinical underline-offset-2 transition hover:underline"
                 >
-                  Not you?
+                  {tr("Not you?")}
                 </button>
               </>
             )}
@@ -116,13 +121,13 @@ export function CareerSelect({
           onClick={onContinue}
           className="btn btn-primary btn-lg rise mt-4 w-full sm:w-fit"
         >
-          Continue your run
+          {tr("Continue your run")}
         </button>
       )}
 
       <div className="rise mt-6">
         <h2 className="text-[19px] font-semibold leading-tight text-ink">
-          {hasSave ? "Or start a new career" : "Pick a career"}
+          {hasSave ? tr("Or start a new career") : tr("Pick a career")}
         </h2>
         {/*
           The steer, in one line. Seven careers is a lot to meet at once, and
@@ -132,11 +137,10 @@ export function CareerSelect({
         <p className="mt-1 text-[13px] leading-snug text-ink-soft">
           {!hasSave && (
             <>
-              <span className="font-medium text-gold">New here?</span> Start
-              with the Chef.{" "}
+              <span className="font-medium text-gold">{tr("New here?")}</span> {tr("Start with the Chef.")}{" "}
             </>
           )}
-          Tap a card to see more.
+          {tr("Tap a card to see more.")}
         </p>
       </div>
 
@@ -184,7 +188,7 @@ export function CareerSelect({
               <div className="flex items-center gap-3 p-2.5">
                 {/* "Open" stays first in the card's name for assistive tech
                     (and the tests); a closed card says so on its face. */}
-                {open ? <span className="sr-only">Open</span> : null}
+                {open ? <span className="sr-only">{tr("Open")}</span> : null}
                 <div className="relative w-[76px] shrink-0 overflow-hidden rounded-form sm:w-[84px]">
                   <ArtFrame
                     visual={careerVisual(c.id)}
@@ -201,8 +205,8 @@ export function CareerSelect({
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h3 className="display text-[19px] leading-tight text-ink">{c.label}</h3>
-                    <span className="sign text-[10.5px] text-caution">{c.difficulty}</span>
+                    <h3 className="display text-[19px] leading-tight text-ink">{trx(c.label)}</h3>
+                    <span className="sign text-[10.5px] text-caution">{trx(c.difficulty)}</span>
                     {/* The one card a newcomer should look at first.
                         aria-hidden: the "New here? Start with the Chef" line
                         above already says it, and anything else inside this
@@ -212,22 +216,22 @@ export function CareerSelect({
                         aria-hidden
                         className="rounded-full border border-gold/60 px-1.5 py-px text-[9.5px] tracking-widest text-gold"
                       >
-                        START HERE
+                        {tr("START HERE")}
                       </span>
                     )}
                     {soon && (
                       <span className="rounded-full border border-gold/40 px-1.5 py-px text-[9.5px] tracking-widest text-gold/90">
-                        COMING SOON
+                        {tr("COMING SOON")}
                       </span>
                     )}
                     {!c.available && (
                       <span className="rounded-full border border-rule px-1.5 py-px text-[9.5px] tracking-widest text-ink-faint">
-                        CLOSED
+                        {tr("CLOSED")}
                       </span>
                     )}
                   </div>
                   <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-ink-soft">
-                    {c.pitch}
+                    {trx(c.pitch)}
                   </p>
                 </div>
                 <span
@@ -244,7 +248,7 @@ export function CareerSelect({
                   situation, one thing that helps, one that hurts. */}
               {selected && (
                 <div className="card-open border-t border-rule-soft px-3 pb-3 pt-2.5">
-                  <p className="text-[13px] leading-snug text-ink">{c.tagline}</p>
+                  <p className="text-[13px] leading-snug text-ink">{trx(c.tagline)}</p>
                   <ul className="mt-2 space-y-1">
                     <li className="flex gap-1.5 text-[12.5px] leading-snug text-ink-soft">
                       <span aria-hidden className="text-good">+</span>
@@ -256,12 +260,12 @@ export function CareerSelect({
                     </li>
                   </ul>
                   <span className="sign mt-3 flex items-center justify-center gap-1.5 rounded-form bg-clinical px-3 py-2.5 text-[12px] text-on-accent">
-                    Choose where →
+                    {tr("Choose where →")}
                   </span>
                 </div>
               )}
               {!c.available && (
-                <span className="sign px-3 pb-2.5 text-[11px] text-ink-faint">Not built yet</span>
+                <span className="sign px-3 pb-2.5 text-[11px] text-ink-faint">{tr("Not built yet")}</span>
               )}
             </button>
           );

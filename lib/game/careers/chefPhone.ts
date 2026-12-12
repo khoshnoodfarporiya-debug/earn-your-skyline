@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 import type {
   FeedPost,
@@ -81,7 +82,7 @@ export function chefInitialPhone(): PhoneState {
         from: CHEF_VOICES.mentor.name,
         handle: CHEF_VOICES.mentor.handle,
         role: "peer",
-        body: "So you actually did it. One piece of advice and then I will leave you alone: buy what you can sell, sell what you bought, and never argue with a critic in public. Call me when the first week is over.",
+        body: tr("So you actually did it. One piece of advice and then I will leave you alone: buy what you can sell, sell what you bought, and never argue with a critic in public. Call me when the first week is over."),
         read: false,
       },
     ],
@@ -115,35 +116,35 @@ export function chefIdentityOf(social: PhoneState["social"]): {
   const { followers, trust, sentiment, scrutiny } = social;
   if (followers < 300 && trust <= 56) {
     return {
-      label: "Unknown kitchen",
-      blurb: "Nobody who has not walked past knows you exist yet.",
+      label: tr("Unknown kitchen"),
+      blurb: tr("Nobody who has not walked past knows you exist yet."),
     };
   }
   if (scrutiny >= 55 && followers > 2_500) {
     return {
-      label: "The talked-about table",
+      label: tr("The talked-about table"),
       blurb:
-        "Everyone has an opinion about you, and half of them have never eaten here.",
+        tr("Everyone has an opinion about you, and half of them have never eaten here."),
     };
   }
   if (trust >= 70 && sentiment >= 62) {
     return {
-      label: "The safe pair of hands",
+      label: tr("The safe pair of hands"),
       blurb:
-        "People book here for the nights that matter. That took years off you.",
+        tr("People book here for the nights that matter. That took years off you."),
     };
   }
   if (followers >= 4_000) {
     return {
-      label: "The name on everyone's list",
+      label: tr("The name on everyone's list"),
       blurb:
-        "Getting a table is a story people tell. Keeping it that way is the job.",
+        tr("Getting a table is a story people tell. Keeping it that way is the job."),
     };
   }
   return {
-    label: "The local room",
+    label: tr("The local room"),
     blurb:
-      "Known on this street, unknown two streets over. Every full house helps.",
+      tr("Known on this street, unknown two streets over. Every full house helps."),
   };
 }
 
@@ -626,7 +627,7 @@ export function generateChefWeek(
           author: CHEF_VOICES.rivalKitchen.name,
           handle: CHEF_VOICES.rivalKitchen.handle,
           kind: "world",
-          body: `Watched ${last.turnedAway} people get turned away up the street tonight. Our tables are bigger. Just saying.`,
+          body: tr("Watched {turnedAway} people get turned away up the street tonight. Our tables are bigger. Just saying.", { turnedAway: last.turnedAway }),
           likes: Math.round(3 + 10 * rng.next()),
           comments: [],
           tone: "neutral",
@@ -655,21 +656,21 @@ export function generateChefWeek(
         from: CHEF_VOICES.rivalChef.name,
         handle: CHEF_VOICES.rivalChef.handle,
         role: "rival",
-        body: `Word is ${poachable.name} is doing the work of two on your line and being paid for one. I pay for two. Nothing personal — it never is in this trade.`,
+        body: tr("Word is {name} is doing the work of two on your line and being paid for one. I pay for two. Nothing personal — it never is in this trade.", { name: poachable.name }),
         read: false,
         choices: [
           {
-            label: "Match it",
-            detail: "A permanent rise, and they know you moved first",
+            label: tr("Match it"),
+            detail: tr("A permanent rise, and they know you moved first"),
             effect: {},
             reply:
-              "You put the rise through before service. Nothing was said, and everything was.",
+              tr("You put the rise through before service. Nothing was said, and everything was."),
           },
           {
-            label: "Let them decide",
-            detail: "No rise. Loyalty takes the hit",
+            label: tr("Let them decide"),
+            detail: tr("No rise. Loyalty takes the hit"),
             effect: {},
-            reply: "You said nothing. They noticed that too.",
+            reply: tr("You said nothing. They noticed that too."),
           },
         ],
       },
@@ -685,22 +686,22 @@ export function generateChefWeek(
         handle:
           "@" + tired.name.toLowerCase().replace(/[^a-z]/g, "").slice(0, 9),
         role: "staff",
-        body: `Chef — I am running on nothing. I will be there tomorrow, I am always there. But I need to know next week is not another six services.`,
+        body: tr("Chef — I am running on nothing. I will be there tomorrow, I am always there. But I need to know next week is not another six services."),
         read: false,
         choices: [
           {
-            label: "Promise a quieter week",
-            detail: "Morale recovers. Keep the promise",
+            label: tr("Promise a quieter week"),
+            detail: tr("Morale recovers. Keep the promise"),
             effect: {},
             reply:
-              "You told them to take Sunday. The whole line heard you say it.",
+              tr("You told them to take Sunday. The whole line heard you say it."),
           },
           {
-            label: "The season is the season",
-            detail: "No promise. Loyalty falls",
+            label: tr("The season is the season"),
+            detail: tr("No promise. Loyalty falls"),
             effect: {},
             reply:
-              "They nodded and went back to the pass. The knives were louder than usual.",
+              tr("They nodded and went back to the pass. The knives were louder than usual."),
           },
         ],
       },
@@ -715,7 +716,7 @@ export function generateChefWeek(
         from: CHEF_VOICES.critic.name,
         handle: CHEF_VOICES.critic.handle,
         role: "journalist",
-        body: `People whose palates I trust keep saying your name. I book under other people's names and I pay my own bill. You will not know which night I came — that is rather the point.`,
+        body: tr("People whose palates I trust keep saying your name. I book under other people's names and I pay my own bill. You will not know which night I came — that is rather the point."),
         read: false,
       },
       MAX_MESSAGES,
@@ -735,7 +736,7 @@ export function generateChefWeek(
         from: CHEF_VOICES.booker.name,
         handle: CHEF_VOICES.booker.handle,
         role: "recruiter",
-        body: `I place private dinners for people who do not ask prices. Your room keeps coming up. Keep Thursdays loose this month — I may have something for you.`,
+        body: tr("I place private dinners for people who do not ask prices. Your room keeps coming up. Keep Thursdays loose this month — I may have something for you."),
         read: false,
       },
       MAX_MESSAGES,
@@ -788,38 +789,38 @@ export function chefTradeStories(city: string): ChefStory[] {
   return [
     {
       outlet: `The ${city} Gazette`,
-      headline: "Market prices firm as the season turns",
-      body: "Traders blame the weather. The weather could not be reached for comment.",
+      headline: tr("Market prices firm as the season turns"),
+      body: tr("Traders blame the weather. The weather could not be reached for comment."),
       tone: "neutral",
     },
     {
       outlet: CHEF_VOICES.tradePress.name,
-      headline: "Half the city's kitchens are a sous chef short",
-      body: "A trade survey finds the same few names on every shortlist. Everyone is hiring from everyone else, and wages are doing what wages do.",
+      headline: tr("Half the city's kitchens are a sous chef short"),
+      body: tr("A trade survey finds the same few names on every shortlist. Everyone is hiring from everyone else, and wages are doing what wages do."),
       tone: "neutral",
     },
     {
       outlet: "Late Plates",
-      headline: `Where to eat after midnight in ${city}`,
-      body: "An opinionated and mostly reliable list. Three of the entries close at eleven.",
+      headline: tr("Where to eat after midnight in {city}", { city: city }),
+      body: tr("An opinionated and mostly reliable list. Three of the entries close at eleven."),
       tone: "neutral",
     },
     {
       outlet: CHEF_VOICES.tradePress.name,
-      headline: "Energy bills overtake rent for small kitchens",
-      body: "Ovens, extraction and cold rooms run all day whether the room is full or not. Owners are switching things off between services and hoping nobody asks why.",
+      headline: tr("Energy bills overtake rent for small kitchens"),
+      body: tr("Ovens, extraction and cold rooms run all day whether the room is full or not. Owners are switching things off between services and hoping nobody asks why."),
       tone: "neutral",
     },
     {
       outlet: `The ${city} Gazette`,
-      headline: "Two openings and three closures on one street",
-      body: "The landlords call it churn. The chefs call it Tuesday. Most of the new places are run by people who used to cook at the old ones.",
+      headline: tr("Two openings and three closures on one street"),
+      body: tr("The landlords call it churn. The chefs call it Tuesday. Most of the new places are run by people who used to cook at the old ones."),
       tone: "neutral",
     },
     {
       outlet: CHEF_VOICES.market.name,
-      headline: "The first asparagus arrives, priced like jewellery",
-      body: "The early crates go to whoever will put them on a menu at a loss. In three weeks they will be half the price and on every menu in town.",
+      headline: tr("The first asparagus arrives, priced like jewellery"),
+      body: tr("The early crates go to whoever will put them on a menu at a loss. In three weeks they will be half the price and on every menu in town."),
       tone: "neutral",
     },
   ];
@@ -830,14 +831,14 @@ export function chefPressStories(city: string): ChefStory[] {
   return [
     {
       outlet: `The ${city} food pages`,
-      headline: "The kitchen everyone keeps mentioning",
-      body: "A table worth planning a week around, according to people who plan their weeks around tables.",
+      headline: tr("The kitchen everyone keeps mentioning"),
+      body: tr("A table worth planning a week around, according to people who plan their weeks around tables."),
       tone: "good",
     },
     {
       outlet: `The ${city} food pages`,
-      headline: "Getting a table is becoming a sport",
-      body: "Regulars book a month ahead and ring on the day for cancellations. Nobody is complaining, which in this city counts as a rave.",
+      headline: tr("Getting a table is becoming a sport"),
+      body: tr("Regulars book a month ahead and ring on the day for cancellations. Nobody is complaining, which in this city counts as a rave."),
       tone: "good",
     },
   ];
@@ -973,7 +974,7 @@ export function customerReactions(
       },
       social: { sentiment: -4, scrutiny: 3 },
       moves: [
-        { about, delta: -1.2, why: "A complaint about the night was shared widely" },
+        { about, delta: -1.2, why: tr("A complaint about the night was shared widely") },
       ],
       complaint: {
         author: who.name,
@@ -1044,7 +1045,7 @@ export function customerReactions(
         author: who.name,
         handle: who.handle,
         kind: "world",
-        body: `No filter, no styling, this is just what it looked like when it landed. The ${dish}. I have thought about it every day since.`,
+        body: tr("No filter, no styling, this is just what it looked like when it landed. The {dish}. I have thought about it every day since.", { dish: dish }),
         likes: likes(120),
         comments: [],
         tone: "good",
@@ -1054,7 +1055,7 @@ export function customerReactions(
         {
           about: "atmosphere",
           delta: 0.5,
-          why: `A photograph of the ${dish} travelled`,
+          why: tr("A photograph of the {dish} travelled", { dish: dish }),
         },
       ],
     });
@@ -1076,7 +1077,7 @@ export function customerReactions(
         author: who.name,
         handle: who.handle,
         kind: "world",
-        body: `Everybody at the next table ordered the ${dish}. Then we did. Then the table after us did. At this point it is not a dish, it is the reason the place exists.`,
+        body: tr("Everybody at the next table ordered the {dish}. Then we did. Then the table after us did. At this point it is not a dish, it is the reason the place exists.", { dish: dish }),
         likes: likes(140),
         comments: [],
         tone: "good",
@@ -1086,7 +1087,7 @@ export function customerReactions(
         {
           about: "innovation",
           delta: 0.7,
-          why: "The signature dish is what the city is ordering",
+          why: tr("The signature dish is what the city is ordering"),
         },
       ],
     });
@@ -1108,14 +1109,14 @@ export function customerReactions(
         author: who.name,
         handle: who.handle,
         kind: "world",
-        body: `Small thing: we were half an hour late and nobody made us feel it. Whoever runs that floor should be running somewhere twice the size.`,
+        body: tr("Small thing: we were half an hour late and nobody made us feel it. Whoever runs that floor should be running somewhere twice the size."),
         likes: likes(60),
         comments: [],
         tone: "good",
       },
       social: { followers: 45, trust: 4, sentiment: 3 },
       moves: [
-        { about: "service", delta: 0.6, why: "The floor was praised by name" },
+        { about: "service", delta: 0.6, why: tr("The floor was praised by name") },
       ],
     });
   }
@@ -1130,7 +1131,7 @@ export function customerReactions(
         author: who.name,
         handle: who.handle,
         kind: "world",
-        body: `Booked on a whim, stayed three hours. Tell people about this one before it gets hard to get in.`,
+        body: tr("Booked on a whim, stayed three hours. Tell people about this one before it gets hard to get in."),
         likes: likes(55),
         comments: [],
         tone: "good",
@@ -1140,7 +1141,7 @@ export function customerReactions(
         {
           about: "atmosphere",
           delta: 0.4,
-          why: "A happy room recommended you to its own followers",
+          why: tr("A happy room recommended you to its own followers"),
         },
       ],
     });
@@ -1156,7 +1157,7 @@ export function customerReactions(
         author: who.name,
         handle: who.handle,
         kind: "world",
-        body: `Food was worth it. The ${minutes} minutes we sat looking at an empty table before it arrived were not.`,
+        body: tr("Food was worth it. The {minutes} minutes we sat looking at an empty table before it arrived were not.", { minutes: minutes }),
         likes: likes(35),
         comments: [],
         tone: "neutral",
@@ -1166,7 +1167,7 @@ export function customerReactions(
         {
           about: "service",
           delta: -0.7,
-          why: `The average table waited ${minutes} minutes`,
+          why: tr("The average table waited {minutes} minutes", { minutes: minutes }),
         },
       ],
     });

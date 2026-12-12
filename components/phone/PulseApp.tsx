@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -214,19 +215,19 @@ export function PulseApp({
           <Avatar name="You" handle="@you" you size={44} />
           <div className="min-w-0">
             <p className="text-[15px] font-semibold leading-tight text-ink">
-              {identity.label}
+              {trx(identity.label)}
             </p>
-            <p className="num text-[12.5px] text-ink-faint">@you</p>
+            <p className="num text-[12.5px] text-ink-faint">{tr("@you")}</p>
           </div>
         </div>
         <p className="mt-2 text-[13.5px] leading-snug text-ink-soft">
-          {identity.blurb}
+          {trx(identity.blurb)}
         </p>
 
         <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-form border border-rule bg-rule-soft">
           {metrics.map((s) => (
             <div key={s.label} className="bg-card px-2.5 py-2">
-              <dt className="sign text-[11.5px] text-ink-faint">{s.label}</dt>
+              <dt className="sign text-[11.5px] text-ink-faint">{trx(s.label)}</dt>
               <dd className="num mt-0.5 text-[17px] font-semibold leading-none text-ink">
                 {s.value}
               </dd>
@@ -243,13 +244,13 @@ export function PulseApp({
           */}
         {isChef && chefCtx && chefCtx.reach < 0.95 && (
           <p className="mt-2 rounded-form border border-rule px-3 py-1.5 text-[13px] text-ink-soft">
-            <span className="sign mr-1.5 text-[11.5px] text-ink-faint">Reach</span>
+            <span className="sign mr-1.5 text-[11.5px] text-ink-faint">{tr("Reach")}</span>
             {chefReachLine(chefCtx)}
           </p>
         )}
         {isChef && chefCtx && chefExpectationLine(chefCtx) && (
           <p className="mt-2 rounded-form border border-caution/50 bg-caution-tint px-3 py-1.5 text-[13px] text-caution">
-            <span className="sign mr-1.5 text-[11.5px]">Expectations</span>
+            <span className="sign mr-1.5 text-[11.5px]">{tr("Expectations")}</span>
             {chefExpectationLine(chefCtx)}
           </p>
         )}
@@ -259,7 +260,7 @@ export function PulseApp({
         {isLawyer && lawCtx && lawyerPressureLine(lawCtx) && (
           <p className="mt-2 rounded-form border border-rule px-3 py-1.5 text-[13px] text-ink-soft">
             <span className="sign mr-1.5 text-[11.5px] text-ink-faint">
-              Leverage
+              {tr("Leverage")}
             </span>
             {lawyerPressureLine(lawCtx)}
           </p>
@@ -267,7 +268,7 @@ export function PulseApp({
         {isLawyer && lawCtx && lawyerEchoLine(lawCtx) && (
           <p className="mt-2 rounded-form border border-rule px-3 py-1.5 text-[13px] text-ink-soft">
             <span className="sign mr-1.5 text-[11.5px] text-ink-faint">
-              In the door
+              {tr("In the door")}
             </span>
             {lawyerEchoLine(lawCtx)}
           </p>
@@ -275,7 +276,7 @@ export function PulseApp({
 
         {social.scrutiny >= 25 && (
           <p className="mt-2 rounded-form border border-caution/50 bg-caution-tint px-3 py-1.5 text-[13px] text-caution">
-            <span className="sign mr-1.5 text-[11.5px]">Scrutiny</span>
+            <span className="sign mr-1.5 text-[11.5px]">{tr("Scrutiny")}</span>
             {scrutinyLine(state.careerId, social.scrutiny)}
           </p>
         )}
@@ -324,15 +325,15 @@ export function PulseApp({
       {/* ------------------------------------------------------------ feed */}
       {feed.length === 0 ? (
         <p className="px-4 py-8 text-center text-[14px] leading-relaxed text-ink-soft">
-          Your feed is empty. Publish something, or wait —{" "}
+          {tr("Your feed is empty. Publish something, or wait —")}{" "}
           {isChef
-            ? "the city eats out and talks about it"
+            ? tr("the city eats out and talks about it")
             : isLawyer
-              ? "the profession talks about who won what"
+              ? tr("the profession talks about who won what")
               : pack
-                ? `${pack.world} talks`
-                : "the profession talks"}{" "}
-          whether or not you join in.
+                ? tr("{world} talks", { world: pack.world })
+                : tr("the profession talks")}{" "}
+          {tr("whether or not you join in.")}
         </p>
       ) : (
         <ul className="divide-y divide-rule/40">
@@ -350,21 +351,21 @@ export function PulseApp({
                       {post.author}
                     </span>
                     <span className="num text-[12px] text-ink-faint">
-                      {post.handle} · wk {post.week}
+                      {post.handle} {tr("· wk")} {post.week}
                     </span>
                     {post.kind === "player" && post.tone === "bad" && (
                       <span className="sign rounded-sm bg-alarm-tint px-1.5 py-0.5 text-[11.5px] text-alarm">
-                        Backfired
+                        {tr("Backfired")}
                       </span>
                     )}
                   </div>
                   <p className="mt-1 text-[14.5px] leading-relaxed text-ink-soft">
-                    {post.body}
+                    {trx(post.body)}
                   </p>
                   <p className="num mt-1.5 text-[12.5px] text-ink-faint">
                     <span aria-hidden>♥</span>{" "}
                     {post.likes.toLocaleString("en-US")}
-                    <span className="sr-only"> reactions</span>
+                    <span className="sr-only"> {tr("reactions")}</span>
                   </p>
 
                   {post.comments.length > 0 && (
@@ -384,7 +385,7 @@ export function PulseApp({
                               <span className="font-semibold text-ink">
                                 {c.author}
                               </span>{" "}
-                              <span className="text-ink-soft">{c.body}</span>
+                              <span className="text-ink-soft">{trx(c.body)}</span>
                             </span>
                           </span>
                         </li>
@@ -398,8 +399,8 @@ export function PulseApp({
           <li>
             <EndOfList>
               {feed.length >= MAX_FEED
-                ? "Older posts have scrolled off"
-                : "You have reached the start of your feed"}
+                ? tr("Older posts have scrolled off")
+                : tr("You have reached the start of your feed")}
             </EndOfList>
           </li>
         </ul>

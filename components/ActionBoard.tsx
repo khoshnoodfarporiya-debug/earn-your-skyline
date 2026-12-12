@@ -1,12 +1,13 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { Tick } from "./ui/Tick";
 import { useEffect, useId, useState } from "react";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
 import { money } from "@/lib/game/format";
 import { ActionIcon } from "./Icons";
-import { sfx } from "@/lib/ui/sound";
+import { play } from "@/lib/ui/sound";
 
 /*
  * COMPACT BY DEFAULT.
@@ -91,7 +92,7 @@ export function ActionBoard({
    * would silently discard everything allocated before it.
    */
   const set = (id: string, delta: number) => {
-    sfx.tick();
+    play("tap");
     onChange((prev) => {
       const action = career.actions.find((a) => a.id === id);
       if (!action) return prev;
@@ -119,7 +120,7 @@ export function ActionBoard({
             : "form-head flex items-center justify-between px-5 py-2.5"
         }
       >
-        {!dense && <h3 className="t-card text-ink">Your week</h3>}
+        {!dense && <h3 className="t-card text-ink">{tr("Your week")}</h3>}
         <div className="flex items-center gap-2.5">
           <button
             type="button"
@@ -127,7 +128,7 @@ export function ActionBoard({
             aria-pressed={allDetails}
             className="rounded-form px-1.5 py-0.5 text-[12px] text-ink-faint transition hover:text-clinical"
           >
-            {allDetails ? "Hide details" : "Show details"}
+            {allDetails ? tr("Hide details") : tr("Show details")}
           </button>
           {/* Blocks read as a rota strip: filled sessions against the week. */}
           {!dense && (
@@ -146,7 +147,7 @@ export function ActionBoard({
           )}
           {!dense && (
           <span className="num text-[12px] text-ink-soft">
-            {remaining} left
+            {remaining} {tr("left")}
           </span>
           )}
         </div>
@@ -193,11 +194,11 @@ export function ActionBoard({
                   >
                     <span className="flex items-baseline gap-2">
                       <span className="text-[14px] font-semibold text-ink">
-                        {action.label}
+                        {trx(action.label)}
                       </span>
                       {action.cashCost > 0 && !dense && (
                         <span className="num shrink-0 text-[12px] text-ink-faint">
-                          {money(action.cashCost)}/block
+                          {money(action.cashCost)}{tr("/block")}
                         </span>
                       )}
                       <span
@@ -211,7 +212,7 @@ export function ActionBoard({
                     </span>
                     {dense && action.cashCost > 0 && (
                       <span className="num block text-[12px] text-ink-faint">
-                        {money(action.cashCost)}/block
+                        {money(action.cashCost)}{tr("/block")}
                       </span>
                     )}
                     {lines[0] && !expanded && (
@@ -225,7 +226,7 @@ export function ActionBoard({
                     <button
                       onClick={() => set(action.id, -1)}
                       disabled={units === 0}
-                      aria-label={`Fewer blocks on ${action.label}`}
+                      aria-label={tr("Fewer blocks on {label}", { label: action.label })}
                       className={`flex ${dense ? "h-9 w-9" : "h-11 w-11"} items-center justify-center rounded-l-[12px] border border-rule bg-card-high text-[20px] leading-none text-ink transition hover:border-clinical/70 hover:text-clinical-hover active:translate-y-px disabled:text-ink-faint disabled:opacity-40`}
                     >
                       −
@@ -236,7 +237,7 @@ export function ActionBoard({
                     <button
                       onClick={() => set(action.id, +1)}
                       disabled={!canAdd}
-                      aria-label={`More blocks on ${action.label}`}
+                      aria-label={tr("More blocks on {label}", { label: action.label })}
                       className={`flex ${dense ? "h-9 w-9" : "h-11 w-11"} items-center justify-center rounded-r-[12px] border border-rule bg-card-high text-[20px] leading-none text-ink transition hover:border-clinical/70 hover:text-clinical-hover active:translate-y-px disabled:text-ink-faint disabled:opacity-40`}
                     >
                       +
@@ -247,7 +248,7 @@ export function ActionBoard({
                 {expanded && (
                   <div id={detailsId} className="pb-1.5 pl-8 pt-1">
                     <p className="text-[13px] leading-snug text-ink-soft">
-                      {action.blurb}
+                      {trx(action.blurb)}
                     </p>
                     <ul className="mt-1.5 flex flex-wrap gap-x-2 gap-y-1">
                       {lines.map((line) => (

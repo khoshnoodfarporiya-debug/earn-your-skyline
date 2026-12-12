@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { med } from "../game/careers/doctor";
 import { ROLE_BY_ID } from "../game/medical/data";
@@ -128,7 +129,7 @@ export function capacityPipeline(
   const rows: CapacityRow[] = [
     {
       id: "clinicians",
-      label: `Clinicians on staff (${clinicians.length})`,
+      label: tr("Clinicians on staff ({length})", { length: clinicians.length }),
       value: clinicianUnits,
       display: `${Math.round(clinicianUnits)} units`,
       kind: "source",
@@ -140,52 +141,52 @@ export function capacityPipeline(
     },
     {
       id: "nurses",
-      label: `Nursing lift (${nurses.length})`,
+      label: tr("Nursing lift ({length})", { length: nurses.length }),
       value: clinicianUnits * cap.nurseBonus,
       display: `+${Math.round(clinicianUnits * cap.nurseBonus)} units`,
       kind: "source",
-      detail: `Each nurse multiplies every clinician by 5%, capped at 35%. Currently +${Math.round(cap.nurseBonus * 100)}%.`,
+      detail: tr("Each nurse multiplies every clinician by 5%, capped at 35%. Currently +{v0}%.", { v0: Math.round(cap.nurseBonus * 100) }),
       destination: "staff",
     },
     {
       id: "support",
-      label: `Support staff (${techs.length + admins.length})`,
+      label: tr("Support staff ({v0})", { v0: techs.length + admins.length }),
       value: techs.length * 6 + admins.length * 2,
       display: `${Math.round(techs.length * 6 + admins.length * 2)} units`,
       kind: "source",
       detail:
-        "Technicians run the machines; administrators free clinical time. Neither treats anyone directly.",
+        tr("Technicians run the machines; administrators free clinical time. Neither treats anyone directly."),
       destination: "staff",
     },
     {
       id: "personal",
-      label: `Your own hours (${ownBlocks} block${ownBlocks === 1 ? "" : "s"})`,
+      label: tr("Your own hours ({ownBlocks} block{v1})", { ownBlocks: ownBlocks, v1: ownBlocks === 1 ? "" : "s" }),
       value: cap.personalUnits,
       display: `${Math.round(cap.personalUnits)} units`,
       kind: "source",
       detail: sb.canPractise
-        ? `Each clinic block is worth about ${Math.round(perBlock)} units at your skill, less as burnout rises.`
+        ? tr("Each clinic block is worth about {n} units at your skill, less as burnout rises.", { n: Math.round(perBlock) })
         : `You may not practise: ${SETBACK_LABEL[(state.setbacks ?? [])[0]?.kind ?? "suspension"].toLowerCase()}. Your hours count for nothing until it clears.`,
       destination: "overview",
     },
     {
       id: "space",
-      label: "Room in the buildings",
+      label: tr("Room in the buildings"),
       value: space,
       display: `${Math.round(space)} slots`,
       kind: "limit",
       detail:
-        "Every premises adds treatment slots. Capacity is whichever of people and space is smaller.",
+        tr("Every premises adds treatment slots. Capacity is whichever of people and space is smaller."),
       destination: "build",
       binding: space < people,
     },
     {
       id: "people",
-      label: "People available",
+      label: tr("People available"),
       value: people,
       display: `${Math.round(people)} units`,
       kind: "limit",
-      detail: "Staff plus your own hours, before space is considered.",
+      detail: tr("Staff plus your own hours, before space is considered."),
       destination: "staff",
       binding: people <= space,
     },
@@ -194,33 +195,33 @@ export function capacityPipeline(
   if (throttle < 1) {
     rows.push({
       id: "supplies",
-      label: "Stock-out throttle",
+      label: tr("Stock-out throttle"),
       value: throttle,
       display: `×${throttle.toFixed(2)}`,
       kind: "modifier",
       detail:
-        "You ran out of consumables and turned auto-order off. Every site works at reduced capacity until restocked.",
+        tr("You ran out of consumables and turned auto-order off. Every site works at reduced capacity until restocked."),
       destination: "supplies",
     });
   }
   rows.push({
     id: "culture",
-    label: `Workplace culture (${Math.round(culture.score)})`,
+    label: tr("Workplace culture ({v0})", { v0: Math.round(culture.score) }),
     value: cultureFactor,
     display: `×${cultureFactor.toFixed(2)}`,
     kind: "modifier",
     detail:
-      "How it feels to work here, between ×0.86 and ×1.14. Pay, workload and morale together.",
+      tr("How it feels to work here, between ×0.86 and ×1.14. Pay, workload and morale together."),
     destination: "team",
   });
   rows.push({
     id: "total",
-    label: "Treatment capacity this week",
+    label: tr("Treatment capacity this week"),
     value: effective,
     display: `${Math.round(effective)} units`,
     kind: "total",
     detail:
-      "What the week can actually get through. A severity-1 case costs 1 unit; a tumour resection costs 12.",
+      tr("What the week can actually get through. A severity-1 case costs 1 unit; a tumour resection costs 12."),
   });
 
   const techShort = techniciansNeeded(m) > techs.length;

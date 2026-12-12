@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { Providers } from "@/components/Providers";
+import { THEME_BOOT_SCRIPT } from "@/lib/ui/theme";
 
 /*
  * TYPE (Nov 2026 redesign, docs/BRAND.md: earned, late-night, honest).
@@ -119,8 +121,10 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  /* Dark by default; the theme script and `applyTheme` change both for a
+     player who picks light (lib/ui/theme.ts). */
   themeColor: "#08111F",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({
@@ -131,9 +135,18 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-theme="dark"
+      /* The theme script below changes `data-theme` before React loads, and
+         the language changes `lang`: expected differences, not bugs. */
+      suppressHydrationWarning
       className={`${display.variable} ${body.variable} ${mono.variable}`}
     >
-      <body className="min-h-full antialiased">{children}</body>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
+      <body className="min-h-full antialiased">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

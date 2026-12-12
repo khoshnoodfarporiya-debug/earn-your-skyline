@@ -139,6 +139,130 @@ export const EVENT_VISUALS: Record<string, EventPresentation> = {
    * The four newer careers' events (November 2026, from docs/VISUALS.md
    * batch 3). Before these, all sixteen opened as a dialog with no picture.
    */
+  "chain.registrar.open": eventScene(
+    "event-registrar-struggling", "Training",
+    "A young doctor bends over a pile of notes as a senior colleague draws up beside the desk.",
+  ),
+  "chain.registrar.assessment": eventScene(
+    "event-registrar-passed", "Training",
+    "A registrar carrying an envelope smiles at a colleague in the hospital corridor.",
+  ),
+  "chain.registrar.fallout": eventScene(
+    "event-registrar-fallout", "Training",
+    "A white coat hangs inside an open locker in the empty changing room.",
+  ),
+  "chain.audit.open": eventScene(
+    "event-coding-audit", "Regulatory",
+    "Two clinicians compare a screen with the files on their desk after hours.",
+  ),
+  "chain.audit.vindicated": eventScene(
+    "event-audit-clean", "Regulatory",
+    "Morning light falls on stacks of closed patient files in the quiet practice office.",
+  ),
+  "chain.audit.recovery": eventScene(
+    "event-insurer-clawback", "Commercial",
+    "A clinician studies a letter beside a calculator under a desk lamp.",
+  ),
+  "chain.partner.open": eventScene(
+    "event-investor-meeting", "Funding",
+    "A suited investor and a doctor in scrubs meet across a glass-walled boardroom.",
+  ),
+  "chain.partner.squeeze": eventScene(
+    "event-investor-numbers", "Funding",
+    "Two people lean over a printed spreadsheet, marking figures together.",
+  ),
+  "chain.chair.open": eventScene(
+    "event-chair-invitation", "Career",
+    "Empty chairs flank a long committee table laid with glasses and folders.",
+  ),
+  "chain.chair.appointed": eventScene(
+    "event-chair-appointed", "Career",
+    "A doctor shakes hands with a professor beneath a row of framed portraits.",
+  ),
+  "chain.chair.passed": eventScene(
+    "event-chair-lost", "Career",
+    "A doctor holding a phone looks up at the lit university windows at dusk.",
+  ),
+  "chain.chair.rematch": eventScene(
+    "event-chair-rematch", "Career",
+    "Two doctors pass a folder across a desk beside a hospital window.",
+  ),
+  "burnout_wall": eventScene(
+    "event-burnout-wall", "Wellbeing",
+    "A doctor sits on the floor with their back against the supply shelves.",
+  ),
+  "consultant_approach": eventScene(
+    "event-consultant-approach", "Staffing",
+    "A consultant leans in a clinic doorway with folded arms and a smile.",
+  ),
+  "flu_surge": eventScene(
+    "event-flu-surge", "Demand",
+    "Patients in winter coats fill the waiting room and queue at reception.",
+  ),
+  "supplier_squeeze": eventScene(
+    "event-chef-supplier-cash", "Supplies",
+    "A supplier holds out an invoice at the kitchen door beside a trolley of crates.",
+  ),
+  "walkout": eventScene(
+    "event-chef-walkout", "Staffing",
+    "A jacket hangs beside the pass as the remaining cooks work through service.",
+  ),
+  "glut": eventScene(
+    "event-chef-glut", "Supplies",
+    "A shopper surveys heaps of fresh vegetables at a covered market stall.",
+  ),
+  "chef_shortage": eventScene(
+    "event-chef-shortage", "Supplies",
+    "A chef makes a phone call beside nearly empty walk-in shelves.",
+  ),
+  "chef_breakdown": eventScene(
+    "event-chef-breakdown", "Equipment",
+    "A technician kneels beside an open oven with tools on the kitchen floor.",
+  ),
+  "chef_big_booking": eventScene(
+    "event-chef-big-booking", "Bookings",
+    "A long dining table stretches through the restaurant, set for a large party.",
+  ),
+  "chef_illness": eventScene(
+    "event-chef-illness", "Staffing",
+    "A cook rests under a blanket at home with a phone and a jacket hanging nearby.",
+  ),
+  "chef_inspection": eventScene(
+    "event-chef-inspection", "Regulatory",
+    "An inspector shines a light under the prep bench as the chef watches.",
+  ),
+  "chef_festival": eventScene(
+    "event-chef-festival", "Service",
+    "A cook serves at an outdoor stall beneath lights at a crowded evening festival.",
+  ),
+  "chef_seasonal": eventScene(
+    "event-chef-seasonal", "Menu",
+    "A chef selects spring produce from a wooden crate on the kitchen bench.",
+  ),
+  "chef_influencer": eventScene(
+    "event-chef-influencer", "Reviews",
+    "A diner frames a plate with a camera and a ring light at the table.",
+  ),
+  "chef_celebrity": eventScene(
+    "event-chef-celebrity", "Bookings",
+    "A member of the dining room team carefully adjusts a glass at a reserved table.",
+  ),
+  "chef_power": eventScene(
+    "event-chef-power-cut", "Equipment",
+    "The kitchen brigade works by candlelight in a darkened kitchen.",
+  ),
+  "chef_allergy": eventScene(
+    "event-chef-allergy", "Service",
+    "A server waits at the pass while the chef reads a card beside the returned dish.",
+  ),
+  "chef_rival_promo": eventScene(
+    "event-chef-rival-promo", "Competition",
+    "A chef looks out of the window at diners queuing across the street.",
+  ),
+  "chef_booking_night": eventScene(
+    "event-chef-private-dinner", "Bookings",
+    "Servers carry plates to guests seated at a long candlelit dining table.",
+  ),
   founder_acquihire: eventScene(
     "event-founder-acquihire",
     "Acquisition",

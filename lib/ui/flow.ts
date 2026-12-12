@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import { CONDITIONS_BY_ID, EQUIPMENT_BY_ID } from "../game/medical/data";
 import { coverageFor, techniciansNeeded } from "../game/medical/sim";
 import { supplyThrottle } from "../game/medical/supplies";
@@ -139,10 +140,10 @@ export function patientFlow(m: MedicalState): PatientFlow {
   if (noDepartment > 0) {
     drops.push({
       id: "department",
-      label: "No department for them",
+      label: tr("No department for them"),
       count: noDepartment,
       reason:
-        "These conditions belong to a field you have not opened. They were referred out on arrival.",
+        tr("These conditions belong to a field you have not opened. They were referred out on arrival."),
       fix: "Open the department, or accept this work goes elsewhere.",
       destination: "build",
       tone: "referred",
@@ -152,10 +153,10 @@ export function patientFlow(m: MedicalState): PatientFlow {
   if (noEquipment > 0) {
     drops.push({
       id: "equipment",
-      label: "Missing equipment",
+      label: tr("Missing equipment"),
       count: noEquipment,
       reason:
-        "The department is open, but the work needs a machine that is not installed.",
+        tr("The department is open, but the work needs a machine that is not installed."),
       fix: "Buy the machine these cases needed.",
       destination: "build",
       tone: "constrained",
@@ -181,9 +182,9 @@ export function patientFlow(m: MedicalState): PatientFlow {
   if (noCapacity > 0) {
     drops.push({
       id: "capacity",
-      label: "Ran out of the week",
+      label: tr("Ran out of the week"),
       count: noCapacity,
-      reason: `Everything was in place; there were not enough hours or rooms to reach them. Your ${TRIAGE_WORD[m.triage]} triage policy decided who waited.`,
+      reason: tr("Everything was in place; there were not enough hours or rooms to reach them. Your {v0} triage policy decided who waited.", { v0: TRIAGE_WORD[m.triage] }),
       fix: "Add clinical hours, staff or space — or change who the queue serves first.",
       destination: "caseload",
       tone: "constrained",
@@ -194,37 +195,37 @@ export function patientFlow(m: MedicalState): PatientFlow {
   const stages: FlowStage[] = [
     {
       id: "arrived",
-      label: "Arrived",
+      label: tr("Arrived"),
       count: arrived,
-      detail: "Patients from your panel who presented this week.",
+      detail: tr("Patients from your panel who presented this week."),
       tone: "entering",
     },
     {
       id: "department",
-      label: "Matched a department",
+      label: tr("Matched a department"),
       count: reachedDepartment,
-      detail: "Their condition belongs to a field you have open.",
+      detail: tr("Their condition belongs to a field you have open."),
       tone: reachedDepartment === arrived ? "processed" : "constrained",
     },
     {
       id: "resources",
-      label: "Had staff and equipment",
+      label: tr("Had staff and equipment"),
       count: reachedResources,
-      detail: "Someone qualified was available, and the machines were installed.",
+      detail: tr("Someone qualified was available, and the machines were installed."),
       tone: reachedResources === reachedDepartment ? "processed" : "constrained",
     },
     {
       id: "treated",
-      label: "Treated",
+      label: tr("Treated"),
       count: treated,
-      detail: `Within the week's capacity, in ${TRIAGE_WORD[m.triage]} order.`,
+      detail: tr("Within the week's capacity, in {v0} order.", { v0: TRIAGE_WORD[m.triage] }),
       tone: treated === reachedResources ? "processed" : "constrained",
     },
     {
       id: "succeeded",
-      label: "Good outcome",
+      label: tr("Good outcome"),
       count: succeeded,
-      detail: "Treated, and it went the way it should.",
+      detail: tr("Treated, and it went the way it should."),
       tone: "processed",
     },
   ];
@@ -265,17 +266,17 @@ export function upstreamLimits(
   const throttle = supplyThrottle(m);
   if (throttle < 1) {
     out.push({
-      label: "Running on a stock-out",
-      detail: `Consumables ran dry, so every site is working at ${Math.round(throttle * 100)}% until restocked. Fewer people got through than your staff could have seen.`,
+      label: tr("Running on a stock-out"),
+      detail: tr("Consumables ran dry, so every site is working at {v0}% until restocked. Fewer people got through than your staff could have seen.", { v0: Math.round(throttle * 100) }),
       destination: "supplies",
     });
   }
   const licensed = m.cities.length;
   if (licensed < 14) {
     out.push({
-      label: `Licensed in ${licensed} market${licensed === 1 ? "" : "s"}`,
+      label: tr("Licensed in {licensed} market{v1}", { licensed: licensed, v1: licensed === 1 ? "" : "s" }),
       detail:
-        "Patients only arrive where you hold a licence and have premises standing. Everywhere else contributes nobody at all — those people are not in the count above.",
+        tr("Patients only arrive where you hold a licence and have premises standing. Everywhere else contributes nobody at all — those people are not in the count above."),
       destination: "cities",
     });
   }

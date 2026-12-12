@@ -1,9 +1,9 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { money } from "@/lib/game/format";
 import type { ChefArt } from "@/lib/ui/chefArt";
 import { ChefThumb } from "./ChefScene";
-import { sfx } from "@/lib/ui/sound";
 
 /**
  * The two primitives the Chef and the Solicitor share.
@@ -75,27 +75,24 @@ export function Shelf({
                   className="mb-2.5 w-full"
                 />
               )}
-              <p className="text-[14px] font-semibold text-ink">{i.label}</p>
-              <p className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">{i.blurb}</p>
+              <p className="text-[14px] font-semibold text-ink">{trx(i.label)}</p>
+              <p className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">{trx(i.blurb)}</p>
               <p className="num mt-1.5 text-[12px] text-ink-faint">{i.meta}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 pt-1">
               <button
                 type="button"
                 disabled={i.disabled}
-                onClick={() => {
-                  sfx.good();
-                  onCommand(cmd, i.id);
-                }}
+                onClick={() => onCommand(cmd, i.id)}
                 className={`btn btn-sm ${i.disabled ? "btn-secondary" : "btn-primary"}`}
               >
-                {i.price > 0 ? money(i.price) : "Take it"}
+                {i.price > 0 ? money(i.price) : tr("Take it")}
               </button>
               {/* Written next to the control rather than hidden in a `title`:
                   a tooltip is not reachable by keyboard and is not read out,
                   so the one player who most needs the reason never gets it. */}
               {i.disabled && i.why && (
-                <span className="text-[12px] text-caution/90">{i.why}</span>
+                <span className="text-[12px] text-caution/90">{trx(i.why)}</span>
               )}
             </div>
           </li>

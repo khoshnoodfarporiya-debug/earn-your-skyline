@@ -1,4 +1,7 @@
+import { chefMilestones } from "./chefWeek";
+import { tr } from "@/lib/i18n/core";
 import type { LedgerLine, RunState } from "../game/types";
+import { kitchen } from "../game/careers/chef";
 import { med } from "../game/careers/doctor";
 import { REP_BY_ID, recentRepChanges } from "../game/reputation";
 import { cultureScore } from "../game/medical/culture";
@@ -72,6 +75,30 @@ export function whatChanged(
     risks: [],
     opportunities: [],
   };
+  if (after.careerId === "chef") {
+    const service = kitchen(after).lastService;
+    if (service?.shortOfFood) {
+      out.risks.push({
+        label: tr("Food ran short"),
+        value: tr("{count} customers", { count: service.shortOfFood }),
+        because: tr("There was not enough usable food for these customers. Order stock before the next service."),
+        tone: "bad",
+        go: { label: tr("Check the Larder"), destination: "larder" },
+      });
+    }
+    const previous = chefMilestones(before);
+    for (const [index, milestone] of chefMilestones(after).entries()) {
+      if (milestone.done && !previous[index].done) {
+        out.opportunities.push({
+          label: milestone.title,
+          value: tr("Milestone reached"),
+          because: tr("You reached another step towards a sustainable kitchen."),
+          tone: "good",
+          go: { label: tr("Back to your week"), destination: "overview" },
+        });
+      }
+    }
+  }
   if (after.careerId !== "doctor") return out;
   const m = med(after);
 
@@ -98,7 +125,7 @@ export function whatChanged(
               ? `${cost.label} took ${money(-(cost.amount ?? 0))}.`
               : "Ordinary running costs.",
       tone: net >= 0 ? "good" : "bad",
-      go: { label: "See the money", destination: "money" },
+      go: { label: tr("See the money"), destination: "money" },
     });
   }
 
@@ -108,14 +135,14 @@ export function whatChanged(
   const away = arrived - treated;
   if (arrived > 0) {
     out.work.push({
-      label: "Patients treated",
-      value: `${treated} of ${arrived}`,
+      label: tr("Patients treated"),
+      value: tr("{treated} of {arrived}", { treated: treated, arrived: arrived }),
       because:
         away === 0
           ? "Everyone who arrived was seen."
           : `${away} referred elsewhere — ${Math.round((away / arrived) * 100)}% of arrivals.`,
       tone: away === 0 ? "good" : away / arrived > 0.35 ? "bad" : "neutral",
-      go: away > 0 ? { label: "See why", destination: "caseload" } : undefined,
+      go: away > 0 ? { label: tr("See why"), destination: "caseload" } : undefined,
     });
   }
 
@@ -123,7 +150,7 @@ export function whatChanged(
   const burnDelta = after.r.burnout - before.r.burnout;
   if (Math.abs(burnDelta) >= 2) {
     out.people.push({
-      label: "Burnout",
+      label: tr("Burnout"),
       value: signed(burnDelta),
       because:
         burnDelta > 0
@@ -132,7 +159,7 @@ export function whatChanged(
       tone: burnDelta > 0 ? "bad" : "good",
       go:
         after.r.burnout >= 70
-          ? { label: "Look at your life", destination: "life" }
+          ? { label: tr("Look at your life"), destination: "life" }
           : undefined,
     });
   }
@@ -163,7 +190,7 @@ export function whatChanged(
       value: signed(delta),
       because: `${why.charAt(0).toUpperCase()}${why.slice(1)}.`,
       tone: delta > 0 ? "good" : "bad",
-      go: { label: "See your standing", destination: "standing" },
+      go: { label: tr("See your standing"), destination: "standing" },
     });
   }
 
@@ -172,25 +199,25 @@ export function whatChanged(
   if (Math.abs(cultureAfter - cultureBefore) >= 2) {
     const driver = cultureScore(m, after.week).drivers[0];
     out.people.push({
-      label: "Workplace culture",
+      label: tr("Workplace culture"),
       value: signed(cultureAfter - cultureBefore),
       because: driver
         ? `${driver.label} — ${driver.detail}`
         : "Pay, workload and morale together.",
       tone: cultureAfter >= cultureBefore ? "good" : "bad",
-      go: { label: "Look at the team", destination: "team" },
+      go: { label: tr("Look at the team"), destination: "team" },
     });
   }
 
   const staffBefore = med(before).staff.length;
   if (m.staff.length < staffBefore) {
     out.people.push({
-      label: "People left",
+      label: tr("People left"),
       value: signed(m.staff.length - staffBefore),
       because:
-        "Loyalty fell far enough that staying stopped being worth it to them.",
+        tr("Loyalty fell far enough that staying stopped being worth it to them."),
       tone: "bad",
-      go: { label: "Look at the team", destination: "team" },
+      go: { label: tr("Look at the team"), destination: "team" },
     });
   }
 
@@ -203,7 +230,7 @@ export function whatChanged(
       label: SETBACK_LABEL[sb.kind],
       value: "new",
       because:
-        "Serious, and recoverable. The routes back are listed at the top of every screen.",
+        tr("Serious, and recoverable. The routes back are listed at the top of every screen."),
       tone: "bad",
     });
   }
@@ -212,9 +239,9 @@ export function whatChanged(
   );
   for (const sb of clearedSetbacks) {
     out.risks.push({
-      label: `Through the ${SETBACK_LABEL[sb.kind].toLowerCase()}`,
+      label: tr("Through the {v0}", { v0: SETBACK_LABEL[sb.kind].toLowerCase() }),
       value: "cleared",
-      because: `${sb.weeks} weeks of it, and you are still here.`,
+      because: tr("{weeks} weeks of it, and you are still here.", { weeks: sb.weeks }),
       tone: "good",
     });
   }
@@ -226,7 +253,7 @@ export function whatChanged(
     out.risks.push({
       label: CRISIS_LABEL[c.kind],
       value: "new",
-      because: "This will get worse on its own if you leave it.",
+      because: tr("This will get worse on its own if you leave it."),
       tone: "bad",
     });
   }
@@ -236,12 +263,12 @@ export function whatChanged(
   );
   for (let i = 0; i < newOutbreaks.length; i++) {
     out.risks.push({
-      label: "Outbreak began",
+      label: tr("Outbreak began"),
       value: "new",
       because:
-        "Affected specialties surge whether or not you are equipped for them.",
+        tr("Affected specialties surge whether or not you are equipped for them."),
       tone: "bad",
-      go: { label: "Respond", destination: "outbreaks" },
+      go: { label: tr("Respond"), destination: "outbreaks" },
     });
   }
 
@@ -251,20 +278,20 @@ export function whatChanged(
   );
   if (newOffers.length > 0) {
     out.opportunities.push({
-      label: "New work on offer",
+      label: tr("New work on offer"),
       value: `${newOffers.length}`,
-      because: "Offered because of what you have built. Offers lapse.",
+      because: tr("Offered because of what you have built. Offers lapse."),
       tone: "good",
-      go: { label: "See the offers", destination: "contracts" },
+      go: { label: tr("See the offers"), destination: "contracts" },
     });
   }
 
   const unread = unreadTotal(m);
   if (unread > 0) {
     out.opportunities.push({
-      label: "Unread messages",
+      label: tr("Unread messages"),
       value: `${unread}`,
-      because: "Someone is waiting on an answer from you.",
+      because: tr("Someone is waiting on an answer from you."),
       tone: "neutral",
     });
   }
@@ -278,7 +305,7 @@ export function whatChanged(
       value: "milestone",
       because: t.detail,
       tone: "good",
-      go: { label: "See the timeline", destination: "timeline" },
+      go: { label: tr("See the timeline"), destination: "timeline" },
     });
   }
 
@@ -298,10 +325,10 @@ export const changeGroups = (
   c: WeekChanges,
 ): { title: string; items: Change[] }[] =>
   [
-    { title: "Needs attention", items: c.risks },
-    { title: "The week", items: [...c.money, ...c.work] },
-    { title: "You and your team", items: c.people },
-    { title: "New", items: c.opportunities },
+    { title: tr("Needs attention"), items: c.risks },
+    { title: tr("The week"), items: [...c.money, ...c.work] },
+    { title: tr("You and your team"), items: c.people },
+    { title: tr("New"), items: c.opportunities },
   ].filter((g) => g.items.length > 0);
 
 /**
@@ -312,20 +339,20 @@ export const changeGroups = (
 export function weekVerdict(ledger: LedgerLine[]): string {
   const net = ledger.reduce((n, l) => n + (l.amount ?? 0), 0);
   const lines = ledger.filter((l) => (l.amount ?? 0) !== 0);
-  if (lines.length === 0) return "A quiet week: no money came in or went out.";
+  if (lines.length === 0) return tr("A quiet week: no money came in or went out.");
   const income = lines
     .filter((l) => (l.amount ?? 0) > 0)
     .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))[0];
   const cost = lines
     .filter((l) => (l.amount ?? 0) < 0)
     .sort((a, b) => (a.amount ?? 0) - (b.amount ?? 0))[0];
-  if (Math.abs(net) < 1) return "You broke even this week.";
+  if (Math.abs(net) < 1) return tr("You broke even this week.");
   if (net > 0) {
     return income
-      ? `A good week: you made ${money(net)}, most of it from ${income.label.toLowerCase()}.`
-      : `A good week: you made ${money(net)}.`;
+      ? tr("A good week: you made {v0}, most of it from {v1}.", { v0: money(net), v1: tr(income.label).toLowerCase() })
+      : tr("A good week: you made {v0}.", { v0: money(net) });
   }
   return cost
-    ? `A hard week: you lost ${money(-net)}. The biggest cost was ${cost.label.toLowerCase()}.`
-    : `A hard week: you lost ${money(-net)}.`;
+    ? tr("A hard week: you lost {v0}. The biggest cost was {v1}.", { v0: money(-net), v1: tr(cost.label).toLowerCase() })
+    : tr("A hard week: you lost {v0}.", { v0: money(-net) });
 }

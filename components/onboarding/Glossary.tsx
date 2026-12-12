@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import { glossaryFor } from "@/lib/ui/glossary";
 import type { Lesson } from "@/lib/ui/onboarding";
@@ -103,20 +104,20 @@ export function Glossary({
       >
         <div className="form-head sticky top-0 z-10 flex items-center justify-between gap-2 px-5 py-3">
           <h2 id={headingId} className="sign text-[12px] text-clinical">
-            What the words mean
+            {tr("What the words mean")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             className="btn btn-quiet"
           >
-            Close
+            {tr("Close")}
           </button>
         </div>
 
         <div
           role="tablist"
-          aria-label="Reference"
+          aria-label={tr("Reference")}
           className="tab-row px-3"
         >
           {(
@@ -149,11 +150,11 @@ export function Glossary({
                       one of these is a real trade with a real vocabulary, and
                       the vocabulary is part of playing it. */}
                   <span className="num text-[12px] text-ink-faint">
-                    the game calls this &ldquo;{t.term.toLowerCase()}&rdquo;
+                    {tr("the game calls this “{term}”", { term: t.term.toLowerCase() })}
                   </span>
                 </dt>
                 <dd className="mt-0.5 text-[12.5px] leading-relaxed text-ink-soft">
-                  {t.detail}
+                  {trx(t.detail)}
                 </dd>
               </div>
             ))}
@@ -164,16 +165,16 @@ export function Glossary({
               <li key={lesson.id} className="px-5 py-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-[13.5px] font-semibold text-ink">
-                    {lesson.title}
+                    {trx(lesson.title)}
                   </h3>
                   <span
                     className={`t-label ${done ? "text-good" : "text-ink-faint"}`}
                   >
-                    {done ? "Done" : "Waiting"}
+                    {done ? tr("Done") : tr("Waiting")}
                   </span>
                 </div>
                 <p className="mt-0.5 text-[12.5px] leading-snug text-ink-soft">
-                  {lesson.intro}
+                  {trx(lesson.intro)}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button
@@ -185,7 +186,7 @@ export function Glossary({
                     }}
                     className="btn btn-secondary"
                   >
-                    Show it again
+                    {tr("Show it again")}
                   </button>
                 </div>
               </li>
@@ -198,8 +199,7 @@ export function Glossary({
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <MedIcon name="certificate" className="mr-1.5 inline h-3.5 w-3.5" />
-          Lessons appear on the screen they are about, at the point that system
-          starts to matter, and stop once you have done the thing they describe.
+          {tr("Lessons appear on the screen they are about, at the point that system starts to matter, and stop once you have done the thing they describe.")}
         </p>
       </div>
     </div>

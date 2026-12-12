@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { CityId, MedicalState } from "@/lib/game/medical/types";
 import { cityOf, populationCeiling } from "@/lib/game/medical/cities";
 import { catchmentIn, slotsIn } from "@/lib/game/medical/sim";
@@ -122,14 +123,14 @@ export function CompareDrawer({
     <section aria-labelledby="compare-title" className="form overflow-hidden">
       <div className="form-head flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
         <h3 id="compare-title" className="sign text-[11.5px] text-ink-faint">
-          Side by side
+          {tr("Side by side")}
         </h3>
         <button
           type="button"
           onClick={onClear}
           className="btn btn-xs btn-secondary"
         >
-          Clear comparison
+          {tr("Clear comparison")}
         </button>
       </div>
 
@@ -142,16 +143,16 @@ export function CompareDrawer({
                 {c.node.name}
               </h4>
               {c.node.isHome && (
-                <span className="sign text-[10.5px] text-clinical">home</span>
+                <span className="sign text-[10.5px] text-clinical">{tr("home")}</span>
               )}
               <button
                 type="button"
                 onClick={() => onRemove(c.node.id)}
                 className="sign ml-auto text-[10.5px] text-ink-faint transition hover:text-alarm"
               >
-                remove
+                {tr("remove")}
                 <span className="sr-only">
-                  {` ${c.node.name} from the comparison`}
+                  {tr(" {name} from the comparison", { name: c.node.name })}
                 </span>
               </button>
             </div>
@@ -164,7 +165,7 @@ export function CompareDrawer({
                     className="flex items-baseline justify-between gap-3"
                   >
                     <dt className="sign shrink-0 text-[11px] text-ink-faint">
-                      {row.label}
+                      {trx(row.label)}
                     </dt>
                     <dd
                       className={`num text-right text-[12.5px] ${
@@ -190,7 +191,7 @@ export function CompareDrawer({
         <table className="w-full min-w-[560px] border-collapse text-left">
           <thead>
             <tr className="border-b border-rule-soft">
-              <th scope="col" className="w-32 px-4 py-2.5" aria-label="Axis" />
+              <th scope="col" className="w-32 px-4 py-2.5" aria-label={tr("Axis")} />
               {cols.map((c) => (
                 <th key={c.node.id} scope="col" className="px-4 py-2.5">
                   <span className="flex items-baseline gap-2">
@@ -199,7 +200,7 @@ export function CompareDrawer({
                     </span>
                     {c.node.isHome && (
                       <span className="sign text-[10.5px] text-clinical">
-                        home
+                        {tr("home")}
                       </span>
                     )}
                     <button
@@ -207,9 +208,9 @@ export function CompareDrawer({
                       onClick={() => onRemove(c.node.id)}
                       className="sign text-[10.5px] text-ink-faint transition hover:text-alarm"
                     >
-                      remove
+                      {tr("remove")}
                       <span className="sr-only">
-                        {` ${c.node.name} from the comparison`}
+                        {tr(" {name} from the comparison", { name: c.node.name })}
                       </span>
                     </button>
                   </span>
@@ -224,7 +225,7 @@ export function CompareDrawer({
                   scope="row"
                   className="sign px-4 py-2.5 align-top text-[11.5px] font-normal text-ink-faint"
                 >
-                  {row.label}
+                  {trx(row.label)}
                 </th>
                 {cols.map((c) => {
                   const tone = row.tone?.(c) ?? "plain";

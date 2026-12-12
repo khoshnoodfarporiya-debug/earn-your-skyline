@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { CareerDef, LedgerLine, RunState } from "../types";
 import { pushLog } from "../engine";
 
@@ -216,6 +217,22 @@ const MESSAGE_ROLE_FOR: Record<PersonRole, PhoneMessage["role"]> = {
   investor: "recruiter",
 };
 
+const VISIT_REPLY: Record<string, string> = {
+  meridian: "Good to compare notes in person. The numbers tell me very little about how another practice feels to run.",
+  voss: "Thanks for the conversation away from the cameras. I get fewer of those than you might think.",
+  northgate: "Thank you for meeting me. I like to know the people behind the practices I follow.",
+  hallam: "I'm glad you stopped by. Bring a difficult case next time. I miss going through the notes with you.",
+  okoro: "Good to see you. Funny how we can spend a whole conversation comparing our practices and still call it catching up.",
+  lindqvist: "Thanks for making time for me. It’s easier to raise things in person than between two appointments.",
+  raman: "I appreciated the conversation. If I want to quote you, I’ll call you first.",
+  duarte: "Thanks for the catch-up. It's easier to picture who would fit your practice after a proper conversation.",
+  sand: "Thanks for stopping by. It was good to have time to finish a thought.",
+  mbeki: "Thanks for finding a moment for me during the week. I know what the rota looks like.",
+  vasquez: "I'm glad we got a chance to talk. Let’s do it again.",
+  thorne: "I appreciate you making time. You can learn more in one conversation than in a page of figures.",
+  adeyemi: "Thanks for coming by. We ought to make time for each other more often.",
+};
+
 /**
  * One message a week, from whoever has the most to say.
  *
@@ -234,7 +251,8 @@ function weeklyRelationshipMessage(
   /* Only reacts to something that happened this week or last — otherwise the
      same grievance would be re-sent forever. */
   const fresh = people.filter(
-    (p) => p.status !== "gone" && p.recent[0] && p.recent[0].week >= s.week - 1,
+    (p) => p.status !== "gone" && p.recent[0] && p.recent[0].week >= s.week - 1 &&
+      !m.phone.messages.some((msg) => msg.id === `msg.rel.${p.id}.${p.recent[0].week}`),
   );
   if (fresh.length === 0) return null;
 
@@ -248,12 +266,13 @@ function weeklyRelationshipMessage(
   const def = CAST_BY_ID.get(worst.id);
   if (!def) return null;
 
-  const id = `msg.rel.${worst.id}.${s.week}`;
+  const id = `msg.rel.${worst.id}.${worst.recent[0].week}`;
   if (m.phone.messages.some((x) => x.id === id)) return null;
 
   const tone = worst.recent[0].tone;
-  const body =
-    tone === "bad"
+  const body = worst.recent[0].text === "you made time for them"
+    ? tr(VISIT_REPLY[worst.id] ?? "Thanks for taking the time to see me this week.")
+    : tone === "bad"
       ? `I wanted to say this directly rather than let it sit: ${worst.recent[0].text}. I am not going to make a thing of it. I did want you to know I noticed.`
       : tone === "good"
         ? `Just so you know — ${worst.recent[0].text}. It was noticed, and by more people than me.`
@@ -460,8 +479,8 @@ function resolveTravelBlocks(
     m.panels[city] = (m.panels[city] ?? 0) * 1.04 + 6;
     applyRep(s, "patients", 1.2, `you were seen in ${cityOf(city).name}`, true);
     ledger.push({
-      label: `Visited ${cityOf(city).name}`,
-      note: "the site you had not been to",
+      label: tr("Visited {name}", { name: cityOf(city).name }),
+      note: tr("the site you had not been to"),
       kind: "info",
     });
   }
@@ -1510,8 +1529,8 @@ export const doctor: CareerDef = {
     for (const gone of ended) {
       const def = OUTBREAK_BY_ID.get(gone.id);
       ledger.push({
-        label: `${def?.label ?? "Outbreak"} has burned out`,
-        note: `${cityOf(gone.city).name} · it ran its course`,
+        label: tr("{v0} has burned out", { v0: def?.label ?? "Outbreak" }),
+        note: tr("{name} · it ran its course", { name: cityOf(gone.city).name }),
         kind: "info",
       });
     }
@@ -1544,8 +1563,8 @@ export const doctor: CareerDef = {
         "bad",
       );
       ledger.push({
-        label: `SPREAD: ${def.label}`,
-        note: `${cityOf(risk.from).name} → ${cityOf(risk.to).name} · see the Outbreaks tab`,
+        label: tr("SPREAD: {label}", { label: def.label }),
+        note: tr("{name} → {v1} · see the Outbreaks tab", { name: cityOf(risk.from).name, v1: cityOf(risk.to).name }),
         kind: "info",
       });
       break;
@@ -1596,8 +1615,8 @@ export const doctor: CareerDef = {
             "bad",
           );
           ledger.push({
-            label: `OUTBREAK: ${def.label}`,
-            note: `${cityOf(city).name} · see the Outbreaks tab`,
+            label: tr("OUTBREAK: {label}", { label: def.label }),
+            note: tr("{name} · see the Outbreaks tab", { name: cityOf(city).name }),
             kind: "info",
           });
         }
@@ -1705,9 +1724,9 @@ export const doctor: CareerDef = {
     s.r.cash += revenue;
 
     ledger.push({
-      label: `Treated ${treatedTotal} of ${arrivedTotal} cases`,
+      label: tr("Treated {treatedTotal} of {arrivedTotal} cases", { treatedTotal: treatedTotal, arrivedTotal: arrivedTotal }),
       amount: revenue,
-      note: `${cities.length} ${cities.length === 1 ? "city" : "cities"} · ${Math.round(capacityTotal)} capacity`,
+      note: tr("{length} {v1} · {v2} capacity", { length: cities.length, v1: cities.length === 1 ? "city" : "cities", v2: Math.round(capacityTotal) }),
       kind: "income",
     });
 
@@ -1729,7 +1748,7 @@ export const doctor: CareerDef = {
                 ? "out of physical space — see Build"
                 : "out of clinical hours — see Staff";
       ledger.push({
-        label: `${turnedAwayTotal} referred elsewhere`,
+        label: tr("{turnedAwayTotal} referred elsewhere", { turnedAwayTotal: turnedAwayTotal }),
         note: reason,
         kind: "info",
       });
@@ -1741,16 +1760,16 @@ export const doctor: CareerDef = {
     const wages = payroll(m);
     s.r.cash -= upkeep + wages;
     ledger.push({
-      label: "Premises, departments & equipment",
+      label: tr("Premises, departments & equipment"),
       amount: -upkeep,
-      note: `${m.facilities.length} site${m.facilities.length === 1 ? "" : "s"}, ${m.departments.length} department${m.departments.length === 1 ? "" : "s"}, ${m.equipment.length} machine${m.equipment.length === 1 ? "" : "s"}`,
+      note: tr("{length} site{v1}, {v2} department{v3}, {v4} machine{v5}", { length: m.facilities.length, v1: m.facilities.length === 1 ? "" : "s", v2: m.departments.length, v3: m.departments.length === 1 ? "" : "s", v4: m.equipment.length, v5: m.equipment.length === 1 ? "" : "s" }),
       kind: "expense",
     });
     if (wages > 0) {
       ledger.push({
-        label: "Payroll",
+        label: tr("Payroll"),
         amount: -wages,
-        note: `${m.staff.length} on staff`,
+        note: tr("{length} on staff", { length: m.staff.length }),
         kind: "expense",
       });
     }
@@ -1762,15 +1781,15 @@ export const doctor: CareerDef = {
     if (draw.emergencySpend > 0) {
       s.r.cash -= draw.emergencySpend;
       ledger.push({
-        label: "Consumables bought at short notice",
+        label: tr("Consumables bought at short notice"),
         amount: -draw.emergencySpend,
-        note: "stock ran out — auto-order covered it at full price",
+        note: tr("stock ran out — auto-order covered it at full price"),
         kind: "expense",
       });
     } else if (draw.consumed > 0) {
       ledger.push({
-        label: "Consumables used",
-        note: `${money(draw.consumed)} drawn from stock · ${money(m.supplies.stock)} left`,
+        label: tr("Consumables used"),
+        note: tr("{v0} drawn from stock · {v1} left", { v0: money(draw.consumed), v1: money(m.supplies.stock) }),
         kind: "info",
       });
     }
@@ -1781,8 +1800,8 @@ export const doctor: CareerDef = {
         "bad",
       );
       ledger.push({
-        label: "Stocked out",
-        note: "capacity reduced for the next two weeks",
+        label: tr("Stocked out"),
+        note: tr("capacity reduced for the next two weeks"),
         kind: "info",
       });
     }
@@ -1791,9 +1810,9 @@ export const doctor: CareerDef = {
     if (marketing > 0) {
       s.r.cash -= marketing;
       ledger.push({
-        label: "Marketing",
+        label: tr("Marketing"),
         amount: -marketing,
-        note: `${m.campaigns.length} campaign${m.campaigns.length === 1 ? "" : "s"} running`,
+        note: tr("{length} campaign{v1} running", { length: m.campaigns.length, v1: m.campaigns.length === 1 ? "" : "s" }),
         kind: "expense",
       });
     }
@@ -1802,9 +1821,9 @@ export const doctor: CareerDef = {
     if (living > 0) {
       s.r.cash -= living;
       ledger.push({
-        label: "Living costs",
+        label: tr("Living costs"),
         amount: -living,
-        note: `${m.lifestyle.length} item${m.lifestyle.length === 1 ? "" : "s"} to keep`,
+        note: tr("{length} item{v1} to keep", { length: m.lifestyle.length, v1: m.lifestyle.length === 1 ? "" : "s" }),
         kind: "expense",
       });
     }
@@ -1813,9 +1832,9 @@ export const doctor: CareerDef = {
     if (interest > 0) {
       s.r.debt += interest;
       ledger.push({
-        label: "Student loan interest",
+        label: tr("Student loan interest"),
         amount: -interest,
-        note: `balance ${money(s.r.debt)}`,
+        note: tr("balance {v0}", { v0: money(s.r.debt) }),
         kind: "expense",
       });
     }
@@ -1832,8 +1851,8 @@ export const doctor: CareerDef = {
       }
       if (taught > 0) {
         ledger.push({
-          label: "Teaching",
-          note: `${taught} clinician${taught === 1 ? "" : "s"} improving under your chair`,
+          label: tr("Teaching"),
+          note: tr("{taught} clinician{v1} improving under your chair", { taught: taught, v1: taught === 1 ? "" : "s" }),
           kind: "info",
         });
       }
@@ -1938,8 +1957,8 @@ export const doctor: CareerDef = {
       const leaver = m.staff[m.staff.length - 1];
       m.staff = m.staff.filter((x) => x.id !== leaver.id);
       ledger.push({
-        label: `${leaver.name} resigned`,
-        note: "staff loyalty is too low to hold a team",
+        label: tr("{name} resigned", { name: leaver.name }),
+        note: tr("staff loyalty is too low to hold a team"),
         kind: "info",
       });
       pushLog(s, `${leaver.name} handed in notice.`, "bad");
@@ -1953,11 +1972,11 @@ export const doctor: CareerDef = {
     }
     // Below a tenth this renders as a meaningless "-0.0".
     ledger.push({
-      label: "Reputation",
+      label: tr("Reputation"),
       note:
         Math.abs(reputationDelta) < 0.05
           ? "unchanged by this week's outcomes"
-          : `${reputationDelta > 0 ? "+" : "−"}${Math.abs(reputationDelta).toFixed(1)} from this week's outcomes`,
+          : tr("{v0} from this week's outcomes", { v0: `${reputationDelta > 0 ? "+" : "−"}${Math.abs(reputationDelta).toFixed(1)}` }),
       kind: "info",
     });
 
@@ -2006,11 +2025,11 @@ export const doctor: CareerDef = {
     s.r.panel = totalPanel(m);
     const movement = `${panelDelta > 0 ? "+" : panelDelta < 0 ? "−" : ""}${Math.abs(panelDelta).toFixed(1)}`;
     ledger.push({
-      label: "Panel movement",
+      label: tr("Panel movement"),
       note:
         joining > 0
-          ? `${movement} patients, incl. ${Math.round(joining)} from outreach · catchment ~${Math.round(networkCeiling)}`
-          : `${movement} patients · catchment ~${Math.round(networkCeiling)}`,
+          ? tr("{movement} patients, incl. {joining} from outreach · catchment ~{ceiling}", { movement, joining: Math.round(joining), ceiling: Math.round(networkCeiling) })
+          : tr("{movement} patients · catchment ~{ceiling}", { movement, ceiling: Math.round(networkCeiling) }),
       kind: "info",
     });
 
@@ -2088,7 +2107,7 @@ export const doctor: CareerDef = {
         from: "Ines Duarte",
         handle: "@i.duarte",
         role: "recruiter",
-        body: "Two things crossed my desk that I would only send to you. A regional advisory seat, and a private group that wants a clinical director. Neither is advertised. Say the word and I will make an introduction.",
+        body: tr("Two things crossed my desk that I would only send to you. A regional advisory seat, and a private group that wants a clinical director. Neither is advertised. Say the word and I will make an introduction."),
         read: false,
       };
       m.phone.messages = [offer, ...m.phone.messages].slice(0, MAX_MESSAGES);
@@ -2147,7 +2166,7 @@ export const doctor: CareerDef = {
       if (lost > 0) {
         s.r.cash -= lost;
         ledger.push({
-          label: "Taken by the administrator",
+          label: tr("Taken by the administrator"),
           amount: -lost,
           kind: "expense",
         });
@@ -2336,9 +2355,9 @@ export const doctor: CareerDef = {
   },
 
   scoreboard: (s) => ({
-    label: "Net worth",
+    label: tr("Net worth"),
     value: money(netWorth(s)),
-    sub: `${money(s.r.cash)} cash · ${money(s.r.debt)} owed`,
+    sub: tr("{v0} cash · {v1} owed", { v0: money(s.r.cash), v1: money(s.r.debt) }),
   }),
 
   briefing: (s, alloc) => {
@@ -2382,28 +2401,28 @@ export const doctor: CareerDef = {
 
     return [
       {
-        label: "Cases expected",
+        label: tr("Cases expected"),
         value: `${expectedCases}`,
         tone: "neutral",
-        note: `panel of ${Math.round(s.r.panel)} across ${cities.length} ${cities.length === 1 ? "city" : "cities"}`,
+        note: tr("panel of {v0} across {length} {v2}", { v0: Math.round(s.r.panel), length: cities.length, v2: cities.length === 1 ? "city" : "cities" }),
       },
       {
-        label: "Treatment capacity",
+        label: tr("Treatment capacity"),
         value: `${Math.round(capacity.effective)}`,
         tone: capacity.effective <= 0 ? "bad" : "neutral",
         note:
           capacity.limitedBy === "space"
-            ? `limited by space — ${Math.round(capacity.facilitySlots)} slots`
-            : `limited by people — ${Math.round(capacity.staffUnits + capacity.personalUnits)} units`,
+            ? tr("limited by space — {n} slots", { n: Math.round(capacity.facilitySlots) })
+            : tr("limited by people — {n} units", { n: Math.round(capacity.staffUnits + capacity.personalUnits) }),
       },
       {
-        label: "Fixed costs",
+        label: tr("Fixed costs"),
         value: money(costs + outlay + interest),
         tone: "neutral",
-        note: `${money(medUpkeep(m))} premises · ${money(payroll(m))} payroll · ${money(marketingSpend(m) + lifestyleUpkeep(m))} other`,
+        note: tr("{v0} premises · {v1} payroll · {v2} other", { v0: money(medUpkeep(m)), v1: money(payroll(m)), v2: money(marketingSpend(m) + lifestyleUpkeep(m)) }),
       },
       {
-        label: "Burnout change",
+        label: tr("Burnout change"),
         value: `${burnDelta >= 0 ? "+" : ""}${burnDelta.toFixed(1)}`,
         tone:
           s.r.burnout + burnDelta > 80
@@ -2411,7 +2430,7 @@ export const doctor: CareerDef = {
             : burnDelta <= 0
               ? "good"
               : "neutral",
-        note: `ends the week at ${Math.max(0, Math.round(s.r.burnout + burnDelta))}`,
+        note: tr("ends the week at {v0}", { v0: Math.max(0, Math.round(s.r.burnout + burnDelta)) }),
       },
     ];
   },
@@ -2419,7 +2438,7 @@ export const doctor: CareerDef = {
   objective: (s) => {
     const goal = goalFor(s);
     return {
-      text: `Clear your student debt and build a practice worth ${money(goal)} in ${cityOf(med(s).homeCity).name}. A strong first three years gets there by week ${WEEK_LIMIT}; there is no deadline, and reaching it is a milestone rather than an ending.`,
+      text: tr("Clear your student debt and build a practice worth {v0} in {name}. A strong first three years gets there by week {WEEK_LIMIT}; there is no deadline, and reaching it is a milestone rather than an ending.", { v0: money(goal), name: cityOf(med(s).homeCity).name, WEEK_LIMIT: WEEK_LIMIT }),
       progress: Math.min(
         1 - s.r.debt / startDebtOf(s),
         Math.max(0, Math.min(1, netWorth(s) / goal)),

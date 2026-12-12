@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useState } from "react";
 import type { CaseResult } from "@/lib/game/medical/types";
 import type { MedicalState } from "@/lib/game/medical/types";
@@ -68,9 +69,9 @@ export function CaseCard({
         </span>
 
         <span className="min-w-0 flex-1">
-          <span className="block text-[13.5px] text-ink">{result.label}</span>
+          <span className="block text-[13.5px] text-ink">{trx(result.label)}</span>
           <span className="num block text-[11.5px] text-ink-faint">
-            {dept?.label}
+            {trx(dept?.label)}
             <Severity level={result.severity} />
           </span>
         </span>
@@ -81,14 +82,14 @@ export function CaseCard({
           </span>
           <span className="num block text-[11.5px]">
             {result.failed > 0 && (
-              <span className="text-alarm">{result.failed} poor</span>
+              <span className="text-alarm">{result.failed} {tr("poor")}</span>
             )}
             {result.failed > 0 && result.turnedAway > 0 && " · "}
             {result.turnedAway > 0 && (
-              <span className="text-caution">{result.turnedAway} away</span>
+              <span className="text-caution">{result.turnedAway} {tr("away")}</span>
             )}
             {result.failed === 0 && result.turnedAway === 0 && (
-              <span className="text-good">all seen</span>
+              <span className="text-good">{tr("all seen")}</span>
             )}
           </span>
         </span>
@@ -103,24 +104,24 @@ export function CaseCard({
           <dl className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
             <Fact
               icon="clinic"
-              label="Department"
+              label={tr("Department")}
               value={dept?.label ?? result.specialty}
               note={
                 m.departments.includes(result.specialty)
-                  ? "Open."
-                  : "Not open — every one of these is referred out."
+                  ? tr("Open.")
+                  : tr("Not open — every one of these is referred out.")
               }
               bad={!m.departments.includes(result.specialty)}
             />
             <Fact
               icon="team"
-              label="Who can take it"
+              label={tr("Who can take it")}
               value={staffingNeed(result.specialty)}
-              note={`This case is severity ${cond.severity}; the field goes to ${dept?.maxSeverity}.`}
+              note={tr("This case is severity {severity}; the field goes to {maxSeverity}.", { severity: cond.severity, maxSeverity: dept?.maxSeverity })}
             />
             <Fact
               icon="ecg"
-              label="Equipment"
+              label={tr("Equipment")}
               value={
                 (cond.equipment ?? []).length === 0
                   ? "None needed"
@@ -130,50 +131,48 @@ export function CaseCard({
               }
               note={
                 missingEquipment.length > 0
-                  ? `Missing: ${missingEquipment
+                  ? tr("Missing: {v0}.", { v0: missingEquipment
                       .map((e) => EQUIPMENT_BY_ID.get(e)?.label ?? e)
-                      .join(", ")}.`
+                      .join(", ") })
                   : undefined
               }
               bad={missingEquipment.length > 0}
             />
             <Fact
               icon="clock"
-              label="Time it takes"
+              label={tr("Time it takes")}
               value={`${cond.units} unit${cond.units === 1 ? "" : "s"}`}
-              note={`${Math.round(cond.units)} of your weekly capacity per patient.`}
+              note={tr("{v0} of your weekly capacity per patient.", { v0: Math.round(cond.units) })}
             />
             <Fact
               icon="money"
-              label="What it bills"
+              label={tr("What it bills")}
               value={money(cond.fee * feeIndex)}
-              note={`${money((cond.fee * feeIndex) / cond.units)} per unit of capacity — ${
-                cond.fee / cond.units > 400 ? "good value" : "modest value"
-              } against the rest of the list.`}
+              note={tr("{v0} per unit of capacity — {v1} against the rest of the list.", { v0: money((cond.fee * feeIndex) / cond.units), v1: cond.fee / cond.units > 400 ? "good value" : "modest value" })}
             />
             <Fact
               icon="alert"
-              label="What a failure costs"
+              label={tr("What a failure costs")}
               value={`risk +${(cond.severity * 0.16).toFixed(2)} each`}
-              note="A poor outcome also costs credibility in proportion to the specialty's prestige."
+              note={tr("A poor outcome also costs credibility in proportion to the specialty's prestige.")}
               bad={result.failed > 0}
             />
           </dl>
 
           {/* What actually happened, in one sentence. */}
           <p className="mt-3 border-t border-rule-soft pt-2.5 text-[12.5px] leading-relaxed text-ink-soft">
-            {result.arrived} presented.{" "}
+            {result.arrived} {tr("presented.")}{" "}
             {result.treated === 0 ? (
               <>
-                None were treated — {BLOCK_REASON[result.blockedBy ?? "capacity"]}
+                {tr("None were treated —")} {BLOCK_REASON[result.blockedBy ?? "capacity"]}
               </>
             ) : (
               <>
-                {result.treated} treated, {result.succeeded} well
-                {result.failed > 0 && ` and ${result.failed} badly`}, billing{" "}
+                {result.treated} {tr("treated,")} {result.succeeded} {tr("well")}
+                {result.failed > 0 && tr(" and {failed} badly", { failed: result.failed })}{tr(", billing")}{" "}
                 <span className="num text-good">{money(result.revenue)}</span>.
                 {result.turnedAway > 0 &&
-                  ` ${result.turnedAway} were not reached — ${BLOCK_REASON[result.blockedBy ?? "capacity"]}`}
+                  tr(" {turnedAway} were not reached — {v1}", { turnedAway: result.turnedAway, v1: BLOCK_REASON[result.blockedBy ?? "capacity"] })}
               </>
             )}
           </p>
@@ -199,7 +198,7 @@ const BLOCK_REASON: Record<string, string> = {
 function Severity({ level }: { level: number }) {
   return (
     <>
-      {" · sev "}
+      {tr(" · sev ")}
       {level}
       <span aria-hidden className="ml-1.5 inline-flex gap-0.5 align-middle">
         {[1, 2, 3, 4, 5].map((i) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { PurchaseShelf } from "../purchase/PurchaseShelf";
 import type { ScreenId } from "@/lib/ui/navigation";
 import { BurnoutBalance } from "../visuals/BurnoutBalance";
@@ -39,7 +40,7 @@ export function LifePanel({
           of it comes before the shopping. */}
       <BurnoutBalance state={state} onNavigate={onNavigate} />
 
-      <Panel title="What it is doing for you" flush>
+      <Panel title={tr("What it is doing for you")} flush>
         <StatRow
           stats={[
             { label: "Status", value: statusOf(m), note: "better recruits" },
@@ -64,16 +65,16 @@ export function LifePanel({
 
         {spent > 0 && (
           <p className="border-t border-rule-soft px-5 py-3.5 text-[12.5px] leading-relaxed text-ink-soft">
-            You have spent <span className="num text-ink">{money(spent)}</span>{" "}
-            on all this and it counts{" "}
+            {tr("You have spent")} <span className="num text-ink">{money(spent)}</span>{" "}
+            {tr("on all this and it counts")}{" "}
             <span
               className={`num ${retained < spent ? "text-alarm" : "text-good"}`}
             >
               {money(retained)}
             </span>{" "}
-            toward net worth — a {retained < spent ? "loss" : "gain"} of{" "}
+            {tr("toward net worth — a")} {retained < spent ? "loss" : "gain"} {tr("of")}{" "}
             <span className="num">{money(Math.abs(retained - spent))}</span>{" "}
-            against the target. Upkeep is {money(lifestyleUpkeep(m))}/wk.
+            {tr("against the target. Upkeep is")} {money(lifestyleUpkeep(m))}{tr("/wk.")}
           </p>
         )}
       </Panel>
@@ -89,7 +90,7 @@ export function LifePanel({
         state={state}
         dispatch={dispatch}
         groups={["homes", "vehicles", "services", "luxury"]}
-        title="What the money is for"
+        title={tr("What the money is for")}
       />
     </div>
   );

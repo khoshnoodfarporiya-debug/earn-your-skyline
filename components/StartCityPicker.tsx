@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import type { StartCity } from "@/lib/game/types";
@@ -116,22 +117,22 @@ export function StartCityPicker({
           <span className="sign text-[11.5px] text-clinical">{careerLabel}</span>
           <span className="h-px flex-1 bg-rule" />
           <span className="num text-[11.5px] text-ink-faint">
-            {cities.length} PLACES
+            {cities.length} {tr("PLACES")}
           </span>
         </div>
         <h1 className="mt-3 text-[22px] font-semibold leading-tight text-ink">
-          Where do you start?
+          {tr("Where do you start?")}
         </h1>
         <p className="mt-1 text-[13px] leading-snug text-ink-soft">
-          Each city changes what the work pays and what it costs to be there.
+          {tr("Each city changes what the work pays and what it costs to be there.")}
         </p>
       </header>
 
       <div ref={top} className="mt-4 grid scroll-mt-3 items-start gap-3 lg:grid-cols-[1.25fr_1fr]">
         {/* ----------------------------------------------------------- map */}
         <section
-          className="rise city-map relative overflow-hidden rounded-[14px] border border-rule bg-[#0A1526]"
-          aria-label={`Map of where a ${careerLabel} can start`}
+          className="keep-dark rise city-map relative overflow-hidden rounded-[14px] border border-rule bg-[#0A1526]"
+          aria-label={tr("Map of where a {careerLabel} can start", { careerLabel: careerLabel })}
         >
           <div className="relative w-full" style={{ aspectRatio: "100 / 56" }}>
             <div
@@ -275,8 +276,8 @@ export function StartCityPicker({
             </div>
           </ArtFrame>
           <div className="px-3.5 pb-3.5 pt-3">
-            <p className="text-[13.5px] leading-snug text-ink-soft">{chosen.blurb}</p>
-            <p className="sign mt-3 text-[11px] text-ink-faint">What changes here</p>
+            <p className="text-[13.5px] leading-snug text-ink-soft">{trx(chosen.blurb)}</p>
+            <p className="sign mt-3 text-[11px] text-ink-faint">{tr("What changes here")}</p>
             <ul className="mt-1.5 space-y-1">
               {chosen.effects.map((e) => (
                 <li key={e} className="flex gap-2 text-[13px] leading-snug text-ink">
@@ -290,7 +291,7 @@ export function StartCityPicker({
       </div>
 
       {/* --------------------------------------------------------- the list */}
-      <h2 className="sign mt-6 text-[11px] text-ink-faint">All {cities.length} places</h2>
+      <h2 className="sign mt-6 text-[11px] text-ink-faint">{tr("All")} {cities.length} {tr("places")}</h2>
       <ul className="rise mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {cities.map((c) => {
           const on = c.id === chosen.id;
@@ -329,7 +330,7 @@ export function StartCityPicker({
                   </span>
                   <span className="mt-0.5 block text-[11.5px] text-ink-faint">{c.country}</span>
                   <span className="mt-1 line-clamp-1 text-[12.5px] leading-snug text-ink-soft">
-                    {c.blurb}
+                    {trx(c.blurb)}
                   </span>
                 </span>
               </button>
@@ -345,7 +346,7 @@ export function StartCityPicker({
           onClick={() => onBegin(chosen.id)}
           className="btn btn-primary btn-lg flex-1 whitespace-nowrap sm:flex-none"
         >
-          Begin in {chosen.name}
+          {tr("Begin in")} {chosen.name}
         </button>
         {/* "Careers" on a phone, so both buttons fit on one line. */}
         <button
@@ -353,8 +354,8 @@ export function StartCityPicker({
           onClick={onBack}
           className="btn btn-secondary btn-lg whitespace-nowrap"
         >
-          <span aria-hidden>←</span> <span className="sm:hidden">Careers</span>
-          <span className="hidden sm:inline">Choose another career</span>
+          <span aria-hidden>←</span> <span className="sm:hidden">{tr("Careers")}</span>
+          <span className="hidden sm:inline">{tr("Choose another career")}</span>
         </button>
       </div>
     </main>

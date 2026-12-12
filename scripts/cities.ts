@@ -56,6 +56,9 @@ import {
   retainersOf,
   chambersRent,
   hoursOutstanding,
+  hoursNeededFor,
+  feeIn,
+  legalWages,
   chambersPrice,
   nextChambers,
   oddsFor,
@@ -128,6 +131,7 @@ import {
   WORKSHOP_CITIES,
   benchOf,
   designNeeded,
+  buildableKinds,
   designNeededFor,
   estimateOf,
   prototypeCost,
@@ -686,6 +690,75 @@ function playLawyer(cityId: string, seed: number): Result {
   return { reached, worth: firmWorth(s), weeksBroke, troughCash, progress: lawyer.objective(s).progress };
 }
 
+
+/**
+ * A settlement practice. Price instructions by likely fee per hour, prepare
+ * them fully, then take the certain fee and free the team for the next file.
+ */
+function playSettlementLawyer(cityId: string, seed: number): Result {
+  let s = startRun(lawyer, seed, { city: cityId });
+  let weeksBroke = 0;
+  let troughCash = s.r.cash;
+  let reached = false;
+
+  for (let week = 1; week <= HORIZON; week++) {
+    for (const file of practice(s).cases) {
+      const kind = CASE_BY_ID.get(file.kind)!;
+      if (file.hoursDone >= hoursNeededFor(practice(s), kind)) {
+        s = runCommand(lawyer, s, "settleCase", file.id);
+      }
+    }
+
+    const p = practice(s);
+    const hoursPerBlock = 12 + s.r.skill * 0.12;
+    const capacity = staffHours(p) + hoursPerBlock * 3;
+    const instructions = p.offers.filter(offer => !offer.conflict).map(offer => {
+      const kind = CASE_BY_ID.get(offer.kind)!;
+      const hours = hoursNeededFor(p, kind);
+      return { offer, hours, rate: feeIn(p, kind) * kind.baseOdds / hours };
+    }).sort((a, b) => b.rate - a.rate);
+
+    for (const { offer, hours } of instructions) {
+      if (hoursOutstanding(practice(s)) + hours <= capacity * 3) {
+        s = runCommand(lawyer, s, "takeCase", offer.id);
+      }
+    }
+
+    const live = practice(s);
+    const weeklyCosts = chambersRent(live) + legalWages(live) + 255;
+    const reserve = weeklyCosts * 8;
+    const backlog = hoursOutstanding(live);
+    if (backlog > capacity && s.r.cash > reserve + 10_000 * legalLabourIndex(live)) {
+      if (seatsFree(live) > 0) {
+        s = runCommand(lawyer, s, "hireLegal", "paralegal");
+      } else {
+        const up = nextChambers(live);
+        if (up && s.r.cash > reserve + chambersPrice(live, up)) {
+          s = runCommand(lawyer, s, "takeChambers", up.id);
+        }
+      }
+    }
+    if (s.r.debt > 0 && s.r.cash > reserve + LOAN_STEP) {
+      s = runCommand(lawyer, s, "payLoan", "");
+    }
+
+    const budget = lawyer.timeBudget(s);
+    const rest = s.r.burnout > 55 ? 1 : 0;
+    const blocks = budget - rest;
+    const hoursLeft = Math.max(0, backlog - staffHours(practice(s)));
+    const casework = Math.min(blocks - 1, Math.ceil(hoursLeft / hoursPerBlock));
+    const pitch = Math.min(3, blocks - casework);
+    const network = blocks - casework - pitch;
+    const out = advanceWeek(lawyer, s, { casework, pitch, network, rest });
+    s = out.state;
+    if (out.event) s = resolveEventChoice(lawyer, s, out.event.def, 0);
+    if (s.r.cash < 0) weeksBroke++;
+    troughCash = Math.min(troughCash, s.r.cash);
+    if (s.r.debt <= 0 && firmWorth(s) >= firmGoal(s)) reached = true;
+  }
+
+  return { reached, worth: firmWorth(s), weeksBroke, troughCash, progress: lawyer.objective(s).progress };
+}
 
 /* ---------------------------------------------------------------- founder */
 
@@ -1269,6 +1342,8 @@ interface Contract {
   minProgress: number;
   /** The career's own insolvency floor, from its `checkSetbacks`. */
   catastrophicTrough: number;
+  /** Minimum share of runs in each city that must attain the career goal. */
+  minReachedRate?: number;
 }
 
 const VIOLATIONS: string[] = [];
@@ -1281,6 +1356,14 @@ function enforce(
 ): void {
   const broke = median(rs.map((r) => r.weeksBroke));
   const prog = median(rs.map((r) => r.progress));
+  if (c.minReachedRate !== undefined) {
+    const wins = rs.filter(r => r.reached).length;
+    if (wins / rs.length < c.minReachedRate) {
+      VIOLATIONS.push(
+        `${title} / ${city}: ${wins}/${rs.length} reached the goal (floor ${Math.round(c.minReachedRate * 100)}%)`,
+      );
+    }
+  }
   if (broke > c.maxBrokeWeeks) {
     VIOLATIONS.push(
       `${title} / ${city}: median ${broke.toFixed(0)} weeks overdrawn (limit ${c.maxBrokeWeeks})`,
@@ -1302,21 +1385,10 @@ function enforce(
 }
 
 /**
- * THE SAME WORKSHOP, RUN LIKE AN ENGINEERING COMPANY.
- *
- * The plain bot's product line and shipping discipline, plus the Phase 5
- * decisions — engaged where they pay, which the first measurement had to
- * teach: hardened-and-modular on EVERYTHING was a trap (progress 40%->12%;
- * a bracket does not need a hardened spec, and the stacked design time ate
- * the horizon). Now: complex, expensive-to-fail products get the hardened
- * spec and the modular architecture; simple ones ship standard. The
- * thermal chamber comes when there is testing to speed, the prototype only
- * where certification money is worth protecting, and the first two
- * disciplines once revenue is real — and, the second lesson the first
- * measurement taught: hired only while the bench has work. Two salaries
- * against an empty bench for a hundred weeks was the entire gap between
- * the tables, and the fix is the ambition the staff make possible: this
- * bot runs three products where the plain one stops at two.
+ * Start with the flow sensor the engineer's craft already allows. Its sales
+ * fund the next model. Wait for certification before starting another, so
+ * the same bench can retest a refusal. A shipped motor controller earns
+ * enough to carry the line to the workshop's worth target.
  */
 function playDisciplinedEngineer(cityId: string, seed: number): Result {
   let s = startRun(engineer, seed, { city: cityId });
@@ -1324,7 +1396,7 @@ function playDisciplinedEngineer(cityId: string, seed: number): Result {
   let troughCash = s.r.cash;
   let reached = false;
 
-  s = runCommand(engineer, s, "startProduct", "bracket");
+  s = runCommand(engineer, s, "startProduct", "sensor");
 
   for (let week = 1; week <= HORIZON; week++) {
     const w = workshop(s);
@@ -1389,11 +1461,9 @@ function playDisciplinedEngineer(cityId: string, seed: number): Result {
         ) {
           s = runCommand(engineer, s, "submitForCertification", b.id);
         }
-      } else if (live.length < 3) {
-        /* The third product is what the disciplines are FOR. */
-        const next =
-          s.r.skill >= 42 ? "controller" : s.r.skill >= 25 ? "sensor" : "bracket";
-        s = runCommand(engineer, s, "startProduct", next);
+      } else if (live.every((p) => p.stage === "shipped" && p.kind !== "controller")) {
+        const canBuildController = buildableKinds(s.r.skill).some((kind) => kind.id === "controller");
+        s = runCommand(engineer, s, "startProduct", canBuildController ? "controller" : "sensor");
       }
     }
 
@@ -1401,18 +1471,17 @@ function playDisciplinedEngineer(cityId: string, seed: number): Result {
     const onBench = now.products.find(
       (x) => x.stage === "design" || x.stage === "testing",
     );
-    const surfaced = shippedProducts(now).some((x) => x.surfaced > 0);
-    const shipping = shippedProducts(now).length > 0;
-    const rest = s.r.burnout > 75 ? 1 : 0;
+    const shipped = shippedProducts(now);
+    const support = shipped.some((p) => p.surfaced > 0) ? 1 : 0;
+    const sell = shipped.some((p) => p.reach < 1) ? 1 : 0;
+    const budget = engineer.timeBudget(s);
+    const benchBlocks = budget - support - sell - (s.r.burnout > 55 ? 2 : 1);
+    const design = onBench?.stage === "design"
+      ? Math.min(benchBlocks, Math.ceil(designNeededFor(onBench, kindOf(onBench)!) - onBench.design))
+      : 0;
+    const test = onBench ? benchBlocks - design : 0;
     const out = advanceWeek(engineer, s, {
-      ...(onBench
-        ? onBench.stage === "design"
-          ? { design: 3, test: 1 }
-          : { test: 3 }
-        : {}),
-      ...(shipping ? { sell: 2 } : {}),
-      ...(surfaced ? { support: 1 } : {}),
-      ...(rest > 0 ? { rest } : {}),
+      design, test, support, sell, rest: budget - design - test - support - sell,
     });
     s = out.state;
     if (out.event) s = resolveEventChoice(engineer, s, out.event.def, 0);
@@ -1503,6 +1572,12 @@ report("Solicitor", LEGAL_CITIES, playLawyer, {
   minProgress: 0.1,
   catastrophicTrough: -60_000,
 });
+report("Solicitor (settlement practice)", LEGAL_CITIES, playSettlementLawyer, {
+  maxBrokeWeeks: SOLVENT,
+  minProgress: 0.7,
+  minReachedRate: 0.5,
+  catastrophicTrough: -60_000,
+});
 report("Founder", STARTUP_CITIES, playFounder, {
   maxBrokeWeeks: SOLVENT,
   minProgress: 0.15,
@@ -1547,11 +1622,10 @@ report("Engineer", WORKSHOP_CITIES, playEngineer, {
   minProgress: 0.15,
   catastrophicTrough: -40_000,
 });
-/* The disciplines, run as designed. Same thresholds — the two tables
-   printing together is the trap-or-free-lunch reading. */
+/* The disciplined workshop should finish the goal in the median run in each city. */
 report("Engineer (disciplined)", WORKSHOP_CITIES, playDisciplinedEngineer, {
   maxBrokeWeeks: SOLVENT,
-  minProgress: 0.15,
+  minProgress: 1,
   catastrophicTrough: -40_000,
 });
 

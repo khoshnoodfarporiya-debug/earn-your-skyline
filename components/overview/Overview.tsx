@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
 import type { Alert } from "@/lib/ui/alerts";
@@ -16,9 +17,10 @@ import { OverviewHero } from "./OverviewHero";
 import { PlanPicker } from "./PlanPicker";
 import { CommitBar } from "./CommitBar";
 import { TrendCard } from "./TrendCard";
+import { LifeCard } from "./LifeCard";
+import { ChefWeek } from "./ChefWeek";
 import Image from "next/image";
 import { mentorFor } from "@/lib/ui/mentors";
-import { sfx } from "@/lib/ui/sound";
 
 /**
  * The screen that answers "what do I do this week?".
@@ -67,6 +69,8 @@ export function Overview({
   onDismissStep,
   onPayLoan,
   onShowAround,
+  dispatch,
+  onFindCook,
 }: {
   career: CareerDef;
   state: RunState;
@@ -83,6 +87,8 @@ export function Overview({
   onNavigate: (screen: ScreenId) => void;
   onDismissStep: (id: string) => void;
   onPayLoan: () => void;
+  dispatch: (command: string, arg: string) => void;
+  onFindCook: () => void;
   /** Start the mentor's first-run tour again, from its first step. */
   onShowAround?: () => void;
 }) {
@@ -94,12 +100,6 @@ export function Overview({
     : undefined;
   const m = state.careerId === "doctor" ? med(state) : null;
   const mentor = mentorFor(state.careerId);
-
-  const handleDesktopCommit = () => {
-    if (spent === 0) return;
-    sfx.commit();
-    onCommit();
-  };
 
   /* Projected cash delta for the sticky StatusStrip: lets players see the
      financial consequence of every plan tap without scrolling down. */
@@ -161,6 +161,9 @@ export function Overview({
               `topAlerts`. Inside the left column rather than above the grid,
               so the pinned commit card beside it starts level with them
               instead of a screen further down. */}
+          {state.careerId === "chef" && (
+            <ChefWeek state={state} alloc={alloc} dispatch={dispatch} onNavigate={onNavigate} onFindCook={onFindCook} />
+          )}
           <NeedsYou
             alerts={topAlerts(alerts)}
             remaining={Math.max(0, alerts.length - topAlerts(alerts).length)}
@@ -171,7 +174,7 @@ export function Overview({
 
           {/* ------------------------------------------------- the week */}
           {/* The week arrives planned; the steppers are one tap further. */}
-          <section aria-label="Your week" data-tour="plan" className="form overflow-hidden">
+          <section aria-label={tr("Your week")} data-tour="plan" className="form overflow-hidden">
             <PlanPicker
               career={career}
               state={state}
@@ -186,7 +189,7 @@ export function Overview({
           {/* --------------------------------------- forecast and commit */}
           <section className="form">
             <h2 className="form-head sign px-4 py-2.5 text-[11.5px] text-ink-soft">
-              If you commit this week
+              {tr("If you commit this week")}
             </h2>
             {/*
              * A tinted grid rather than a grid of bordered cards. The old
@@ -206,7 +209,7 @@ export function Overview({
                         : "bg-card"
                   }`}
                 >
-                  <p className="sign text-[11.5px] text-ink-faint">{b.label}</p>
+                  <p className="sign text-[11.5px] text-ink-faint">{trx(b.label)}</p>
                   <p
                     className={`num mt-1 text-[21px] font-semibold leading-tight tracking-tight ${
                       b.tone === "good"
@@ -220,7 +223,7 @@ export function Overview({
                   </p>
                   {b.note && (
                     <p className="mt-1 text-[13px] leading-snug text-ink-soft">
-                      {b.note}
+                      {trx(b.note)}
                     </p>
                   )}
                 </div>
@@ -232,10 +235,10 @@ export function Overview({
           </section>
 
           {/* ------------------------------------------------ more, folded */}
-          <section aria-label="More this week" className="form overflow-hidden">
-            <Fold label="The goal" hint={`${Math.round(objective.progress * 100)}%`} hintClass="text-clinical">
+          <section aria-label={tr("More this week")} className="form overflow-hidden">
+            <Fold label={tr("The goal")} hint={`${Math.round(objective.progress * 100)}%`} hintClass="text-clinical">
               <p className="text-[14.5px] leading-relaxed text-ink">
-                {objective.text}
+                {trx(objective.text)}
               </p>
               <div
                 className="gauge mt-2.5"
@@ -243,13 +246,13 @@ export function Overview({
                   ["--fill" as string]: `${Math.max(0, Math.min(1, objective.progress)) * 100}%`,
                 }}
                 role="progressbar"
-                aria-label="Objective progress"
+                aria-label={tr("Objective progress")}
                 aria-valuenow={Math.round(objective.progress * 100)}
                 aria-valuemin={0}
                 aria-valuemax={100}
               />
               <p className="num mt-2 text-[12px] text-ink-faint">
-                {score.label} {score.value} · {score.sub}
+                {trx(score.label)} {score.value} · {trx(score.sub)}
               </p>
             </Fold>
 
@@ -259,25 +262,24 @@ export function Overview({
                    fit-out loan, not student debt. */
                 label={
                   career.resources.find((r) => r.id === "debt")?.label ??
-                  "Outstanding loan"
+                  tr("Outstanding loan")
                 }
                 hint={money(state.r.debt)}
               >
                 <p className="num text-[13.5px] text-ink-soft">
-                  {money(state.r.debt)} outstanding. Paying it down early
-                  saves interest and moves the goal.
+                  {money(state.r.debt)} {tr("outstanding. Paying it down early saves interest and moves the goal.")}
                 </p>
                 <button
                   onClick={onPayLoan}
                   disabled={state.r.cash < 1_000}
                   className="btn btn-secondary mt-3"
                 >
-                  Pay {money(Math.min(10_000, state.r.debt, state.r.cash))}
+                  {tr("Pay")} {money(Math.min(10_000, state.r.debt, state.r.cash))}
                 </button>
               </Fold>
             )}
 
-            <Fold label="Recent weeks">
+            <Fold label={tr("Recent weeks")}>
               <div className="-mx-4 -mb-4">
                 <TrendCard history={state.history} treatedShare={treatedShare} bare />
               </div>
@@ -286,7 +288,7 @@ export function Overview({
             {/* The mentor's three cards, all at once, to reread whenever.
                 Opening it changes nothing about the plan. */}
             {mentor && (
-              <Fold label={`Advice from ${mentor.name}`}>
+              <Fold label={tr("Advice from {name}", { name: mentor.name })}>
                 <div className="flex gap-3.5">
                   <Image
                     src={mentor.portrait}
@@ -305,7 +307,7 @@ export function Overview({
                     back, on a copy of the run as it is now. */}
                 {onShowAround && (
                   <button onClick={onShowAround} className="btn btn-secondary mt-3">
-                    Practice a week again
+                    {tr("Practice a week again")}
                   </button>
                 )}
               </Fold>
@@ -331,7 +333,7 @@ export function Overview({
            * meters slide up underneath it. Mobile keeps the CommitBar.
            */}
           <section
-            aria-label="Commit the week"
+            aria-label={tr("Commit the week")}
             className="form hidden p-3 lg:block"
           >
             <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1">
@@ -343,16 +345,14 @@ export function Overview({
                     {Array.from({ length: budget }, (_, i) => (
                       <span
                         key={i}
-                        className={`time-dot h-2 w-2 rounded-full ${
-                          i < spent ? "bg-clinical" : "bg-rule"
-                        }`}
+                        className={`time-dot h-2 w-2 rounded-full ${i < budget - spent ? "bg-clinical" : "bg-rule"}`}
                       />
                     ))}
                   </span>
                 )}
                 {budget - spent === 0
-                  ? "Week planned"
-                  : `${budget - spent} of ${budget} blocks free`}
+                  ? tr("Week planned")
+                  : tr("{v0} of {budget} blocks free", { v0: budget - spent, budget: budget })}
               </p>
               {headline && (
                 <p
@@ -363,23 +363,23 @@ export function Overview({
                         ? "text-alarm"
                         : "text-ink"
                   }`}
-                  title={headline.label}
+                  title={trx(headline.label)}
                 >
                   {headline.value}
                 </p>
               )}
             </div>
             <button
-              onClick={handleDesktopCommit}
+              onClick={onCommit}
               data-tour="commit"
               disabled={spent === 0}
               className="btn btn-primary btn-lg w-full"
             >
               {spent === 0
-                ? "Assign your time first"
+                ? tr("Assign your time first")
                 : spent < budget
-                  ? `Commit week — ${budget - spent} block${budget - spent === 1 ? "" : "s"} unused`
-                  : "Commit week"}
+                  ? tr("Commit week — {v0} block{v1} unused", { v0: budget - spent, v1: budget - spent === 1 ? "" : "s" })
+                  : tr("Commit week")}
             </button>
           </section>
 
@@ -387,17 +387,19 @@ export function Overview({
               rest; open from 1024px, where it sits beside the week. The
               closed row still names the first meter and its value. */}
           <section className="form overflow-hidden">
-            <Fold label="Observations" hint={firstMeter} openOnDesktop>
+            <Fold label={tr("Observations")} hint={firstMeter} openOnDesktop>
               <div className="-mx-4 -mb-4">
                 <Meters career={career} state={state} bare />
               </div>
             </Fold>
           </section>
 
+          <LifeCard state={state} />
+
           {m && (
             <section className="form">
               <h2 className="form-head sign px-4 py-2.5 text-[11.5px] text-ink-soft">
-                The practice
+                {tr("The practice")}
               </h2>
               <div className="grid grid-cols-3 gap-px bg-rule-soft">
                 {[
@@ -426,13 +428,13 @@ export function Overview({
               there when wanted. The newest entry's week is on the closed row. */}
           <section className="form overflow-hidden">
             <Fold
-              label={LOG_HEADING[state.careerId] ?? "What has happened"}
-              hint={state.log[0] ? `Week ${state.log[0].week}` : undefined}
+              label={LOG_HEADING[state.careerId] ?? tr("What has happened")}
+              hint={state.log[0] ? tr("Week {week}", { week: state.log[0].week }) : undefined}
             >
             <div className="-mx-4 -mb-4">
             {state.log.length === 0 ? (
               <p className="px-4 py-4 text-[14px] text-ink-soft">
-                Nothing has happened yet.
+                {tr("Nothing has happened yet.")}
               </p>
             ) : (
               <ol className="scroll-thin max-h-72 overflow-y-auto">
@@ -443,16 +445,16 @@ export function Overview({
                     style={{
                       ["--dept" as string]:
                         entry.tone === "bad"
-                          ? "#EF6461"
+                          ? "#FF6B6B"
                           : entry.tone === "good"
-                            ? "#43C78B"
-                            : "#263A55",
+                            ? "#4ADE80"
+                            : "rgb(var(--c-rule))",
                     }}
                   >
                     <span className="num shrink-0 text-ink-faint">
                       w{entry.week}
                     </span>
-                    <span className="text-ink-soft">{entry.text}</span>
+                    <span className="text-ink-soft">{trx(entry.text)}</span>
                   </li>
                 ))}
               </ol>

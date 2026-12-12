@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 import {
   activeMenu,
@@ -357,7 +358,7 @@ export function judgeVisit(
     moves.push({
       id: id as StandingId,
       delta,
-      why: `${critic.name} reviewed you in ${critic.outlet}`,
+      why: tr("{name} reviewed you in {outlet}", { name: critic.name, outlet: critic.outlet }),
     });
   }
 
@@ -412,7 +413,7 @@ function specialCheck(
   switch (critic.looksFor) {
     case "originality": {
       if (recipes.length === 0) {
-        return { move: -12, note: "There was no menu to speak of, which they took personally." };
+        return { move: -12, note: tr("There was no menu to speak of, which they took personally.") };
       }
       const best = Math.max(...recipes.map((r) => r.originality));
       const signature = knownRecipes(k).some((p) => p.signature);
@@ -429,7 +430,7 @@ function specialCheck(
     case "sourcing": {
       const lots = k.pantry ?? [];
       if (lots.length === 0 && recipes.length === 0) {
-        return { move: -8, note: "They asked to see the larder. There was not much of one." };
+        return { move: -8, note: tr("They asked to see the larder. There was not much of one.") };
       }
       const outOfSeason = lots.filter((lot) => {
         const ing = INGREDIENT_BY_ID.get(lot.ingredient);

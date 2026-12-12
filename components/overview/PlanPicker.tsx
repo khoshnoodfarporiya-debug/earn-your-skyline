@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useState } from "react";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
@@ -10,7 +11,7 @@ import {
 } from "@/lib/ui/recommend";
 import { clampPlan } from "./QuickPlan";
 import { ActionBoard } from "../ActionBoard";
-import { sfx } from "@/lib/ui/sound";
+import { play } from "@/lib/ui/sound";
 
 /**
  * YOUR PLAN THIS WEEK
@@ -78,7 +79,7 @@ export function PlanPicker({
   const restless = (a: Allocation) => burnout >= 68 && (a.rest ?? 0) === 0;
 
   /* Colour-coded visual blocks for the week: Work (accent), Growth/Study (gold),
-     Rest (good), Free (rule). Lets players see the shape of their week at a glance. */
+     Rest (good), Free (rule). */
   const blockSegments = (() => {
     const segs: { id: string; label: string; kind: "rest" | "growth" | "work" }[] = [];
     for (const action of career.actions) {
@@ -98,8 +99,6 @@ export function PlanPicker({
     return segs;
   })();
 
-  /* Quick micro-impact hint per plan pill so players can compare strategies
-     without tapping blindly and scrolling down to the forecast. */
   const pillHint = (a: Allocation): { text: string; tone: "good" | "bad" | "neutral" } | null => {
     const b = career.briefing(state, a);
     const pick =
@@ -123,7 +122,7 @@ export function PlanPicker({
       ? "The same week you committed last time."
       : spent === 0
         ? recommended
-          ? `Recommended: ${recommended.label}. ${recommended.reason}`
+          ? tr("Recommended: {label}. {reason}", { label: tr(recommended.label), reason: tr(recommended.reason) })
           : "Pick a plan below, or change it yourself."
         : "Planned block by block.";
 
@@ -131,15 +130,15 @@ export function PlanPicker({
     <div>
       <div className="px-4 pb-3 pt-4">
         <div className="flex items-center gap-2">
-          <p className="sign text-[11px] text-ink-faint">Your plan this week</p>
+          <p className="sign text-[11px] text-ink-faint">{tr("Your plan this week")}</p>
           {current && current === recommended && (
             <span className="sign rounded-full border border-clinical/50 px-2 py-0.5 text-[10.5px] text-clinical">
-              Recommended
+              {tr("Recommended")}
             </span>
           )}
         </div>
         <h3 className="display mt-1 text-[20px] leading-tight text-ink">
-          {title}
+          {tr(title)}
         </h3>
         {budget > 0 && budget <= 12 && (
           <div
@@ -171,14 +170,14 @@ export function PlanPicker({
             {describePlan(career, alloc)}
           </p>
         )}
-        <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">{reason}</p>
+        <p className="mt-1 text-[13.5px] leading-snug text-ink-soft">{tr(reason)}</p>
         {/* Announced as the plan changes, the way the board used to. */}
         <p className="sr-only" aria-live="polite">
-          {spent} of {budget} blocks assigned in week {state.week}
+          {spent} {tr("of")} {budget} {tr("blocks assigned in week")} {state.week}
         </p>
 
         {/* The other weeks, one tap each. Pressed shows which one is on. */}
-        <div data-tour="choices" className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Plans">
+        <div data-tour="choices" className="mt-3 flex flex-wrap gap-2" role="group" aria-label={tr("Plans")}>
           {choices.map((c, i) => {
             const on = samePlan(c.alloc, alloc);
             const warn = restless(c.alloc);
@@ -189,13 +188,13 @@ export function PlanPicker({
                 type="button"
                 aria-pressed={on}
                 onClick={() => {
-                  sfx.select();
+                  play("tap");
                   onAllocate(() => c.alloc);
                 }}
                 title={describePlan(career, c.alloc)}
                 className={`choice ${on ? "is-on" : ""} ${warn ? "border-caution/50" : ""}`}
               >
-                <span>{c.label}</span>
+                <span>{trx(c.label)}</span>
                 {hint && (
                   <span
                     aria-hidden
@@ -212,13 +211,13 @@ export function PlanPicker({
                     {hint.text}
                   </span>
                 )}
-                {i === 0 && <span className="sr-only"> (recommended)</span>}
+                {i === 0 && <span className="sr-only"> {tr("(recommended)")}</span>}
                 {warn && (
                   <>
                     <span aria-hidden className="ml-0.5 text-caution">⚠</span>
                     <span className="sr-only">
                       {" "}
-                      — burnout is {Math.round(burnout)} and this week has no rest in it
+                      {tr("— burnout is")} {Math.round(burnout)} {tr("and this week has no rest in it")}
                     </span>
                   </>
                 )}
@@ -230,13 +229,13 @@ export function PlanPicker({
               type="button"
               aria-pressed={isRepeat}
               onClick={() => {
-                sfx.select();
+                play("tap");
                 onAllocate(() => repeat);
               }}
               title={describePlan(career, repeat)}
               className={`choice ${isRepeat ? "is-on" : ""}`}
             >
-              Repeat last week
+              {tr("Repeat last week")}
             </button>
           )}
         </div>
@@ -252,7 +251,7 @@ export function PlanPicker({
             className="flex min-h-[48px] flex-1 items-center gap-3 px-4 text-left transition hover:bg-card-high"
           >
             <span className="flex-1 text-[14px] font-semibold text-ink">
-              Change it yourself
+              {tr("Change it yourself")}
             </span>
             <span
               aria-hidden
@@ -267,7 +266,7 @@ export function PlanPicker({
               onClick={() => onAllocate(() => ({}))}
               className="btn btn-sm btn-quiet mr-3"
             >
-              Clear
+              {tr("Clear")}
             </button>
           )}
         </div>

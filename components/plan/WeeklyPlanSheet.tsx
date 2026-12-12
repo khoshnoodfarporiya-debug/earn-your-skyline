@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useRef } from "react";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
@@ -96,23 +97,23 @@ export function WeeklyPlanSheet({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Weekly plan"
+        aria-label={tr("Weekly plan")}
         className="sheet-in flex h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[20px] border-t border-rule bg-paper"
       >
         <div className="form-head flex items-center justify-between gap-3 px-4 py-3">
           <div>
-            <h2 className="sign text-[12px] text-ink">Weekly plan</h2>
+            <h2 className="sign text-[12px] text-ink">{tr("Weekly plan")}</h2>
             <p className="num text-[12px] text-ink-faint">
               {remaining === 0
-                ? "fully planned"
-                : `${remaining} of ${budget} block${budget === 1 ? "" : "s"} free`}
+                ? tr("fully planned")
+                : tr("{remaining} of {budget} block{v2} free", { remaining: remaining, budget: budget, v2: budget === 1 ? "" : "s" })}
             </p>
           </div>
           <button
             onClick={onClose}
             className="btn btn-secondary"
           >
-            Close
+            {tr("Close")}
           </button>
         </div>
 
@@ -142,10 +143,10 @@ export function WeeklyPlanSheet({
             className="btn btn-primary btn-lg w-full"
           >
             {spent === 0
-              ? "Assign your time first"
+              ? tr("Assign your time first")
               : remaining > 0
-                ? `Commit week — ${remaining} unused`
-                : "Commit week"}
+                ? tr("Commit week — {remaining} unused", { remaining: remaining })
+                : tr("Commit week")}
           </button>
         </div>
       </div>
@@ -175,7 +176,7 @@ export function WeeklyPlanTrigger({
   const tone = cashTone(state);
   return (
     <div
-      className="fixed inset-x-0 bottom-[56px] z-30 border-t border-rule bg-[#0d1729]/95 px-4 py-2 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-[56px] z-30 border-t border-rule bg-paper/95 px-4 py-2 backdrop-blur lg:hidden"
       style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
       <button
@@ -194,7 +195,7 @@ export function WeeklyPlanTrigger({
               ))}
             </span>
           )}
-          <span className="truncate text-[14px] font-semibold text-ink">Plan the week</span>
+          <span className="truncate text-[14px] font-semibold text-ink">{tr("Plan the week")}</span>
         </span>
         <span className="num flex shrink-0 items-center gap-2 text-[12px] text-ink-faint">
           <span
@@ -210,8 +211,8 @@ export function WeeklyPlanTrigger({
           </span>
           <span>
             {remaining === 0
-              ? "fully planned"
-              : `${remaining} free`}
+              ? tr("fully planned")
+              : tr("{remaining} free", { remaining: remaining })}
           </span>
           <span aria-hidden className="text-[18px] leading-none text-ink-soft">›</span>
         </span>

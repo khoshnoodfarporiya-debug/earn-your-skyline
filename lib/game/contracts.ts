@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng, RunState } from "./types";
 
 /**
@@ -173,16 +174,16 @@ export function readinessFor(
   },
 ): Readiness {
   const parts = [
-    { label: "Your skill", value: ctx.skill * 0.34 },
-    { label: "Work done", value: Math.min(1, active.progress / def.effort) * 26 },
-    { label: "Team assigned", value: ctx.staffSkill * 0.18 },
-    { label: "Standing", value: ctx.standing * 0.12 },
-    { label: "Workplace", value: (ctx.culture - 50) * 0.14 },
+    { label: tr("Your skill"), value: ctx.skill * 0.34 },
+    { label: tr("Work done"), value: Math.min(1, active.progress / def.effort) * 26 },
+    { label: tr("Team assigned"), value: ctx.staffSkill * 0.18 },
+    { label: tr("Standing"), value: ctx.standing * 0.12 },
+    { label: tr("Workplace"), value: (ctx.culture - 50) * 0.14 },
     /* Burnout is subtractive and uncapped downward on purpose: taking a
        hard contract while exhausted should be a bad idea rather than a
        slightly worse one. */
-    { label: "Burnout", value: -ctx.burnout * 0.22 },
-    { label: "This city", value: (ctx.cityFactor - 1) * 18 },
+    { label: tr("Burnout"), value: -ctx.burnout * 0.22 },
+    { label: tr("This city"), value: (ctx.cityFactor - 1) * 18 },
   ];
   return {
     total: parts.reduce((n, p) => n + p.value, 0),

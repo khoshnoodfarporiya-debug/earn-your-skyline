@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import {
   CRISIS_LABEL,
@@ -83,7 +84,7 @@ function CrisisCard({
           {CRISIS_LABEL[crisis.kind]}
         </h3>
         <span className="num text-[12px] text-ink-soft">
-          {severityWord(crisis.severity)} · week {weeks} of it
+          {severityWord(crisis.severity)} {tr("· week")} {weeks} {tr("of it")}
         </span>
       </div>
 
@@ -96,7 +97,7 @@ function CrisisCard({
        * card that says the sequence exists.
        */}
       <div className="px-5 pt-3">
-        <ol className="flex gap-1" aria-label="Crisis stages">
+        <ol className="flex gap-1" aria-label={tr("Crisis stages")}>
           {Array.from({ length: progress.stagesTotal }).map((_, i) => (
             <li
               key={i}
@@ -112,7 +113,7 @@ function CrisisCard({
           ))}
         </ol>
         <p className="t-label mt-1 text-ink-faint">
-          Stage {progress.stage} of {progress.stagesTotal}
+          {tr("Stage")} {progress.stage} {tr("of")} {progress.stagesTotal}
         </p>
       </div>
 
@@ -123,7 +124,7 @@ function CrisisCard({
           aria-valuenow={Math.round(crisis.severity)}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label={`${CRISIS_LABEL[crisis.kind]} severity`}
+          aria-label={tr("{v0} severity", { v0: CRISIS_LABEL[crisis.kind] })}
         >
           <div
             className={`h-full rounded-full transition-[width] duration-500 ${
@@ -134,13 +135,13 @@ function CrisisCard({
         </div>
         {crisis.ignored >= 1 && (
           <p className="num mt-2 text-[12px] text-alarm">
-            Not acted on for {crisis.ignored} week
+            {tr("Not acted on for")} {crisis.ignored} {tr("week")}
             {crisis.ignored === 1 ? "" : "s"}.
             {progress.weeksToEscalation > 0
-              ? ` ${progress.weeksToEscalation} more and it jumps to the last stage.`
+              ? tr(" {weeksToEscalation} more and it jumps to the last stage.", { weeksToEscalation: progress.weeksToEscalation })
               : progress.weeksToBurnout > 0
-                ? ` ${progress.weeksToBurnout} more and it resolves itself, badly.`
-                : " It is about to resolve itself, badly."}
+                ? tr(" {weeksToBurnout} more and it resolves itself, badly.", { weeksToBurnout: progress.weeksToBurnout })
+                : tr(" It is about to resolve itself, badly.")}
           </p>
         )}
       </div>
@@ -149,19 +150,19 @@ function CrisisCard({
           the three questions a severity bar cannot answer. */}
       <dl className="grid gap-x-6 gap-y-2 border-y border-rule-soft bg-paper px-5 py-3 sm:grid-cols-3">
         <div>
-          <dt className="t-label text-ink-faint">What caused it</dt>
+          <dt className="t-label text-ink-faint">{tr("What caused it")}</dt>
           <dd className="mt-0.5 text-[12px] leading-snug text-ink-soft">
             {guide.cause}
           </dd>
         </div>
         <div>
-          <dt className="t-label text-ink-faint">What makes it worse</dt>
+          <dt className="t-label text-ink-faint">{tr("What makes it worse")}</dt>
           <dd className="mt-0.5 text-[12px] leading-snug text-ink-soft">
             {guide.worsens}
           </dd>
         </div>
         <div>
-          <dt className="t-label text-ink-faint">Who it affects</dt>
+          <dt className="t-label text-ink-faint">{tr("Who it affects")}</dt>
           <dd className="mt-0.5 text-[12px] leading-snug text-ink-soft">
             {guide.affects}
           </dd>
@@ -169,14 +170,14 @@ function CrisisCard({
       </dl>
 
       <div className="px-5 pb-4">
-        <h4 className="t-card text-ink">{stage.title}</h4>
+        <h4 className="t-card text-ink">{trx(stage.title)}</h4>
         <p className="mt-1 text-[13.5px] leading-relaxed text-ink-soft">
-          {stage.body}
+          {trx(stage.body)}
         </p>
 
         {open.length === 0 ? (
           <p className="mt-3 text-[13px] text-ink-soft">
-            You have done what you can this week. It will move on its own.
+            {tr("You have done what you can this week. It will move on its own.")}
           </p>
         ) : (
           <div className="mt-3 space-y-2">
@@ -193,7 +194,7 @@ function CrisisCard({
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <p className="text-[14px] font-semibold text-ink">
-                      {choice.label}
+                      {trx(choice.label)}
                     </p>
                     {cost > 0 ? (
                       <p
@@ -206,12 +207,12 @@ function CrisisCard({
                     ) : null}
                   </div>
                   <p className="num mt-0.5 text-[12.5px] text-ink-soft">
-                    {choice.detail}
+                    {trx(choice.detail)}
                     {choice.blocks
-                      ? ` · costs ${choice.blocks} block${choice.blocks === 1 ? "" : "s"} next week`
+                      ? tr(" · costs {blocks} block{v1} next week", { blocks: choice.blocks, v1: choice.blocks === 1 ? "" : "s" })
                       : ""}
                     {choice.debt
-                      ? ` · adds ${money(crisisCostIn(state, choice.debt))} of borrowing`
+                      ? tr(" · adds {v0} of borrowing", { v0: money(crisisCostIn(state, choice.debt)) })
                       : ""}
                   </p>
                   <div className="mt-2.5">
@@ -221,11 +222,11 @@ function CrisisCard({
                       }
                       disabled={unaffordable}
                     >
-                      Do this
+                      {tr("Do this")}
                     </ActionButton>
                     {unaffordable && (
                       <span className="ml-2.5 text-[12px] text-ink-faint">
-                        Costs {money(cost)} and you have {money(state.r.cash)}.
+                        {tr("Costs")} {money(cost)} {tr("and you have")} {money(state.r.cash)}.
                       </span>
                     )}
                   </div>
@@ -244,7 +245,7 @@ export function CrisisSummary({ state }: { state: RunState }) {
   const crises = state.crises ?? [];
   if (crises.length === 0) return null;
   return (
-    <Panel title="Open crises" aside={`${crises.length}`} flush>
+    <Panel title={tr("Open crises")} aside={`${crises.length}`} flush>
       <ul className="divide-y divide-rule-soft">
         {crises.map((c) => (
           <li key={c.id} className="flex items-baseline gap-3 px-5 py-2.5">
@@ -252,7 +253,7 @@ export function CrisisSummary({ state }: { state: RunState }) {
               {CRISIS_LABEL[c.kind]}
             </span>
             <span className="min-w-0 flex-1 text-[13px] text-ink-soft">
-              {stageOf(c).title}
+              {trx(stageOf(c).title)}
             </span>
             <span className="num shrink-0 text-[12px] text-ink-faint">
               {severityWord(c.severity)}

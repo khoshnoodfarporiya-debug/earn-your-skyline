@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { Lesson } from "@/lib/ui/onboarding";
 import type { ScreenId } from "@/lib/ui/navigation";
 import { MedIcon } from "../visuals/MedIcon";
@@ -43,10 +44,10 @@ export function LessonCard({
         <div className="min-w-0">
           <p className="t-label flex items-center gap-1.5 text-gold">
             <MedIcon name="certificate" className="h-3.5 w-3.5" />
-            Learning the ropes
+            {tr("Learning the ropes")}
           </p>
           <h3 id={`lesson-${lesson.id}`} className="t-card mt-1 text-ink">
-            {lesson.title}
+            {trx(lesson.title)}
           </h3>
         </div>
         <button
@@ -57,20 +58,20 @@ export function LessonCard({
           {/* Not "Got it" — the next-step card below already uses that,
               and two identically-labelled buttons on one screen is a
               coin toss rather than a choice. */}
-          Hide this
+          {tr("Hide this")}
         </button>
       </div>
 
       <p className="px-5 pt-1 text-[13px] leading-relaxed text-ink-soft">
-        {lesson.intro}
+        {trx(lesson.intro)}
       </p>
 
       <dl className="space-y-2.5 px-5 py-3.5">
         {lesson.points.map((p) => (
           <div key={p.term}>
-            <dt className="text-[13px] font-semibold text-ink">{p.term}</dt>
+            <dt className="text-[13px] font-semibold text-ink">{trx(p.term)}</dt>
             <dd className="mt-0.5 max-w-[68ch] text-[12.5px] leading-relaxed text-ink-soft">
-              {p.detail}
+              {trx(p.detail)}
             </dd>
           </div>
         ))}
@@ -83,7 +84,7 @@ export function LessonCard({
             onClick={() => onNavigate(lesson.action!.destination)}
             className="btn btn-primary"
           >
-            {lesson.action.label}
+            {trx(lesson.action.label)}
           </button>
         </div>
       )}

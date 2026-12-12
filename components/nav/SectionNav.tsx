@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import { sectionOf, type ScreenId } from "@/lib/ui/navigation";
 import type { Severity } from "@/lib/ui/alerts";
@@ -64,7 +65,7 @@ export function SectionNav({
       {
         <div
           role="tablist"
-          aria-label={`${section.label} screens`}
+          aria-label={tr("{label} screens", { label: section.label })}
           ref={rowRef}
           onScroll={measure}
           data-more-left={more.left || undefined}
@@ -82,7 +83,7 @@ export function SectionNav({
                 onClick={() => onNavigate(screen.id)}
                 className={`tab shrink-0 gap-1.5 ${isActive ? "is-on" : ""}`}
               >
-                <span>{screen.label}</span>
+                <span>{trx(screen.label)}</span>
                 {badge && (
                   <span
                     aria-hidden

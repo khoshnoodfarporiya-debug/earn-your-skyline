@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useMemo, useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
@@ -60,24 +61,22 @@ export function CoverageGrid({
     <section className="form" aria-labelledby="coverage-title">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 id="coverage-title" className="sign text-[11.5px] text-ink-soft">
-          Departmental cover
+          {tr("Departmental cover")}
         </h3>
         <span className="num text-[12px] text-ink-soft">
-          {openDepartments.length - thin.length} of {openDepartments.length}{" "}
-          fully covered
+          {openDepartments.length - thin.length} {tr("of")} {openDepartments.length}{" "}
+          {tr("fully covered")}
         </span>
       </div>
 
       <p className="border-b border-rule-soft px-5 py-3 text-[13px] leading-relaxed text-ink-soft">
         {openDepartments.length === 0 ? (
-          "No departments open yet."
+          tr("No departments open yet.")
         ) : thin.length === 0 ? (
-          "Every open department can take the hardest case its field produces."
+          tr("Every open department can take the hardest case its field produces.")
         ) : (
           <>
-            <span className="text-caution">{thin.length}</span> of your open
-            departments cannot take the top of their own field. The work they
-            turn away is the gap between the two numbers on each row.
+            <span className="text-caution">{thin.length}</span> {tr("of your open departments cannot take the top of their own field. The work they turn away is the gap between the two numbers on each row.")}
           </>
         )}
       </p>
@@ -101,10 +100,10 @@ export function CoverageGrid({
 
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13.5px] font-semibold text-ink">
-                    {identity.label}
+                    {trx(identity.label)}
                   </span>
                   <span className="block text-[12px] leading-snug text-ink-soft">
-                    {r.note}
+                    {trx(r.note)}
                   </span>
                 </span>
 
@@ -124,16 +123,16 @@ export function CoverageGrid({
               {isOpen && (
                 <div className="bg-paper px-4 py-3.5">
                   <p className="text-[12.5px] leading-relaxed text-ink-soft">
-                    {identity.purpose} Takes severity up to {r.needed}.{" "}
+                    {trx(identity.purpose)} {tr("Takes severity up to")} {r.needed}.{" "}
                     {staffingNeed(r.id)}.
                   </p>
 
                   <dl className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
                     <div>
-                      <dt className="t-label text-ink-faint">Who covers it</dt>
+                      <dt className="t-label text-ink-faint">{tr("Who covers it")}</dt>
                       <dd className="mt-0.5 text-[12.5px] text-ink-soft">
                         {r.staff.length === 0 ? (
-                          <>Nobody but you.</>
+                          <>{tr("Nobody but you.")}</>
                         ) : (
                           <ul>
                             {r.staff.map((s) => (
@@ -141,7 +140,7 @@ export function CoverageGrid({
                                 {s.name} —{" "}
                                 {ROLE_BY_ID.get(s.role as never)?.label ??
                                   s.role}
-                                , skill {s.skill}
+                                {tr(", skill")} {s.skill}
                               </li>
                             ))}
                           </ul>
@@ -150,11 +149,11 @@ export function CoverageGrid({
                     </div>
                     <div>
                       <dt className="t-label text-ink-faint">
-                        Equipment it needs
+                        {tr("Equipment it needs")}
                       </dt>
                       <dd className="mt-0.5 text-[12.5px] text-ink-soft">
                         {identity.equipment.length === 0 ? (
-                          "None."
+                          tr("None.")
                         ) : (
                           <ul>
                             {identity.equipment.map((e) => (
@@ -166,9 +165,9 @@ export function CoverageGrid({
                                     : undefined
                                 }
                               >
-                                {e.label}
+                                {trx(e.label)}
                                 {r.missingEquipment.includes(e.label)
-                                  ? " — not installed"
+                                  ? tr(" — not installed")
                                   : ""}
                               </li>
                             ))}
@@ -185,14 +184,14 @@ export function CoverageGrid({
                         onClick={() => onNavigate("staff")}
                         className="btn btn-primary"
                       >
-                        Hire for it
+                        {tr("Hire for it")}
                       </button>
                       <button
                         type="button"
                         onClick={() => onNavigate("career")}
                         className="btn btn-secondary"
                       >
-                        Qualify yourself
+                        {tr("Qualify yourself")}
                       </button>
                     </div>
                   )}
@@ -205,7 +204,7 @@ export function CoverageGrid({
 
       {openDepartments.length === 0 && (
         <p className="px-5 py-5 text-[13px] text-ink-soft">
-          Open a department on the Build screen and its cover appears here.
+          {tr("Open a department on the Build screen and its cover appears here.")}
         </p>
       )}
     </section>

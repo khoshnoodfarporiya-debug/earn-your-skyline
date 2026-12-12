@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { AMBITIONS, currentAmbition, isComplete } from "@/lib/game/ambitions";
 import { backgroundOf } from "@/lib/game/backgrounds";
@@ -43,20 +44,20 @@ export function CharacterPanel({
   return (
     <div className="stack">
       {bg && (
-        <Panel title="Where you came from" aside={bg.label} flush>
+        <Panel title={tr("Where you came from")} aside={bg.label} flush>
           <div className="px-5 py-4">
             <p className="text-[13.5px] leading-relaxed text-ink-soft">
-              {bg.blurb}
+              {trx(bg.blurb)}
             </p>
             <dl className="mt-3 grid gap-px overflow-hidden rounded-form bg-rule-soft sm:grid-cols-2">
               <div className="bg-card px-4 py-2.5">
-                <dt className="t-label text-good">What it gave you</dt>
+                <dt className="t-label text-good">{tr("What it gave you")}</dt>
                 <dd className="mt-0.5 text-[13px] text-ink-soft">
                   {bg.benefit}
                 </dd>
               </div>
               <div className="bg-card px-4 py-2.5">
-                <dt className="t-label text-caution">What it cost you</dt>
+                <dt className="t-label text-caution">{tr("What it cost you")}</dt>
                 <dd className="mt-0.5 text-[13px] text-ink-soft">{bg.cost}</dd>
               </div>
             </dl>
@@ -65,9 +66,9 @@ export function CharacterPanel({
       )}
 
       <Panel
-        title="Personality"
+        title={tr("Personality")}
         aside={`${held.length} of ${TRAIT_CAP}`}
-        note="Two came from your background. The rest are earned by what you keep doing, and none of them can be traded away."
+        note={tr("Two came from your background. The rest are earned by what you keep doing, and none of them can be traded away.")}
         flush
       >
         {held.length > 0 && (
@@ -75,17 +76,17 @@ export function CharacterPanel({
             {held.map(({ def }) => (
               <li key={def.id} className="px-5 py-3">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h4 className="t-card text-ink">{def.label}</h4>
-                  <span className="num text-[11.5px] text-clinical">held</span>
+                  <h4 className="t-card text-ink">{trx(def.label)}</h4>
+                  <span className="num text-[11.5px] text-clinical">{tr("held")}</span>
                 </div>
                 <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">
-                  {def.blurb}
+                  {trx(def.blurb)}
                 </p>
                 <p className="num mt-1.5 text-[12px] text-good">
-                  Opens: {def.unlocks}
+                  {tr("Opens:")} {def.unlocks}
                 </p>
                 <p className="num text-[12px] text-caution">
-                  Costs: {def.friction}
+                  {tr("Costs:")} {def.friction}
                 </p>
               </li>
             ))}
@@ -94,12 +95,12 @@ export function CharacterPanel({
 
         {earning.length > 0 && (
           <div className="border-t border-rule-soft px-5 py-3.5">
-            <p className="t-label text-ink-faint">Becoming</p>
+            <p className="t-label text-ink-faint">{tr("Becoming")}</p>
             <ul className="mt-2 space-y-2.5">
               {earning.slice(0, 4).map(({ def, progress }) => (
                 <li key={def.id}>
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[13.5px] text-ink">{def.label}</span>
+                    <span className="text-[13.5px] text-ink">{trx(def.label)}</span>
                     <span className="num text-[12px] text-ink-faint">
                       {Math.round(progress * 100)}%
                     </span>
@@ -121,34 +122,31 @@ export function CharacterPanel({
 
         {held.length === 0 && earning.length === 0 && (
           <p className="px-5 py-5 text-[14px] text-ink-soft">
-            Nothing settled yet. Personality here is a description of how you
-            have been playing, and you have not been playing long.
+            {tr("Nothing settled yet. Personality here is a description of how you have been playing, and you have not been playing long.")}
           </p>
         )}
       </Panel>
 
       {onRetire && (
         <Panel
-          title="Finishing"
-          note="Only you decide when this character's story is over. There is no week, wealth or rank that ends it for you."
+          title={tr("Finishing")}
+          note={tr("Only you decide when this character's story is over. There is no week, wealth or rank that ends it for you.")}
         >
           <p className="text-[13.5px] leading-relaxed text-ink-soft">
-            Retiring writes {state.week} weeks into your Career Archive and
-            stops play as this character. You will see the full summary first
-            and can back out of it.
+            {tr("Retiring writes")} {state.week} {tr("weeks into your Career Archive and stops play as this character. You will see the full summary first and can back out of it.")}
           </p>
           <div className="mt-3">
             <ActionButton variant="quiet" onClick={onRetire}>
-              Consider retiring…
+              {tr("Consider retiring…")}
             </ActionButton>
           </div>
         </Panel>
       )}
 
       <Panel
-        title="What this is for"
+        title={tr("What this is for")}
         aside={ambition ? "1 chosen" : "none chosen"}
-        note="A long-term ambition. Meeting one is celebrated and then you carry on — it is not a win condition."
+        note={tr("A long-term ambition. Meeting one is celebrated and then you carry on — it is not a win condition.")}
         flush
       >
         <ul className="divide-y divide-rule-soft">
@@ -162,10 +160,10 @@ export function CharacterPanel({
                   <h4
                     className={`t-card ${done ? "text-good" : active ? "text-clinical" : "text-ink"}`}
                   >
-                    {a.label}
+                    {trx(a.label)}
                   </h4>
                   {done ? (
-                    <span className="num text-[11.5px] text-good">met</span>
+                    <span className="num text-[11.5px] text-good">{tr("met")}</span>
                   ) : (
                     <span className="num text-[12px] text-ink-faint">
                       {Math.round(progress * 100)}%
@@ -173,7 +171,7 @@ export function CharacterPanel({
                   )}
                 </div>
                 <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">
-                  {a.blurb}
+                  {trx(a.blurb)}
                 </p>
 
                 {!done && (
@@ -196,7 +194,7 @@ export function CharacterPanel({
                           variant="quiet"
                           onClick={() => dispatch("setAmbition", a.id)}
                         >
-                          Make this the goal
+                          {tr("Make this the goal")}
                         </ActionButton>
                       </div>
                     )}

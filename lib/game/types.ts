@@ -17,6 +17,7 @@ import type { PersonState, PersonDef } from "./people";
 import type { TimelineEntry } from "./timeline";
 import type { PendingConsequence } from "./consequences";
 import type { RepChange } from "./reputation";
+import type { LifeState } from "./life";
 import type { RivalState } from "./rivals";
 import type { ActiveContract, ContractOffer, ContractRecord } from "./contracts";
 import type { Obligation } from "./finance";
@@ -219,7 +220,8 @@ export interface CareerDef {
     rng: Rng,
   ) => { log?: string; raiseEvent?: string } | void;
   /** Passive weekly maths: income, payroll, interest, drift, attrition. */
-  resolveWeek: (s: RunState, rng: Rng) => LedgerLine[];
+  /** actionCash is the outlay the engine already charged for this week's activities. */
+  resolveWeek: (s: RunState, rng: Rng, actionCash?: number) => LedgerLine[];
   /**
    * Serious trouble the run has fallen into this week.
    *
@@ -305,6 +307,8 @@ export interface RunState {
   pending?: PendingConsequence[];
   /** Why each reputation category moved, newest first. */
   repLog?: RepChange[];
+  /** Your name and your people: the same in every career (lib/game/life.ts). */
+  life?: LifeState;
 
   /* ------------------------------------------------------------ phase 2
    *

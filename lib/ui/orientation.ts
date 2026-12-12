@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { med, weeklyCosts } from "../game/careers/doctor";
 import { cityOf } from "../game/medical/cities";
@@ -89,15 +90,15 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (techs < techNeed) {
         return {
           ...base,
-          status: `${techNeed - techs} machine${techNeed - techs === 1 ? "" : "s"} cannot be used — you are short of technicians.`,
+          status: tr("{v0} machine{v1} cannot be used — you are short of technicians.", { v0: techNeed - techs, v1: techNeed - techs === 1 ? "" : "s" }),
           tone: "critical",
-          primary: { label: "Hire a technician", destination: "staff" },
+          primary: { label: tr("Hire a technician"), destination: "staff" },
           help: [
             {
               question: "Why does this matter?",
               answer:
                 "Equipment without someone to run it treats nobody. You are paying upkeep on machines that are switched off.",
-              go: { label: "Go to Staff", destination: "staff" },
+              go: { label: tr("Go to Staff"), destination: "staff" },
             },
           ],
         };
@@ -105,15 +106,15 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (blockedByDept > 0) {
         return {
           ...base,
-          status: `${blockedByDept} case${blockedByDept === 1 ? "" : "s"} last week needed a department you do not have.`,
+          status: tr("{blockedByDept} case{v1} last week needed a department you do not have.", { blockedByDept: blockedByDept, v1: blockedByDept === 1 ? "" : "s" }),
           tone: "warning",
-          primary: { label: "See what was turned away", destination: "caseload" },
+          primary: { label: tr("See what was turned away"), destination: "caseload" },
           help: [
             {
               question: "How do I improve it?",
               answer:
                 "Open the department those cases needed, or accept that this work goes elsewhere. The Caseload screen names which one.",
-              go: { label: "Go to Caseload", destination: "caseload" },
+              go: { label: tr("Go to Caseload"), destination: "caseload" },
             },
           ],
         };
@@ -121,7 +122,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (deptUsed >= deptMax) {
         return {
           ...base,
-          status: `All ${deptMax} department slot${deptMax === 1 ? " is" : "s are"} in use. More premises would give you room for more.`,
+          status: tr("All {deptMax} department slot{v1} in use. More premises would give you room for more.", { deptMax: deptMax, v1: deptMax === 1 ? " is" : "s are" }),
           tone: "neutral",
           help: [
             {
@@ -134,14 +135,14 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       }
       return {
         ...base,
-        status: `${deptUsed} of ${deptMax} departments open, ${m.equipment.length} machine${m.equipment.length === 1 ? "" : "s"} installed.`,
+        status: tr("{deptUsed} of {deptMax} departments open, {length} machine{v3} installed.", { deptUsed: deptUsed, deptMax: deptMax, length: m.equipment.length, v3: m.equipment.length === 1 ? "" : "s" }),
         tone: "good",
         help: [
           {
             question: "Where should I go?",
             answer:
               "The Caseload screen tells you which department would earn the most if you opened it next.",
-            go: { label: "Go to Caseload", destination: "caseload" },
+            go: { label: tr("Go to Caseload"), destination: "caseload" },
           },
         ],
       };
@@ -154,9 +155,9 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (arrived === 0) {
         return {
           ...base,
-          status: "No week resolved yet. Commit a week and the arrivals appear here.",
+          status: tr("No week resolved yet. Commit a week and the arrivals appear here."),
           tone: "neutral",
-          primary: { label: "Plan the week", destination: "overview" },
+          primary: { label: tr("Plan the week"), destination: "overview" },
           help: [],
         };
       }
@@ -170,23 +171,23 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       }
       const worst = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
       const WHERE: Record<string, ScreenAction> = {
-        department: { label: "Open a department", destination: "build" },
-        equipment: { label: "Buy the equipment", destination: "build" },
-        staff: { label: "Hire someone qualified", destination: "staff" },
-        capacity: { label: "See what limits you", destination: "caseload" },
+        department: { label: tr("Open a department"), destination: "build" },
+        equipment: { label: tr("Buy the equipment"), destination: "build" },
+        staff: { label: tr("Hire someone qualified"), destination: "staff" },
+        capacity: { label: tr("See what limits you"), destination: "caseload" },
       };
 
       if (away === 0) {
         return {
           ...base,
-          status: `All ${arrived} patients who arrived last week were treated.`,
+          status: tr("All {arrived} patients who arrived last week were treated.", { arrived: arrived }),
           tone: "good",
           help: [
             {
               question: "Why does this matter?",
               answer:
                 "Turning nobody away is what holds patient trust up, and patient trust is what grows the panel.",
-              go: { label: "See your standing", destination: "standing" },
+              go: { label: tr("See your standing"), destination: "standing" },
             },
           ],
         };
@@ -220,7 +221,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (m.staff.length === 0) {
         return {
           ...base,
-          status: "Nobody employed. Every hour of treatment is currently your own.",
+          status: tr("Nobody employed. Every hour of treatment is currently your own."),
           tone: "warning",
           help: [
             {
@@ -234,16 +235,16 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (culture.score < 40) {
         return {
           ...base,
-          status: `Workplace culture is ${Math.round(culture.score)} — ${culture.word.toLowerCase()}. People are more likely to leave.`,
+          status: tr("Workplace culture is {v0} — {v1}. People are more likely to leave.", { v0: Math.round(culture.score), v1: culture.word.toLowerCase() }),
           tone: "critical",
-          primary: { label: "See what is driving it", destination: "team" },
+          primary: { label: tr("See what is driving it"), destination: "team" },
           help: [
             {
               question: "What changed this?",
               answer: culture.drivers[0]
                 ? `Mostly: ${culture.drivers[0].label.toLowerCase()} — ${culture.drivers[0].detail}`
                 : "Pay, workload and morale together.",
-              go: { label: "Go to Team", destination: "team" },
+              go: { label: tr("Go to Team"), destination: "team" },
             },
           ],
         };
@@ -256,13 +257,13 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
             : `${m.staff.length} on the payroll, all paid what they expect.`,
         tone: gap > 0 ? "warning" : "good",
         primary:
-          gap > 0 ? { label: "Review the team", destination: "team" } : undefined,
+          gap > 0 ? { label: tr("Review the team"), destination: "team" } : undefined,
         help: [
           {
             question: "Why does this matter?",
             answer:
               "Underpaid people lose morale, morale drags loyalty, and loyalty is what stops them leaving.",
-            go: { label: "Go to Team", destination: "team" },
+            go: { label: tr("Go to Team"), destination: "team" },
           },
         ],
       };
@@ -274,7 +275,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (throttled) {
         return {
           ...base,
-          status: `You ran out. Capacity is reduced for ${m.supplies.throttleWeeks} more week${m.supplies.throttleWeeks === 1 ? "" : "s"}.`,
+          status: tr("You ran out. Capacity is reduced for {throttleWeeks} more week{v1}.", { throttleWeeks: m.supplies.throttleWeeks, v1: m.supplies.throttleWeeks === 1 ? "" : "s" }),
           tone: "critical",
           help: [
             {
@@ -288,7 +289,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (cover < 2) {
         return {
           ...base,
-          status: `${cover.toFixed(1)} weeks of stock left. Below one week, capacity drops sharply.`,
+          status: tr("{v0} weeks of stock left. Below one week, capacity drops sharply.", { v0: cover.toFixed(1) }),
           tone: "warning",
           help: [
             {
@@ -301,7 +302,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       }
       return {
         ...base,
-        status: `${cover >= 99 ? "99+" : cover.toFixed(1)} weeks of cover${m.supplies.autoOrder ? ", auto-order on" : ""}.`,
+        status: tr("{v0} weeks of cover{v1}.", { v0: cover >= 99 ? "99+" : cover.toFixed(1), v1: m.supplies.autoOrder ? ", auto-order on" : "" }),
         tone: "good",
         help: [],
       };
@@ -315,15 +316,15 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (due.length > 0) {
         return {
           ...base,
-          status: `${due.length} assignment${due.length === 1 ? " is" : "s are"} due within a week.`,
+          status: tr("{length} assignment{v1} due within a week.", { length: due.length, v1: due.length === 1 ? " is" : "s are" }),
           tone: "critical",
-          primary: { label: "Put blocks into casework", destination: "overview" },
+          primary: { label: tr("Put blocks into casework"), destination: "overview" },
           help: [
             {
               question: "What happens next?",
               answer:
                 "An assignment resolves on its deadline whether or not you worked it. One you never touched fails regardless of how good you are.",
-              go: { label: "Go to Overview", destination: "overview" },
+              go: { label: tr("Go to Overview"), destination: "overview" },
             },
           ],
         };
@@ -331,9 +332,9 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (unworked.length > 0) {
         return {
           ...base,
-          status: `${unworked.length} assignment${unworked.length === 1 ? " has" : "s have"} had no work put in yet.`,
+          status: tr("{length} assignment{v1} had no work put in yet.", { length: unworked.length, v1: unworked.length === 1 ? " has" : "s have" }),
           tone: "warning",
-          primary: { label: "Assign casework blocks", destination: "overview" },
+          primary: { label: tr("Assign casework blocks"), destination: "overview" },
           help: [],
         };
       }
@@ -361,9 +362,9 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (state.r.cash < 0) {
         return {
           ...base,
-          status: `You are ${money(-state.r.cash)} overdrawn. Below −${money(60_000)} the business enters distress.`,
+          status: tr("You are {v0} overdrawn. Below −{v1} the business enters distress.", { v0: money(-state.r.cash), v1: money(60_000) }),
           tone: "critical",
-          primary: { label: "Raise money", destination: "money" },
+          primary: { label: tr("Raise money"), destination: "money" },
           help: [
             {
               question: "How do I improve it?",
@@ -376,7 +377,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (runway < 4) {
         return {
           ...base,
-          status: `${runway.toFixed(1)} weeks of cash at ${money(weekly)}/wk of running costs.`,
+          status: tr("{v0} weeks of cash at {v1}/wk of running costs.", { v0: runway.toFixed(1), v1: money(weekly) }),
           tone: "warning",
           help: [
             {
@@ -426,7 +427,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
               state.r.cash < weeklyCosts(state) * 8
                 ? "Not yet. A new site's upkeep starts immediately and its panel takes about twenty weeks to fill."
                 : "You have the reserves to carry a new site through its empty first months.",
-            go: { label: "Check the money", destination: "money" },
+            go: { label: tr("Check the money"), destination: "money" },
           },
         ],
       };
@@ -438,7 +439,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
         const worst = m.outbreaks[0];
         return {
           ...base,
-          status: `${live} running. ${cityOf(worst.city).name} is ${worst.contained ? "contained" : "unanswered"}.`,
+          status: tr("{live} running. {name} is {v2}.", { live: live, name: cityOf(worst.city).name, v2: worst.contained ? "contained" : "unanswered" }),
           tone: worst.contained ? "warning" : "critical",
           help: [
             {
@@ -451,7 +452,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       }
       return {
         ...base,
-        status: "Nothing spreading. Pressure rises with the years and with how many cities you hold.",
+        status: tr("Nothing spreading. Pressure rises with the years and with how many cities you hold."),
         tone: "good",
         help: [],
       };
@@ -460,7 +461,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
     case "growth":
       return {
         ...base,
-        status: `${m.campaigns.length} campaign${m.campaigns.length === 1 ? "" : "s"} running.`,
+        status: tr("{length} campaign{v1} running.", { length: m.campaigns.length, v1: m.campaigns.length === 1 ? "" : "s" }),
         tone: "neutral",
         help: [
           {
@@ -489,7 +490,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       const cpd = Math.round(state.r.cpd);
       return {
         ...base,
-        status: `${m.qualifications.length} qualification${m.qualifications.length === 1 ? "" : "s"} held, ${cpd} CPD banked.`,
+        status: tr("{length} qualification{v1} held, {cpd} CPD banked.", { length: m.qualifications.length, v1: m.qualifications.length === 1 ? "" : "s", cpd: cpd }),
         tone: "neutral",
         help: [
           {
@@ -513,7 +514,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       const worst = [...scores].sort((a, b) => a[1] - b[1])[0];
       return {
         ...base,
-        status: `Weakest right now: ${worst[0]} at ${Math.round(worst[1])}.`,
+        status: tr("Weakest right now: {v0} at {v1}.", { v0: worst[0], v1: Math.round(worst[1]) }),
         tone: worst[1] < 30 ? "warning" : "neutral",
         help: [
           {
@@ -547,7 +548,7 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
     case "timeline":
       return {
         ...base,
-        status: `${(state.timeline ?? []).length} moment${(state.timeline ?? []).length === 1 ? "" : "s"} recorded across ${state.week} week${state.week === 1 ? "" : "s"}.`,
+        status: tr("{length} moment{v1} recorded across {week} week{v3}.", { length: (state.timeline ?? []).length, v1: (state.timeline ?? []).length === 1 ? "" : "s", week: state.week, v3: state.week === 1 ? "" : "s" }),
         tone: "neutral",
         help: [],
       };
@@ -594,9 +595,9 @@ export function orient(state: RunState, screen: ScreenId): Orientation {
       if (burnout >= 85) {
         return {
           ...base,
-          status: `Burnout ${Math.round(burnout)}. At 100 you are signed off — recoverable, and it costs weeks.`,
+          status: tr("Burnout {v0}. At 100 you are signed off — recoverable, and it costs weeks.", { v0: Math.round(burnout) }),
           tone: "critical",
-          primary: { label: "Assign rest blocks", destination: "overview" },
+          primary: { label: tr("Assign rest blocks"), destination: "overview" },
           help: [
             {
               question: "How do I improve it?",

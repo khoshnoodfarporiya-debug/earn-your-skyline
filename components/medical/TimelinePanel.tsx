@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { EmptyState } from "../ui/EmptyState";
 import type { RunState } from "@/lib/game/types";
 import { timelineOf, type TimelineKind } from "@/lib/game/timeline";
@@ -62,15 +63,15 @@ export function TimelinePanel({ state }: { state: RunState }) {
     <div className="stack">
       {ahead.length > 0 && (
         <Panel
-          title="Still to come"
-          note="Decisions you have already made that have not finished happening."
+          title={tr("Still to come")}
+          note={tr("Decisions you have already made that have not finished happening.")}
           flush
         >
           <ul className="divide-y divide-rule-soft">
             {ahead.map((p) => (
               <li key={p.id} className="flex items-baseline gap-3 px-5 py-3">
                 <span className="num w-16 shrink-0 text-[12px] text-caution">
-                  wk {p.dueWeek}
+                  {tr("wk")} {p.dueWeek}
                 </span>
                 <span className="min-w-0 flex-1 text-[13.5px] leading-snug text-ink-soft">
                   {p.notice}
@@ -82,9 +83,9 @@ export function TimelinePanel({ state }: { state: RunState }) {
       )}
 
       <Panel
-        title="Your career so far"
+        title={tr("Your career so far")}
         aside={`${entries.length} ${entries.length === 1 ? "moment" : "moments"}`}
-        note="Recorded as it happened. Nothing here is reconstructed."
+        note={tr("Recorded as it happened. Nothing here is reconstructed.")}
         flush
       >
         {entries.length === 0 ? (
@@ -113,13 +114,13 @@ export function TimelinePanel({ state }: { state: RunState }) {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline gap-x-2">
                     <span className="num text-[12px] text-ink-faint">
-                      Week {e.week}
+                      {tr("Week")} {e.week}
                     </span>
                     <span className="sign text-[11px] text-ink-faint">
                       {KIND_WORD[e.kind]}
                     </span>
                   </div>
-                  <h4 className="t-card mt-0.5 text-ink">{e.title}</h4>
+                  <h4 className="t-card mt-0.5 text-ink">{trx(e.title)}</h4>
                   {MILESTONE_ART[e.id] ? (
                     <ArtFrame
                       visual={MILESTONE_ART[e.id]}
@@ -130,7 +131,7 @@ export function TimelinePanel({ state }: { state: RunState }) {
                     />
                   ) : null}
                   <p className="mt-0.5 text-[13px] leading-snug text-ink-soft">
-                    {e.detail}
+                    {trx(e.detail)}
                   </p>
                 </div>
               </li>

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useId, type ReactNode } from "react";
 import { AppIcon, appAccent } from "./AppIcon";
 
@@ -163,7 +164,7 @@ export function PhoneShell({
         style={{ paddingTop: "max(0.25rem, env(safe-area-inset-top))" }}
       >
         {home ? (
-          <span className="num min-w-[64px] text-[12px] tracking-wide text-ink">WK {week}</span>
+          <span className="num min-w-[64px] text-[12px] tracking-wide text-ink">{tr("WK")} {week}</span>
         ) : (
           <button
             type="button"
@@ -178,7 +179,7 @@ export function PhoneShell({
                 <rect x={7.5} y={7.5} width={5} height={5} rx={1.4} />
               </g>
             </svg>
-            Home
+            {tr("Home")}
           </button>
         )}
         <span aria-hidden className="sign flex-1 truncate text-center text-[11px] text-clinical/85">
@@ -192,7 +193,7 @@ export function PhoneShell({
           type="button"
           onClick={onClose}
           className="ml-0.5 flex h-11 w-11 items-center justify-center rounded-full bg-card-high/70 text-ink transition hover:bg-card-high hover:text-clinical"
-          aria-label="Close phone"
+          aria-label={tr("Close phone")}
         >
           <svg width={14} height={14} viewBox="0 0 13 13" aria-hidden>
             <path
@@ -224,7 +225,7 @@ export function PhoneShell({
       {/* ------------------------------------------------------------ dock */}
       {!home && (
       <nav
-        aria-label="Phone apps"
+        aria-label={tr("Phone apps")}
         className="relative shrink-0 border-t border-rule/60 bg-gradient-to-b from-card to-card-high"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
@@ -258,7 +259,7 @@ export function PhoneShell({
                       className="relative block group-hover:opacity-100"
                     />
                     {count > 0 && (
-                      <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-[#2A0808]">
+                      <span aria-hidden className="absolute -right-1.5 -top-1.5 flex h-[17px] min-w-[17px] items-center justify-center rounded-full border-2 border-card bg-alarm px-1 text-[11px] font-bold leading-none text-on-alarm">
                         {count > 9 ? "9+" : count}
                       </span>
                     )}
@@ -268,12 +269,12 @@ export function PhoneShell({
                     style={{ color: active ? accent : undefined }}
                   >
                     <span className={active ? "" : "text-ink-faint"}>
-                      {a.label}
+                      {trx(a.label)}
                     </span>
                   </span>
                   {count > 0 && (
                     <span id={`${uid}-${a.id}`} className="sr-only">
-                      {`${count} unread in ${a.label}`}
+                      {tr("{count} unread in {label}", { count: count, label: a.label })}
                     </span>
                   )}
                 </button>

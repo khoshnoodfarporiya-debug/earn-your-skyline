@@ -1,4 +1,5 @@
-import { PREMISES, SERVICES } from "../game/careers/kitchen";
+import { KITCHEN_KIT, KITCHEN_ROLES, PREMISES, SERVICES, SUPPLIERS } from "../game/careers/kitchen";
+import { RECIPES } from "../game/careers/recipes";
 import type { KitchenState } from "../game/careers/kitchen";
 import { ART_SIZES } from "./purchaseArt.generated";
 import type { Visual } from "./visuals";
@@ -38,18 +39,16 @@ export interface ChefArt extends Visual {
   large: string;
 }
 
-/** Where the runtime files live. Every path in this module comes from here. */
-const DIR = "/visuals/careers";
-
 /* All fourteen masters are 1536x1024 — a true 3:2 — so a card and a banner
    crop the same picture rather than needing separate art. */
 const RATIO = { width: 720, height: 480 } as const;
 
-function art(file: string, focus: string, alt: string): ChefArt {
-  const size = ART_SIZES[`careers/${file}`] ?? RATIO;
+function art(file: string, focus: string, alt: string, group = "careers"): ChefArt {
+  const base = `/visuals/${group}/${file}`;
+  const size = ART_SIZES[`${group}/${file}`] ?? RATIO;
   return {
-    src: `${DIR}/${file}.webp`,
-    large: `${DIR}/${file}@2x.webp`,
+    src: `${base}.webp`,
+    large: `${base}@2x.webp`,
     width: size.width,
     height: size.height,
     focus,
@@ -131,6 +130,47 @@ export const SERVICE_ART: Record<string, ChefArt> = {
     "An intimate chef's counter with guests facing the pass while dishes are finished in front of them.",
   ),
 };
+
+export const KIT_ART: Record<string, ChefArt> = {
+  range: art("chef-equip-range", "center", ""),
+  prep: art("chef-equip-prep-station", "center", ""),
+  dishwasher: art("chef-equip-dishwasher", "center", ""),
+  coldroom: art("chef-equip-cold-room", "center", ""),
+  oven: art("chef-equip-deck-oven", "center", ""),
+  blast: art("chef-equip-blast-chiller", "center", ""),
+  pastry: art("chef-equip-pastry-section", "center", ""),
+  cellar: art("chef-equip-wine-store", "center", ""),
+  counter: art("chef-equip-counter", "center", ""),
+  porcelain: art("chef-equip-porcelain", "center", ""),
+  privateroom: art("chef-equip-private-room", "center", ""),
+};
+
+export const ROLE_ART: Record<string, ChefArt> = {
+  commis: art("chef-staff-commis", "center", ""),
+  partie: art("chef-staff-partie", "center", ""),
+  sous: art("chef-staff-sous", "center", ""),
+  front: art("chef-staff-front", "center", ""),
+  pastry: art("chef-staff-pastry", "center", ""),
+  dish: art("chef-staff-porter", "center", ""),
+  somm: art("chef-staff-sommelier", "center", ""),
+  manager: art("chef-staff-manager", "center", ""),
+};
+
+export const MERCHANT_ART: Record<string, ChefArt> = {
+  market: art("chef-supplier-market", "center", ""),
+  wholesaler: art("chef-supplier-wholesale", "center", ""),
+  farm: art("chef-supplier-farm", "center", ""),
+  seafood: art("chef-supplier-dayboat", "center", ""),
+  premium: art("chef-supplier-premium", "center", ""),
+  emergency: art("chef-supplier-emergency", "center", ""),
+};
+
+export const DISH_ART: Record<string, ChefArt> = Object.fromEntries(
+  RECIPES.map((recipe) => {
+    const stem = recipe.id === "caviar_service" ? "caviar" : recipe.id.replaceAll("_", "-");
+    return [recipe.id, art(`dish-${stem}`, "center", "", "dishes")];
+  }),
+);
 
 /** The larder, in the only two states the picture can honestly show. */
 export const LARDER_ART = {
@@ -241,6 +281,9 @@ export const AWAITING_CHEF_ART: ReadonlySet<string> = new Set();
  */
 export function missingChefArt(): string[] {
   return [
+    ...KITCHEN_KIT.filter((item) => !KIT_ART[item.id]).map((item) => `equipment:${item.id}`),
+    ...KITCHEN_ROLES.filter((role) => !ROLE_ART[role.id]).map((role) => `role:${role.id}`),
+    ...SUPPLIERS.filter((supplier) => !MERCHANT_ART[supplier.id]).map((supplier) => `supplier:${supplier.id}`),
     ...PREMISES.filter((p) => !PREMISES_ART[p.id]).map((p) => `premises:${p.id}`),
     ...SERVICES.filter((s) => !SERVICE_ART[s.id]).map((s) => `service:${s.id}`),
   ].filter((id) => !AWAITING_CHEF_ART.has(id));
@@ -252,6 +295,10 @@ export const awaitingChefArt = (): string[] => [...AWAITING_CHEF_ART];
 /** Every runtime path this registry can produce, for the on-disk check. */
 export function chefArtPaths(): string[] {
   const all = [
+    ...Object.values(KIT_ART),
+    ...Object.values(ROLE_ART),
+    ...Object.values(MERCHANT_ART),
+    ...Object.values(DISH_ART),
     ...Object.values(PREMISES_ART),
     ...Object.values(SERVICE_ART),
     ...Object.values(LARDER_ART),

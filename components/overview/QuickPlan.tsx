@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
 
@@ -184,7 +185,7 @@ export function QuickPlan({
 
   return (
     <div className="flex flex-wrap items-center gap-2 border-b border-rule-soft px-4 py-3">
-      <span className="t-label mr-1 text-ink-faint">Quick plan</span>
+      <span className="t-label mr-1 text-ink-faint">{tr("Quick plan")}</span>
 
       {canRepeat && (
         <button
@@ -192,12 +193,12 @@ export function QuickPlan({
           onClick={() => onApply(repeat)}
           title={
             risky(repeat)
-              ? `${warnLabel}. Repeat: ${describe(repeat)}`
-              : `Repeat: ${describe(repeat)}`
+              ? tr("{warnLabel}. Repeat: {v1}", { warnLabel: warnLabel, v1: describe(repeat) })
+              : tr("Repeat: {v0}", { v0: describe(repeat) })
           }
           className="btn btn-primary btn-sm"
         >
-          Repeat last week
+          {tr("Repeat last week")}
           {risky(repeat) && (
             <span className="ml-1.5 text-caution" aria-hidden>
               ⚠
@@ -219,7 +220,7 @@ export function QuickPlan({
               warn ? "border-caution/50 text-caution" : ""
             }`}
           >
-            {p.label}
+            {trx(p.label)}
             {warn && (
               <>
                 <span className="ml-1.5" aria-hidden>
@@ -238,12 +239,12 @@ export function QuickPlan({
           onClick={() => onApply({})}
           className="btn btn-quiet btn-sm btn-danger ml-auto"
         >
-          Clear
+          {tr("Clear")}
         </button>
       )}
 
       <span className="sr-only" aria-live="polite">
-        {spent} of {budget} blocks assigned in week {state.week}
+        {spent} {tr("of")} {budget} {tr("blocks assigned in week")} {state.week}
       </span>
     </div>
   );

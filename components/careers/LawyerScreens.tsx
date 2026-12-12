@@ -112,7 +112,7 @@ export function LawyerScreens({
         sizes="(min-width: 1152px) 1104px, 100vw"
         className="rounded-lg border border-rule"
       >
-        <p className="sign absolute bottom-3 left-4 text-[11px] text-ink drop-shadow-[0_1px_5px_rgba(0,0,0,0.95)]">
+        <p className="sign absolute bottom-3 left-4 text-[11px] text-ink drop-shadow-[0_1px_5px_rgb(var(--c-halo)/0.95)]">
           {SOLICITOR_SCENE_LABEL[scene]}
         </p>
       </ArtFrame>

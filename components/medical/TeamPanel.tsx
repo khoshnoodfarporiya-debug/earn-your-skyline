@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { EmptyState } from "../ui/EmptyState";
 import type { ScreenId } from "@/lib/ui/navigation";
 import { CoverageGrid } from "../visuals/CoverageGrid";
@@ -59,9 +60,9 @@ export function TeamPanel({
       <CoverageGrid state={state} onNavigate={onNavigate} />
 
       <Panel
-        title="Workplace culture"
+        title={tr("Workplace culture")}
         aside={`${Math.round(culture.score)} · ${culture.word}`}
-        note="Not something you buy. It is what the conditions add up to."
+        note={tr("Not something you buy. It is what the conditions add up to.")}
         flush
       >
         <div className="px-5 pt-4">
@@ -71,7 +72,7 @@ export function TeamPanel({
             aria-valuenow={Math.round(culture.score)}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Workplace culture"
+            aria-label={tr("Workplace culture")}
           >
             <div
               className={`h-full rounded-full transition-[width] duration-500 ${
@@ -102,9 +103,9 @@ export function TeamPanel({
                 {d.effect}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] text-ink">{d.label}</span>
+                <span className="block text-[13.5px] text-ink">{trx(d.label)}</span>
                 <span className="block text-[12px] text-ink-soft">
-                  {d.detail}
+                  {trx(d.detail)}
                 </span>
               </span>
             </li>
@@ -144,17 +145,17 @@ export function TeamPanel({
               variant="quiet"
               onClick={() => dispatch("easeWorkload", "")}
             >
-              Ease the rota
+              {tr("Ease the rota")}
             </ActionButton>
             <span className="self-center text-[12.5px] text-ink-soft">
-              Takes pressure off everyone at once. Costs capacity this week.
+              {tr("Takes pressure off everyone at once. Costs capacity this week.")}
             </span>
           </div>
         )}
       </Panel>
 
       <Panel
-        title="Your people"
+        title={tr("Your people")}
         aside={`${money(m.staff.reduce((n, x) => n + x.salary, 0))}/wk`}
         flush
       >
@@ -207,16 +208,16 @@ export function TeamPanel({
                         <span className="t-card text-ink">{x.name}</span>
                         {x.lead && (
                           <span className="num rounded-sm bg-clinical-tint px-1.5 text-[11px] text-clinical">
-                            lead
+                            {tr("lead")}
                           </span>
                         )}
                       </span>
                       <span className="num block text-[12px] text-ink-soft">
-                        {role?.label}
+                        {trx(role?.label)}
                         {x.specialty &&
                           ` · ${SPECIALTY_BY_ID.get(x.specialty)?.label}`}
                         {" · "}
-                        <span className={state1.tone}>{state1.text}</span>
+                        <span className={state1.tone}>{trx(state1.text)}</span>
                       </span>
                     </span>
                     <span
@@ -242,24 +243,24 @@ export function TeamPanel({
                       </ul>
 
                       <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-form bg-rule-soft sm:grid-cols-4">
-                        <Stat label="Morale" value={x.morale} />
-                        <Stat label="Loyalty" value={x.loyalty} />
-                        <Stat label="Workload" value={x.workload} invert />
-                        <Stat label="Skill" value={x.skill} />
+                        <Stat label={tr("Morale")} value={x.morale} />
+                        <Stat label={tr("Loyalty")} value={x.loyalty} />
+                        <Stat label={tr("Workload")} value={x.workload} invert />
+                        <Stat label={tr("Skill")} value={x.skill} />
                       </dl>
 
                       <p className="num mt-2.5 text-[12.5px] text-ink-soft">
-                        {money(x.salary)}/wk
+                        {money(x.salary)}{tr("/wk")}
                         {x.expects > x.salary && (
                           <span className="text-caution">
                             {" "}
-                            · expects {money(x.expects)}
+                            {tr("· expects")} {money(x.expects)}
                           </span>
                         )}
                         {x.warnings > 0 && (
                           <span className="text-alarm">
                             {" "}
-                            · {x.warnings} warning{x.warnings === 1 ? "" : "s"}
+                            · {x.warnings} {tr("warning")}{x.warnings === 1 ? "" : "s"}
                           </span>
                         )}
                       </p>
@@ -269,33 +270,33 @@ export function TeamPanel({
                           onClick={() => dispatch("rewardStaff", x.id)}
                           disabled={x.expects <= x.salary}
                         >
-                          Give a rise
+                          {tr("Give a rise")}
                         </ActionButton>
                         <ActionButton
                           variant="quiet"
                           onClick={() => dispatch("trainStaff", x.id)}
                           disabled={x.training > 0 || state.r.cash < 9_000}
                         >
-                          Train · {money(9_000)}
+                          {tr("Train ·")} {money(9_000)}
                         </ActionButton>
                         <ActionButton
                           variant="quiet"
                           onClick={() => dispatch("promoteStaff", x.id)}
                           disabled={x.lead}
                         >
-                          Promote
+                          {tr("Promote")}
                         </ActionButton>
                         <ActionButton
                           variant="danger"
                           onClick={() => dispatch("warnStaff", x.id)}
                         >
-                          Formal warning
+                          {tr("Formal warning")}
                         </ActionButton>
                         <ActionButton
                           variant="danger"
                           onClick={() => dispatch("fire", x.id)}
                         >
-                          Let go
+                          {tr("Let go")}
                         </ActionButton>
                       </div>
                     </div>

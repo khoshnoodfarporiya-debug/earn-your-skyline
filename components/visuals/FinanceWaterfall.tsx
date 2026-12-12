@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useMemo } from "react";
 import type { RunState } from "@/lib/game/types";
 import { weeklyFinance, type FlowLine } from "@/lib/ui/finance";
@@ -51,12 +52,12 @@ export function FinanceWaterfall({
     <section className="form" aria-labelledby="finance-title">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 id="finance-title" className="sign text-[11.5px] text-ink-soft">
-          A week of money
+          {tr("A week of money")}
         </h3>
         <span
           className={`num text-[12px] ${f.net >= 0 ? "text-good" : "text-alarm"}`}
         >
-          {money(f.net)} net
+          {money(f.net)} {tr("net")}
         </span>
       </div>
 
@@ -78,7 +79,7 @@ export function FinanceWaterfall({
 
         <div className="mt-3 flex items-baseline justify-between gap-3 border-t-2 border-rule pt-3">
           <dt className="text-[14px] font-semibold text-ink">
-            Left at the end of the week
+            {tr("Left at the end of the week")}
           </dt>
           <dd
             className={`num text-xl font-semibold ${
@@ -93,23 +94,21 @@ export function FinanceWaterfall({
       {/* ------------------------------------------------- fixed vs variable */}
       <div className="grid gap-px border-t border-rule bg-rule-soft sm:grid-cols-2">
         <div className="bg-card px-5 py-3.5">
-          <p className="t-label text-ink-faint">Charged whatever happens</p>
+          <p className="t-label text-ink-faint">{tr("Charged whatever happens")}</p>
           <p className="num mt-0.5 text-[17px] font-semibold text-ink">
             {money(f.fixed)}
           </p>
           <p className="mt-1 text-[12px] leading-snug text-ink-soft">
-            Payroll, premises and interest. A quiet week costs this much before
-            a single patient arrives.
+            {tr("Payroll, premises and interest. A quiet week costs this much before a single patient arrives.")}
           </p>
         </div>
         <div className="bg-card px-5 py-3.5">
-          <p className="t-label text-ink-faint">Tracks how busy you are</p>
+          <p className="t-label text-ink-faint">{tr("Tracks how busy you are")}</p>
           <p className="num mt-0.5 text-[17px] font-semibold text-ink">
             {money(f.variable)}
           </p>
           <p className="mt-1 text-[12px] leading-snug text-ink-soft">
-            Consumables, campaigns and how you live. These fall when the work
-            does.
+            {tr("Consumables, campaigns and how you live. These fall when the work does.")}
           </p>
         </div>
       </div>
@@ -119,7 +118,7 @@ export function FinanceWaterfall({
         <div className="border-t border-rule px-5 py-4">
           <h4 className="t-label flex items-center gap-1.5 text-ink-faint">
             <MedIcon name="clock" className="h-3.5 w-3.5" />
-            Falls due
+            {tr("Falls due")}
           </h4>
           <ul className="mt-2 space-y-2">
             {f.upcoming.map((u, i) => (
@@ -133,7 +132,7 @@ export function FinanceWaterfall({
                   {u.when}
                 </span>
                 <span className="w-full text-[12px] leading-snug text-ink-soft">
-                  {u.label}
+                  {trx(u.label)}
                 </span>
               </li>
             ))}
@@ -143,11 +142,11 @@ export function FinanceWaterfall({
 
       {/* ----------------------------------------------------- affordability */}
       <div className="border-t border-rule bg-paper px-5 py-4">
-        <h4 className="t-label text-ink-faint">What the profit buys</h4>
+        <h4 className="t-label text-ink-faint">{tr("What the profit buys")}</h4>
         <p className="mt-1 text-[12px] leading-snug text-ink-soft">
           {f.net > 0
-            ? "How long saving at this week's rate takes to reach each rung, from where your cash stands now."
-            : "Nothing, while the week is running at a loss. These become reachable once the practice is profitable."}
+            ? tr("How long saving at this week's rate takes to reach each rung, from where your cash stands now.")
+            : tr("Nothing, while the week is running at a loss. These become reachable once the practice is profitable.")}
         </p>
         <ul className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-2">
           {f.affordability.map((a) => (
@@ -155,13 +154,13 @@ export function FinanceWaterfall({
               key={a.label}
               className="flex items-baseline justify-between gap-2 text-[12.5px]"
             >
-              <span className="text-ink-soft">{a.label}</span>
+              <span className="text-ink-soft">{trx(a.label)}</span>
               <span className="num text-ink">
                 {!Number.isFinite(a.weeks)
                   ? "—"
                   : a.weeks === 0
-                    ? "affordable now"
-                    : `${a.weeks} week${a.weeks === 1 ? "" : "s"}`}
+                    ? tr("affordable now")
+                    : tr("{weeks} week{v1}", { weeks: a.weeks, v1: a.weeks === 1 ? "" : "s" })}
               </span>
             </li>
           ))}
@@ -186,9 +185,9 @@ function Line({
     <div className="mb-2.5 last:mb-0">
       <div className="flex items-baseline justify-between gap-3">
         <dt className="text-[13px] text-ink">
-          {line.label}
+          {trx(line.label)}
           {line.nature === "fixed" && (
-            <span className="t-label ml-2 text-ink-faint">fixed</span>
+            <span className="t-label ml-2 text-ink-faint">{tr("fixed")}</span>
           )}
         </dt>
         <dd
@@ -206,14 +205,14 @@ function Line({
         />
       </div>
       <dd className="mt-1 text-[12px] leading-snug text-ink-faint">
-        {line.detail}
+        {trx(line.detail)}
         {line.destination && (
           <button
             type="button"
             onClick={() => onNavigate(line.destination!)}
             className="ml-1.5 inline-block -my-3 py-3 text-clinical transition hover:text-clinical-hover"
           >
-            Go there
+            {tr("Go there")}
           </button>
         )}
       </dd>

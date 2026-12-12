@@ -1,8 +1,7 @@
+import { tr } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "../game/types";
 import type { Allocation } from "../game/engine";
 import { weeklyBurnFor } from "./constraint";
-import { kitchen } from "../game/careers/chef";
-import { larderCovers } from "../game/careers/kitchen";
 
 /**
  * PLAN IT FOR ME
@@ -13,10 +12,9 @@ import { larderCovers } from "../game/careers/kitchen";
  * The player can commit it as it stands, pick one of three other plans in
  * one tap, or change it block by block.
  *
- * The plans come from the balance harness's bots (`scripts/cities.ts`), which
- * play every career to its goal on allocations like these, so "Steady" is a
- * week that has been shown to work rather than a guess. Only the weekly time
- * is planned: what to buy, hire or take on stays the player's decision.
+ * These are weekly time allocations. Purchases, hiring and other decisions
+ * remain the player's. The Chef's opening plan includes rest, and its stock
+ * requirements are shown beside the plan on the Week screen.
  */
 
 export type PlanKind = "steady" | "earn" | "grow" | "rest";
@@ -52,15 +50,12 @@ const DEFAULT_LABELS: Record<PlanKind, string> = {
 const first = (has: (id: string) => boolean, ...ids: string[]) =>
   ids.find((id) => has(id));
 
-/** The Chef's main service, or none while the larder is empty. */
-const service = (s: RunState, has: (id: string) => boolean, ...ids: string[]) =>
-  larderCovers(kitchen(s)) > 0 ? first(has, ...ids) : undefined;
 
 const PLANS: Record<string, CareerPlans> = {
   doctor: {
     steady: () => ({
       w: { clinic: 3, manage: 1, study: 1, people: 1 },
-      why: "Most of the week seeing patients, with time to run the practice, keep learning and keep people on side.",
+      why: tr("Most of the week seeing patients, with time to run the practice, keep learning and keep people on side."),
     }),
     earn: () => ({ clinic: 5, manage: 1 }),
     grow: () => ({ outreach: 2, clinic: 2, network: 1, content: 1 }),
@@ -69,47 +64,37 @@ const PLANS: Record<string, CareerPlans> = {
   chef: {
     steady: (s, has) => {
       const main = first(has, "dinner", "counter", "lunch");
-      const second = first(has, "lunch", "counter");
-      /* An empty larder cannot serve anybody: booking services against it
-         is booking empty rooms. Say what unblocks it instead. */
-      if (main && larderCovers(kitchen(s)) <= 0) {
-        return {
-          w: { prep: 2, develop: 2, room: 2 },
-          why: "The larder is empty, so no service can run yet. Buy produce on the Larder screen and this plan switches to services.",
-        };
-      }
+
       if (!main) {
         return {
           w: { prep: 2, develop: 2, room: 2 },
-          why: "No service can run yet, so the week goes on prep and the menu. Buy produce on the Larder screen to open.",
+          why: tr("No service can run yet, so the week goes on prep and the menu. Buy produce on the Larder screen to open."),
         };
       }
       return {
-        w: { [main]: 3, ...(second && second !== main ? { [second]: 1 } : {}), prep: 1, room: 1 },
-        why: "Cook the stock before it spoils: three main services, prep to supply them, and time front of house.",
+        w: { [main]: 2, prep: 1, rest: 2, room: 1 },
+        why: tr("Two services, prep and two blocks of rest. Check your stock before starting; the brigade shares its capacity across the whole week."),
       };
     },
     earn: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
-      /* Nothing pays with an empty larder: the same week as Steady, which
-         the list then drops as a duplicate rather than offer "Prep ×6". */
+      const main = first(has, "dinner", "counter", "lunch");
+      /* The stock checklist shows what needs ordering before service. */
       if (!main) return { prep: 2, develop: 2, room: 2 };
-      const second = service(s, has, "lunch", "counter", "catering");
-      return { [main]: 4, ...(second && second !== main ? { [second]: 1 } : {}), prep: 1 };
+      return { [main]: 3, prep: 1, rest: 1, room: 1 };
     },
-    grow: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
-      return { develop: 2, practise: 1, ...(main ? { [main]: 2 } : {}), prep: 1 };
+    grow: (_s, has) => {
+      const main = first(has, "dinner", "counter", "lunch");
+      return { rest: 2, ...(main ? { [main]: 1 } : {}), prep: 1, develop: 1, practise: 1 };
     },
-    rest: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
+    rest: (_s, has) => {
+      const main = first(has, "dinner", "counter", "lunch");
       return { rest: 3, ...(main ? { [main]: 2 } : { room: 2 }), prep: 1 };
     },
   },
   lawyer: {
     steady: () => ({
       w: { casework: 4, pitch: 1, network: 1 },
-      why: "Fees only arrive when cases settle, so most of the week goes on casework, with one block to win more.",
+      why: tr("Fees only arrive when cases settle, so most of the week goes on casework, with one block to win more."),
     }),
     earn: () => ({ casework: 5, pitch: 1 }),
     grow: () => ({ pitch: 2, network: 2, research: 2 }),
@@ -132,7 +117,7 @@ const PLANS: Record<string, CareerPlans> = {
     labels: { earn: "Campaign hard" },
     steady: () => ({
       w: { casework: 2, party: 2, canvass: 1, organise: 1 },
-      why: "Support leaks every week: help constituents, keep the party behind you, and canvass the doors.",
+      why: tr("Support leaks every week: help constituents, keep the party behind you, and canvass the doors."),
     }),
     earn: (s) => ({ canvass: s.r.cash > 1_200 ? 4 : 2, casework: 2 }),
     grow: (s) => ({ party: 2, organise: 2, fundraise: 1, ...(s.r.cash > 2_000 ? { media: 1 } : { casework: 1 }) }),
@@ -141,7 +126,7 @@ const PLANS: Record<string, CareerPlans> = {
   architect: {
     steady: () => ({
       w: { draw: 4, client: 1, court: 1 },
-      why: "Commissions pay in stages, so most of the week at the board, with time to keep the client close.",
+      why: tr("Commissions pay in stages, so most of the week at the board, with time to keep the client close."),
     }),
     earn: () => ({ draw: 5, client: 1 }),
     grow: () => ({ court: 2, compete: 2, draw: 2 }),
@@ -150,7 +135,7 @@ const PLANS: Record<string, CareerPlans> = {
   engineer: {
     steady: () => ({
       w: { design: 3, test: 1, support: 1, sell: 1 },
-      why: "Design on the bench, test what you build, and look after what you have already shipped.",
+      why: tr("Design on the bench, test what you build, and look after what you have already shipped."),
     }),
     earn: () => ({ sell: 2, support: 2, test: 2 }),
     grow: () => ({ design: 4, test: 2 }),
@@ -226,13 +211,13 @@ export function planChoices(
     {
       kind: "earn",
       label: label("earn"),
-      reason: "Everything into the work that pays this week.",
+      reason: tr("Everything into the work that pays this week."),
       alloc: spread(career, state, plans.earn(state, has), budget),
     },
     {
       kind: "grow",
       label: label("grow"),
-      reason: "Less money now, more to work with later.",
+      reason: tr("Less money now, more to work with later."),
       alloc: spread(career, state, plans.grow(state, has), budget),
     },
     {
@@ -240,16 +225,19 @@ export function planChoices(
       label: label("rest"),
       reason:
         burnout >= 40
-          ? `Three blocks of rest. Burnout is ${burnout} and only rest brings it down.`
+          ? tr("Three blocks of rest. Burnout is {burnout} and only rest brings it down.", { burnout })
           : "A lighter week: three blocks of rest, and the essentials.",
       alloc: spread(career, state, plans.rest(state, has), budget),
     },
   ];
 
+  if (career.id === "chef" && budget < 5) {
+    all[0].reason = tr("You have fewer time blocks this week. Check the planned work and stock before starting.");
+  }
   let pick: PlanKind = "steady";
   if (burnout >= REST_AT) {
     pick = "rest";
-    all[3].reason = `Burnout is ${burnout}. Rest now, before it starts to cost you.`;
+    all[3].reason = tr("Burnout is {burnout}. Rest now, before it starts to cost you.", { burnout });
   } else if (state.r.cash < 0 || (burn > 0 && state.r.cash < burn * 3)) {
     pick = "earn";
     all[1].reason =
@@ -276,7 +264,7 @@ export function planChoices(
 export function describePlan(career: CareerDef, alloc: Allocation): string {
   return career.actions
     .filter((a) => (alloc[a.id] ?? 0) > 0)
-    .map((a) => `${a.label} ×${alloc[a.id]}`)
+    .map((a) => `${tr(a.label)} ×${alloc[a.id]}`)
     .join(" · ");
 }
 

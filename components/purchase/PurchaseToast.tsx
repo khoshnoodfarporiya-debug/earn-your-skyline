@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import type { PurchaseItem } from "@/lib/ui/purchases";
@@ -84,17 +85,17 @@ export function PurchaseToast({
         <div className="min-w-0 flex-1">
           <p className="t-label flex items-center gap-1.5 text-clinical">
             <MedIcon name="shield" className="h-3.5 w-3.5" />
-            Bought
+            {tr("Bought")}
           </p>
           <p className="mt-0.5 truncate text-[14px] font-semibold text-ink">
-            {item.label}
+            {trx(item.label)}
           </p>
           <p className="num mt-0.5 text-[12.5px] text-ink-soft">
-            {money(spent)} spent · {money(balance)} left
+            {money(spent)} {tr("spent ·")} {money(balance)} {tr("left")}
           </p>
           {gain && (
             <p className="mt-0.5 text-[12px] leading-snug text-good">
-              {gain.label}: {gain.value}
+              {trx(gain.label)}: {gain.value}
             </p>
           )}
         </div>
@@ -105,7 +106,7 @@ export function PurchaseToast({
           className="-m-1 shrink-0 self-start rounded-form p-2 text-[12px] text-ink-faint transition hover:text-ink"
         >
           <span aria-hidden>×</span>
-          <span className="sr-only">Dismiss</span>
+          <span className="sr-only">{tr("Dismiss")}</span>
         </button>
       </div>
     </div>

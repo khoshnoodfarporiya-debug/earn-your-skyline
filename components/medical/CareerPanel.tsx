@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { CareerPathway } from "../visuals/CareerPathway";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
@@ -41,7 +42,7 @@ export function CareerPanel({
 
       {/* --------------------------------------------------------- standing */}
       <Panel
-        title="Your standing"
+        title={tr("Your standing")}
         aside={`${Math.round(state.r.cpd)} CPD banked`}
       >
         <span className="stamp num inline-block px-3 py-1 text-[14px] tracking-wider">
@@ -49,7 +50,7 @@ export function CareerPanel({
         </span>
 
         <p className="t-label mt-4 text-ink-faint">
-          What you can personally treat
+          {tr("What you can personally treat")}
         </p>
         <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
           {m.departments.map((d) => {
@@ -61,12 +62,12 @@ export function CareerPanel({
                 style={{ ["--dept" as string]: colourFor(d) }}
               >
                 <span className="text-[13.5px] text-ink">
-                  {SPECIALTY_BY_ID.get(d)?.label}
+                  {trx(SPECIALTY_BY_ID.get(d)?.label)}
                 </span>
                 <span
                   className={`num text-[12px] ${level >= 4 ? "text-clinical" : "text-ink-faint"}`}
                 >
-                  sev {level} · {SEVERITY_WORD[level]}
+                  {tr("sev")} {level} · {SEVERITY_WORD[level]}
                 </span>
               </li>
             );
@@ -76,9 +77,9 @@ export function CareerPanel({
 
       {/* ------------------------------------------------------- the ladder */}
       <Panel
-        title="Enrol"
+        title={tr("Enrol")}
         aside={`${m.qualifications.length} held`}
-        note="The same rungs as the ladder above, with the price, the gate and the button attached."
+        note={tr("The same rungs as the ladder above, with the price, the gate and the button attached.")}
         flush
       >
         <div className="divide-y divide-rule-soft">
@@ -100,7 +101,7 @@ export function CareerPanel({
             return (
               <ItemCard
                 key={q.id}
-                title={q.label}
+                title={trx(q.label)}
                 suffix={
                   <span className="num text-[12px] text-clinical">
                     {q.postNominal}
@@ -135,7 +136,7 @@ export function CareerPanel({
                 footnote={
                   q.requires.length > 0 ? (
                     <>
-                      Requires{" "}
+                      {tr("Requires")}{" "}
                       {q.requires
                         .map((r) => QUALIFICATION_BY_ID.get(r)?.postNominal)
                         .join(" + ")}
@@ -146,7 +147,7 @@ export function CareerPanel({
               >
                 {q.specialised && (
                   <label className="flex items-center gap-2">
-                    <span className="sr-only">Specialty for {q.label}</span>
+                    <span className="sr-only">{tr("Specialty for")} {trx(q.label)}</span>
                     <select
                       value={specialty ?? ""}
                       onChange={(e) =>
@@ -159,7 +160,7 @@ export function CareerPanel({
                     >
                       {m.departments.map((d) => (
                         <option key={d} value={d}>
-                          {SPECIALTY_BY_ID.get(d)?.label}
+                          {trx(SPECIALTY_BY_ID.get(d)?.label)}
                         </option>
                       ))}
                     </select>
@@ -174,7 +175,7 @@ export function CareerPanel({
                   }
                   disabled={!!blocked}
                 >
-                  Enrol · {money(q.tuition)}
+                  {tr("Enrol ·")} {money(q.tuition)}
                 </ActionButton>
               </ItemCard>
             );

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import { LogoMark } from "./brand/LogoMark";
 
 /**
@@ -23,7 +24,7 @@ export function BrandLockup({
       <Heading className="flex items-center gap-2.5">
         <LogoMark size={mark} className="shrink-0" />
         <span className="display text-[21px] leading-none tracking-tight text-ink">
-          Earn Your <span className="text-gold">Skyline</span>
+          {tr("Earn Your")} <span className="text-gold">{tr("Skyline")}</span>
         </span>
       </Heading>
     );
@@ -39,9 +40,9 @@ export function BrandLockup({
           size === "lg" ? "text-[40px] sm:text-[52px]" : "text-[30px]"
         }`}
       >
-        Earn Your
+        {tr("Earn Your")}
         <br />
-        <span className="text-gold">Skyline</span>
+        <span className="text-gold">{tr("Skyline")}</span>
       </span>
     </Heading>
   );

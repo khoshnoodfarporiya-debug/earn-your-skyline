@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { money } from "../game/format";
 import {
@@ -53,19 +54,19 @@ export function engineerAlerts(state: RunState): Alert[] {
         out.push({
           id: `eng:surfaced:${p.id}`,
           severity: "critical",
-          title: `${p.name} is failing in the field`,
-          detail: `${p.surfaced} outstanding at ${money(faultCost(w, p))} each. Recalling it costs ${money(recallCost(w, p))} and stops the bleeding.`,
+          title: tr("{name} is failing in the field", { name: p.name }),
+          detail: tr("{surfaced} outstanding at {v1} each. Recalling it costs {v2} and stops the bleeding.", { surfaced: p.surfaced, v1: money(faultCost(w, p)), v2: money(recallCost(w, p)) }),
           destination: "bench",
-          actionLabel: "See the bench",
+          actionLabel: tr("See the bench"),
         });
       } else if (chance > 0.25) {
         out.push({
           id: `eng:risk:${p.id}`,
           severity: "warning",
-          title: `${p.name} is likely to fail somewhere`,
-          detail: `${Math.round(chance * 100)}% that a fault surfaces this week, at ${money(faultCost(w, p))} each — priced by how well it has sold.`,
+          title: tr("{name} is likely to fail somewhere", { name: p.name }),
+          detail: tr("{v0}% that a fault surfaces this week, at {v1} each — priced by how well it has sold.", { v0: Math.round(chance * 100), v1: money(faultCost(w, p)) }),
           destination: "bench",
-          actionLabel: "See the bench",
+          actionLabel: tr("See the bench"),
         });
       }
       continue;
@@ -76,19 +77,19 @@ export function engineerAlerts(state: RunState): Alert[] {
       out.push({
         id: `eng:overtolerance:${p.id}`,
         severity: "warning",
-        title: `${p.name} would almost certainly be refused`,
-        detail: `Estimated ${est.low}–${est.high} faults against a tolerance of ${city.certTolerance}. Testing is what narrows it and takes them out.`,
+        title: tr("{name} would almost certainly be refused", { name: p.name }),
+        detail: tr("Estimated {low}–{high} faults against a tolerance of {certTolerance}. Testing is what narrows it and takes them out.", { low: est.low, high: est.high, certTolerance: city.certTolerance }),
         destination: "bench",
-        actionLabel: "See the estimate",
+        actionLabel: tr("See the estimate"),
       });
     } else if (confidenceOf(p) < 40 && p.design >= designNeededFor(p, kind)) {
       out.push({
         id: `eng:blind:${p.id}`,
         severity: "warning",
-        title: `You do not know what is in ${p.name}`,
-        detail: `The estimate is only ${confidenceOf(p)}% confident. Submitting on a guess this wide is how a certification fee is wasted.`,
+        title: tr("You do not know what is in {name}", { name: p.name }),
+        detail: tr("The estimate is only {v0}% confident. Submitting on a guess this wide is how a certification fee is wasted.", { v0: confidenceOf(p) }),
         destination: "bench",
-        actionLabel: "See the estimate",
+        actionLabel: tr("See the estimate"),
       });
     }
 
@@ -100,10 +101,10 @@ export function engineerAlerts(state: RunState): Alert[] {
         out.push({
           id: `eng:waiting:${p.id}`,
           severity: "info",
-          title: `${p.name} is with the certifier`,
-          detail: `${left} week${left === 1 ? "" : "s"} to go. Nothing you do to it now changes the answer.`,
+          title: tr("{name} is with the certifier", { name: p.name }),
+          detail: tr("{left} week{v1} to go. Nothing you do to it now changes the answer.", { left: left, v1: left === 1 ? "" : "s" }),
           destination: "bench",
-          actionLabel: "See the bench",
+          actionLabel: tr("See the bench"),
         });
       }
     }
@@ -114,11 +115,11 @@ export function engineerAlerts(state: RunState): Alert[] {
     out.push({
       id: "eng:empty",
       severity: "warning",
-      title: "Nothing on the bench",
+      title: tr("Nothing on the bench"),
       detail:
-        "No product being designed and none on sale. Nothing earns here until something is certified and shipped.",
+        tr("No product being designed and none on sale. Nothing earns here until something is certified and shipped."),
       destination: "newbuild",
-      actionLabel: "Start something",
+      actionLabel: tr("Start something"),
     });
   }
 
@@ -146,7 +147,7 @@ export function engineerStep(
           ? "The bench is empty. A product earns every week once it is certified, and nothing gets there without being started."
           : "Every product needs more craft than you have. A week at the bench is still the way to earn it.",
       destination: "newbuild",
-      actionLabel: "See what you could build",
+      actionLabel: tr("See what you could build"),
     };
   }
 
@@ -155,10 +156,10 @@ export function engineerStep(
   if (bleeding) {
     return {
       id: "eng:recall",
-      title: `Decide what to do about ${bleeding.name}`,
-      detail: `${bleeding.surfaced} fault${bleeding.surfaced === 1 ? "" : "s"} outstanding at ${money(faultCost(w, bleeding))} each. Pulling it yourself costs far less than letting it keep failing.`,
+      title: tr("Decide what to do about {name}", { name: bleeding.name }),
+      detail: tr("{surfaced} fault{v1} outstanding at {v2} each. Pulling it yourself costs far less than letting it keep failing.", { surfaced: bleeding.surfaced, v1: bleeding.surfaced === 1 ? "" : "s", v2: money(faultCost(w, bleeding)) }),
       destination: "bench",
-      actionLabel: "See the bench",
+      actionLabel: tr("See the bench"),
     };
   }
 
@@ -174,10 +175,10 @@ export function engineerStep(
     const est = estimateOf(risky);
     return {
       id: "eng:test",
-      title: `Test ${risky.name} before you submit it`,
-      detail: `Estimated ${est.low}–${est.high} faults against a tolerance of ${city.certTolerance}. Testing both removes them and tells you how many are left.`,
+      title: tr("Test {name} before you submit it", { name: risky.name }),
+      detail: tr("Estimated {low}–{high} faults against a tolerance of {certTolerance}. Testing both removes them and tells you how many are left.", { low: est.low, high: est.high, certTolerance: city.certTolerance }),
       destination: "bench",
-      actionLabel: "See the estimate",
+      actionLabel: tr("See the estimate"),
     };
   }
 
@@ -190,10 +191,10 @@ export function engineerStep(
     const kind = kindOf(designing);
     return {
       id: "eng:design",
-      title: `Put a week into ${designing.name}`,
-      detail: `${designing.design} of ${kind ? designNeededFor(designing, kind) : "?"} weeks drawn. Designing is also what puts the faults in, which is why the estimate widens as it goes.`,
+      title: tr("Put a week into {name}", { name: designing.name }),
+      detail: tr("{design} of {v1} weeks drawn. Designing is also what puts the faults in, which is why the estimate widens as it goes.", { design: designing.design, v1: kind ? designNeededFor(designing, kind) : "?" }),
       destination: "bench",
-      actionLabel: "See the bench",
+      actionLabel: tr("See the bench"),
     };
   }
 
@@ -202,10 +203,10 @@ export function engineerStep(
   if (selling && (alloc.sell ?? 0) === 0) {
     return {
       id: "eng:sell",
-      title: `Find more buyers for ${selling.name}`,
-      detail: `It has reached ${Math.round(selling.reach * 100)}% of the market, and it earns in proportion. A wider reach also prices every fault higher.`,
+      title: tr("Find more buyers for {name}", { name: selling.name }),
+      detail: tr("It has reached {v0}% of the market, and it earns in proportion. A wider reach also prices every fault higher.", { v0: Math.round(selling.reach * 100) }),
       destination: "bench",
-      actionLabel: "See the bench",
+      actionLabel: tr("See the bench"),
     };
   }
 
@@ -217,11 +218,11 @@ export function engineerStep(
   ) {
     return {
       id: "eng:next",
-      title: "Start the next one while this one earns",
+      title: tr("Start the next one while this one earns"),
       detail:
-        "A certified product pays every week without being touched, which is what funds the weeks the next one needs.",
+        tr("A certified product pays every week without being touched, which is what funds the weeks the next one needs."),
       destination: "newbuild",
-      actionLabel: "See what you could build",
+      actionLabel: tr("See what you could build"),
     };
   }
 

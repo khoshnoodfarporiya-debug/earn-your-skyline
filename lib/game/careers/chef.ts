@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { CareerDef, LedgerLine, RunState } from "../types";
 import type { SetbackKind } from "../setbacks";
 import { money } from "../format";
@@ -487,7 +488,7 @@ export const chef: CareerDef = {
     {
       id: "burnout",
       label: "Burnout",
-      hint: "Kitchens run hot. At 100 you stop, and the room stops with you.",
+      hint: "Above 78 you lose a time block. At 100, a collapse forces a setback. Rest brings burnout down.",
       format: "int",
       min: 0,
       max: 100,
@@ -1873,7 +1874,7 @@ export const chef: CareerDef = {
     return;
   },
 
-  resolveWeek: (s, rng) => {
+  resolveWeek: (s, rng, actionCash = 0) => {
     const k = kitchen(s);
     const out: LedgerLine[] = [];
     const prep = s.r._prep ?? 0;
@@ -1911,10 +1912,9 @@ export const chef: CareerDef = {
     }
     if (spoiled.covers > 0) {
       out.push({
-        label: `Spoiled produce — ${spoiled.covers} covers' worth`,
-        amount: -spoiled.cost,
-        kind: "expense",
-        note: "Bought, never served.",
+        label: tr("Spoiled produce — {covers} covers' worth", { covers: spoiled.covers }),
+        kind: "info",
+        note: tr("{cost} of stock wasted. Paid for when ordered.", { cost: money(spoiled.cost) }),
       });
       /* Waste is not only money. A kitchen throwing food away is a kitchen
          that ordered badly, and it shows up on the plate soon enough. */
@@ -1947,9 +1947,9 @@ export const chef: CareerDef = {
        * cost them without moving the money.
        */
       out.push({
-        label: `Thrown out — ${binned.names.slice(0, 3).join(", ")}`,
+        label: tr("Thrown out — {v0}", { v0: binned.names.slice(0, 3).join(", ") }),
         kind: "info",
-        note: `${money(binned.cost)} of stock past its life. It could not be served and it was not.`,
+        note: tr("{v0} of stock past its life. It could not be served and it was not.", { v0: money(binned.cost) }),
       });
       applyStanding(
         s,
@@ -2047,18 +2047,18 @@ export const chef: CareerDef = {
           ...(starsOf(k) > 0
             ? [
                 {
-                  label: `${starsOf(k)} star${starsOf(k) === 1 ? "" : "s"}`,
+                  label: tr("{v0} star{v1}", { v0: starsOf(k), v1: starsOf(k) === 1 ? "" : "s" }),
                   effect: "up" as const,
-                  note: "People plan journeys around starred restaurants, and they expect to be able to tell why.",
+                  note: tr("People plan journeys around starred restaurants, and they expect to be able to tell why."),
                 },
               ]
             : []),
           ...(cellarDraw(k) > 1.01
             ? [
                 {
-                  label: "The wine list",
+                  label: tr("The wine list"),
                   effect: "up" as const,
-                  note: "A list worth reading is a reason to choose this room over the one next door.",
+                  note: tr("A list worth reading is a reason to choose this room over the one next door."),
                 },
               ]
             : []),
@@ -2366,10 +2366,10 @@ export const chef: CareerDef = {
 
     if (served > 0) {
       out.push({
-        label: `${served} covers served`,
+        label: tr("{served} covers served", { served: served }),
         amount: revenue,
         kind: "income",
-        note: `Plate quality ${Math.round(quality)} · freshness ${Math.round(freshness * 100)}%`,
+        note: tr("Plate quality {v0} · freshness {v1}%", { v0: Math.round(quality), v1: Math.round(freshness * 100) }),
       });
       applyStanding(
         s,
@@ -2381,9 +2381,9 @@ export const chef: CareerDef = {
       );
     } else if (lines.length > 0) {
       out.push({
-        label: "Opened with nothing to cook",
+        label: tr("Opened with nothing to cook"),
         kind: "info",
-        note: "The larder was empty.",
+        note: tr("The larder was empty."),
       });
       applyStanding(
         s,
@@ -2433,7 +2433,7 @@ export const chef: CareerDef = {
     if (poured.bottles > 0) {
       revenue += poured.revenue;
       out.push({
-        label: `${poured.bottles} bottles opened`,
+        label: tr("{bottles} bottles opened", { bottles: poured.bottles }),
         amount: poured.revenue,
         kind: "income",
         note: poured.best
@@ -2495,10 +2495,10 @@ export const chef: CareerDef = {
     if (venture.royalties > 0) {
       s.r.cash += venture.royalties;
       out.push({
-        label: "Royalties",
+        label: tr("Royalties"),
         amount: venture.royalties,
         kind: "income",
-        note: "Money that arrives whether or not you opened the doors.",
+        note: tr("Money that arrives whether or not you opened the doors."),
       });
     }
     if (venture.finished) {
@@ -2509,7 +2509,7 @@ export const chef: CareerDef = {
         label: v.label,
         amount: fee,
         kind: "income",
-        note: "Finished, and paid.",
+        note: tr("Finished, and paid."),
       });
       const phone = ensureChefPhone(k);
       phone.social.followers += v.followers;
@@ -2579,7 +2579,7 @@ export const chef: CareerDef = {
               : published.stars > held
                 ? `${published.stars} star${published.stars === 1 ? "" : "s"}`
                 : "A star withdrawn",
-          body: `${published.record.note} Their weakest note was ${published.record.weakest.toLowerCase()}.`,
+          body: tr("{note} Their weakest note was {v1}.", { note: published.record.note, v1: published.record.weakest.toLowerCase() }),
           tone:
             published.stars > held
               ? ("good" as const)
@@ -2594,24 +2594,24 @@ export const chef: CareerDef = {
 
     /* 4. What it costs to keep the doors on the hinges. */
     const r = rent(k);
-    out.push({ label: `Rent — ${room.label}`, amount: -r, kind: "expense" });
+    out.push({ label: tr("Rent — {label}", { label: tr(room.label) }), amount: -r, kind: "expense" });
     const w = wages(k);
-    if (w > 0) out.push({ label: "Wages", amount: -w, kind: "expense" });
+    if (w > 0) out.push({ label: tr("Wages"), amount: -w, kind: "expense" });
     const kitCost = kitUpkeep(k);
     if (kitCost > 0) {
       out.push({
-        label: "Kitchen upkeep",
+        label: tr("Kitchen upkeep"),
         amount: -kitCost,
         kind: "expense",
-        note: "Power, servicing and the cold running whether you cook or not.",
+        note: tr("Power, servicing and the cold running whether you cook or not."),
       });
     }
 
+    const interest = loanInterest(s.r.debt);
     if (s.r.debt > 0) {
-      const interest = loanInterest(s.r.debt);
       s.r.debt += interest;
       out.push({
-        label: "Fit-out loan interest",
+        label: tr("Fit-out loan interest"),
         amount: -interest,
         kind: "expense",
       });
@@ -2636,9 +2636,9 @@ export const chef: CareerDef = {
        * share on the Money screen is computed from.
        */
       out.push({
-        label: "Ingredients on the plate",
+        label: tr("Ingredients on the plate"),
         kind: "info",
-        note: `${money(Math.round(ingredientCost))} of stock cooked and sold. Paid for when it was ordered.`,
+        note: tr("{v0} of stock cooked and sold. Paid for when it was ordered.", { v0: money(Math.round(ingredientCost)) }),
       });
     }
 
@@ -2649,7 +2649,7 @@ export const chef: CareerDef = {
      * added to cash where it was calculated — the same rule the crates,
      * rent, wages and upkeep have always followed.
      */
-    s.r.cash += revenue - r - w - kitCost - spoiled.cost;
+    s.r.cash += revenue - r - w - kitCost;
     s.r._lastRevenue = revenue;
 
     /*
@@ -2667,9 +2667,9 @@ export const chef: CareerDef = {
       for (const x of k.staff) x.morale = Math.max(0, moraleOf(x) - 8);
       const role = ROLE_BY_ID.get(gone.role)?.label.toLowerCase() ?? gone.role;
       out.push({
-        label: `${gone.name} left — wages unpaid`,
+        label: tr("{name} left — wages unpaid", { name: gone.name }),
         kind: "info",
-        note: `The account is past what the bank and the suppliers will carry. The ${role} has gone, and the rest of the brigade noticed.`,
+        note: tr("The account is past what the bank and the suppliers will carry. The {role} has gone, and the rest of the brigade noticed.", { role: role }),
       });
       pushLog(
         s,
@@ -2679,6 +2679,16 @@ export const chef: CareerDef = {
     }
     /* Kept for the Money screen, which reports the week rather than recomputing
        it: what food cost, what was thrown away, and what the pantry is worth. */
+    const foodUsed = ingredientCost + poured.cost + lines.reduce((sum, line) => sum + line.foodCost, 0);
+    const foodCost = Math.round(foodUsed + spoiled.cost + binned.cost);
+    const operatingProfit = Math.round(revenue - r - w - kitCost - interest - foodCost - actionCash);
+    k.opening = {
+      serviceWeeks: (k.opening?.serviceWeeks ?? 0) + (served > 0 ? 1 : 0),
+      profitableWeeks: (k.opening?.profitableWeeks ?? 0) + (operatingProfit > 0 ? 1 : 0),
+      lastProfit: operatingProfit,
+      lastFoodCost: foodCost,
+      hired: !!k.opening?.hired || k.staff.length > 0,
+    };
     s.r._ingredientSpend = Math.round(ingredientCost);
     s.r._wasteCost = Math.round(spoiled.cost + binned.cost);
     s.r._burnoutPeak = Math.max(s.r._burnoutPeak ?? 0, s.r.burnout);
@@ -2912,6 +2922,15 @@ export const chef: CareerDef = {
     if (typeof k !== "object" || k === null) return false;
     const st = k as KitchenState;
     if (!PREMISES_BY_ID.has(st.premises)) return false;
+    if (st.opening !== undefined) {
+      const o = st.opening;
+      if (!o || typeof o !== "object" ||
+        !Number.isSafeInteger(o.serviceWeeks) || o.serviceWeeks < 0 ||
+        !Number.isSafeInteger(o.profitableWeeks) || o.profitableWeeks < 0 ||
+        typeof o.lastProfit !== "number" || !Number.isFinite(o.lastProfit) ||
+        typeof o.lastFoodCost !== "number" || !Number.isFinite(o.lastFoodCost) || o.lastFoodCost < 0 ||
+        typeof o.hired !== "boolean") return false;
+    }
     if (!Array.isArray(st.larder) || !Array.isArray(st.staff)) return false;
     if (st.larder.some((l) => !PRODUCE_BY_ID.has(l.produce))) return false;
     /* Optional, like the fleet: undefined is a valid older save. */
@@ -3308,13 +3327,11 @@ export const chef: CareerDef = {
     const k = kitchen(s);
     const stars = starsOf(k);
     return {
-      label: "The business",
+      label: tr("The business"),
       value: money(kitchenWorth(s)),
       /* What you are worth, and what you *are* — the two numbers a chef in
          this trade is actually measured by, in that order. */
-      sub: `${money(s.r.cash)} cash · ${chefRank(k, s.r.reputation).label}${
-        stars > 0 ? ` · ${stars} star${stars === 1 ? "" : "s"}` : ""
-      }`,
+      sub: tr("{v0} cash · {label}{v2}", { v0: money(s.r.cash), label: tr(chefRank(k, s.r.reputation).label), v2: stars > 0 ? ` · ${stars} star${stars === 1 ? "" : "s"}` : "" }),
     };
   },
 
@@ -3388,13 +3405,13 @@ export const chef: CareerDef = {
 
     return [
       {
-        label: "Covers expected",
+        label: tr("Covers expected"),
         value: chosen.length === 0 ? "Not opening" : `${low}–${high}`,
         tone: chosen.length > 0 ? "good" : "neutral",
         note: worst ? worst.binding : "You have not opened a service.",
       },
       {
-        label: "Already booked",
+        label: tr("Already booked"),
         value: booked > 0 ? `${booked} covers` : "Nothing in the book",
         tone: booked > 0 ? "good" : "neutral",
         note:
@@ -3403,8 +3420,8 @@ export const chef: CareerDef = {
             : `${policyOf(k).label} — every cover depends on who walks in.`,
       },
       {
-        label: "Food in the larder",
-        value: `${food} covers`,
+        label: tr("Food in the larder"),
+        value: tr("{food} covers", { food: food }),
         tone: food < low ? "bad" : "neutral",
         note:
           food < low
@@ -3421,7 +3438,7 @@ export const chef: CareerDef = {
        * covers fall through to the plain staple at a worse plate.
        */
       {
-        label: "On the menu",
+        label: tr("On the menu"),
         value:
           menu.dishes === 0
             ? "Nothing — staple only"
@@ -3457,7 +3474,7 @@ export const chef: CareerDef = {
           ]
         : []),
       {
-        label: "Weekly outgoings",
+        label: tr("Weekly outgoings"),
         value: money(weeklyOutgoings(k)),
         tone: "neutral",
         note:
@@ -3471,7 +3488,7 @@ export const chef: CareerDef = {
   objective: (s) => {
     const goal = goalFor(s);
     return {
-      text: `Clear the fit-out loan and build a business worth ${money(goal)} in ${cityOf(kitchen(s)).name}. Order badly for long enough and neither happens.`,
+      text: tr("Clear the fit-out loan and build a business worth {v0} in {name}. Order badly for long enough and neither happens.", { v0: money(goal), name: cityOf(kitchen(s)).name }),
       progress: Math.max(0, Math.min(1, kitchenWorth(s) / goal)),
     };
   },

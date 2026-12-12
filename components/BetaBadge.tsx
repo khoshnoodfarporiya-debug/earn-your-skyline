@@ -1,5 +1,6 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { useEffect, useRef, useState } from "react";
 import { APP_VERSION, CHANGELOG } from "@/lib/version";
 
@@ -44,11 +45,11 @@ export function BetaBadge({
         aria-haspopup="dialog"
         className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-form border border-gold/40 bg-gold-tint px-2 text-[11px] text-gold transition hover:border-gold ${className}`}
       >
-        <span className="sign font-semibold">Beta</span>
+        <span className="sign font-semibold">{tr("Beta")}</span>
         <span className={`num text-gold/80 ${compact ? "hidden sm:inline" : ""}`}>
           v{APP_VERSION}
         </span>
-        <span className="sr-only">— what&apos;s new</span>
+        <span className="sr-only">{tr("— what's new")}</span>
       </button>
 
       <dialog
@@ -65,7 +66,7 @@ export function BetaBadge({
           <>
             <div className="form-head flex items-baseline justify-between px-5 py-3">
               <h2 id="whats-new-title" className="t-card">
-                What&apos;s new
+                {tr("What's new")}
               </h2>
               <span className="num text-[12px] text-ink-faint">
                 v{APP_VERSION}
@@ -73,8 +74,7 @@ export function BetaBadge({
             </div>
             <div className="scroll-thin max-h-[65vh] overflow-y-auto px-5 py-4">
               <p className="text-[13px] leading-relaxed text-ink-soft">
-                Earn Your Skyline is in beta. Things will change between
-                updates, and your saves are kept on this device.
+                {tr("Earn Your Skyline is in beta. Things will change between updates, and your saves are kept on this device.")}
               </p>
               {CHANGELOG.map((entry) => (
                 <section key={entry.version} className="mt-4">
@@ -95,7 +95,7 @@ export function BetaBadge({
                 onClick={() => dialog.current?.close()}
                 className="btn btn-secondary w-full"
               >
-                Close
+                {tr("Close")}
               </button>
             </div>
           </>

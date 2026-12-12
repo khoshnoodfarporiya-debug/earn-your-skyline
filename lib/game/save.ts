@@ -8,6 +8,7 @@ import {
 } from "./people";
 import { TIMELINE_KINDS } from "./timeline";
 import { REPUTATIONS } from "./reputation";
+import { validLife } from "./life";
 import { MAX_RIVAL_HISTORY, RIVAL_STANCES, RIVAL_STRATEGIES } from "./rivals";
 import { FUNDING_KINDS, MAX_EQUITY } from "./finance";
 import { MAX_WORLD_NEWS } from "./news";
@@ -480,6 +481,8 @@ export function validateRun(s: Record<string, unknown>): boolean {
   // The career validates its own state. A career without a hook is trusted,
   // which is the honest default for one whose shape is not yet settled.
   if (career.validateData && !career.validateData(s.data)) return false;
+  /* Your name and your people: optional, checked when present. */
+  if (!validLife(s.life)) return false;
 
   /* ------------------------------------------------- the v9 subsystems
    *

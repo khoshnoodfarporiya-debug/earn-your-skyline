@@ -34,22 +34,22 @@ export default {
       colors: {
         /* ---------------------------------------------------- the ladder */
         /** Behind everything. The page itself. */
-        void: "#08111F",
+        void: "rgb(var(--c-void) / <alpha-value>)",
         /** Recessed: wells, insets, the ground a card sits on. */
-        paper: "#0D192A",
+        paper: "rgb(var(--c-paper) / <alpha-value>)",
         /** A card. The default surface for content. */
-        card: "#122137",
+        card: "rgb(var(--c-card) / <alpha-value>)",
         /** A card on a card, or a row that needs to come forward. */
-        "card-high": "#182A43",
+        "card-high": "rgb(var(--c-card-high) / <alpha-value>)",
         /** The only border most things need. */
-        rule: "#263A55",
+        rule: "rgb(var(--c-rule) / <alpha-value>)",
         /** A divider inside a surface, where a full border would be too much. */
-        "rule-soft": "#1B2A40",
+        "rule-soft": "rgb(var(--c-rule-soft) / <alpha-value>)",
 
         /* ------------------------------------------------------ the text */
-        ink: "#F4F7FB",
-        "ink-soft": "#A7B4C8",
-        "ink-faint": "#71829B",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
+        "ink-soft": "rgb(var(--c-ink-soft) / <alpha-value>)",
+        "ink-faint": "rgb(var(--c-ink-faint) / <alpha-value>)",
 
         /* ---------------------------------------------------- the accents */
         /**
@@ -65,11 +65,13 @@ export default {
         "clinical-hover": "rgb(var(--accent-hover) / <alpha-value>)",
         "clinical-tint": "rgb(var(--accent-tint) / <alpha-value>)",
         /** Dark ink for use ON any career accent or gold (7:1 or better on all). */
-        "on-accent": "#14110C",
+        "on-accent": "rgb(var(--c-on-accent) / <alpha-value>)",
+        /** Text on a filled alarm badge. */
+        "on-alarm": "rgb(var(--c-on-alarm) / <alpha-value>)",
 
         /** Progression, wealth, achievement, opportunity. */
-        gold: "#F4B860",
-        "gold-tint": "#2E2415",
+        gold: "rgb(var(--c-gold) / <alpha-value>)",
+        "gold-tint": "rgb(var(--c-gold-tint) / <alpha-value>)",
 
         /**
          * The Chef's own accent: muted copper, taken from the warm end of that
@@ -81,21 +83,21 @@ export default {
          * room you are in — and never as a second action colour, so `clinical`
          * still means the same thing in every career.
          */
-        chef: "#D08A4A",
-        "chef-tint": "#2A1B10",
+        chef: "rgb(var(--c-chef) / <alpha-value>)",
+        "chef-tint": "rgb(var(--c-chef-tint) / <alpha-value>)",
 
         /** It went well. */
-        good: "#43C78B",
-        "good-tint": "#102C22",
+        good: "rgb(var(--c-good) / <alpha-value>)",
+        "good-tint": "rgb(var(--c-good-tint) / <alpha-value>)",
         /** It has not gone wrong yet, but it will. */
-        caution: "#F59E55",
-        "caution-tint": "#2E2216",
+        caution: "rgb(var(--c-caution) / <alpha-value>)",
+        "caution-tint": "rgb(var(--c-caution-tint) / <alpha-value>)",
         /** It has gone wrong. Debt, danger, outbreak, destruction. */
-        alarm: "#EF6461",
-        "alarm-tint": "#2E1719",
+        alarm: "rgb(var(--c-alarm) / <alpha-value>)",
+        "alarm-tint": "rgb(var(--c-alarm-tint) / <alpha-value>)",
         /** Neutral information, with no judgement attached. */
-        info: "#62A8F5",
-        "info-tint": "#12263D",
+        info: "rgb(var(--c-info) / <alpha-value>)",
+        "info-tint": "rgb(var(--c-info-tint) / <alpha-value>)",
       },
       borderRadius: {
         /* One family of radii. Panels, buttons and fields all agree. */
@@ -109,7 +111,7 @@ export default {
         raised: "0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 28px rgba(0,0,0,0.42)",
         lift: "0 1px 0 rgba(255,255,255,0.05) inset, 0 24px 60px rgba(0,0,0,0.62)",
         /* A focus/selected ring, not a permanent glow. */
-        ring: "0 0 0 2px rgba(45,212,191,0.55)",
+        ring: "0 0 0 2px rgb(var(--accent) / 0.55)",
       },
       spacing: {
         /* The rhythm between major sections. */

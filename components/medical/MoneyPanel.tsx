@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { netWorth } from "@/lib/game/careers/doctor";
 import {
@@ -58,7 +59,7 @@ export function MoneyPanel({
           player deciding whether to borrow needs the burn rate first. */}
       <FinanceWaterfall state={state} onNavigate={onNavigate} />
 
-      <Panel title="Where you stand" flush>
+      <Panel title={tr("Where you stand")} flush>
         <StatRow
           stats={[
             {
@@ -89,7 +90,7 @@ export function MoneyPanel({
       </Panel>
 
       {held.length > 0 && (
-        <Panel title="What you took" flush>
+        <Panel title={tr("What you took")} flush>
           <ul className="divide-y divide-rule-soft">
             {held.map((o) => (
               <li key={o.id} className="px-4 py-3.5">
@@ -97,7 +98,7 @@ export function MoneyPanel({
                   <h4 className="t-card text-ink">
                     {KIND_WORD[o.kind]}
                     <span className="num ml-2 text-[12px] font-normal text-ink-faint">
-                      week {o.week}
+                      {tr("week")} {o.week}
                     </span>
                   </h4>
                   <span className="num text-[13px] text-ink">
@@ -108,22 +109,22 @@ export function MoneyPanel({
                 <ul className="mt-2 flex flex-wrap gap-1.5">
                   {o.outstanding > 0 && (
                     <li className="num rounded-sm bg-caution-tint px-1.5 py-0.5 text-[12px] text-caution">
-                      {money(o.outstanding)} outstanding
+                      {money(o.outstanding)} {tr("outstanding")}
                     </li>
                   )}
                   {o.equity > 0 && (
                     <li className="num rounded-sm bg-alarm-tint px-1.5 py-0.5 text-[12px] text-alarm">
-                      {o.equity}% of the practice
+                      {o.equity}{tr("% of the practice")}
                     </li>
                   )}
                   {o.rate > 0 && (
                     <li className="num rounded-sm bg-paper px-1.5 py-0.5 text-[12px] text-ink-soft">
-                      {(o.rate * 5200).toFixed(1)}% a year
+                      {(o.rate * 5200).toFixed(1)}{tr("% a year")}
                     </li>
                   )}
                   {o.missed > 0 && (
                     <li className="num rounded-sm bg-alarm-tint px-1.5 py-0.5 text-[12px] text-alarm">
-                      {o.missed} missed payment{o.missed === 1 ? "" : "s"}
+                      {o.missed} {tr("missed payment")}{o.missed === 1 ? "" : "s"}
                     </li>
                   )}
                 </ul>
@@ -131,7 +132,7 @@ export function MoneyPanel({
                 {o.condition && (
                   <p className="mt-2 text-[12.5px] leading-snug text-ink-soft">
                     {o.condition}
-                    {o.dueWeek !== undefined && ` Due by week ${o.dueWeek}.`}
+                    {o.dueWeek !== undefined && tr(" Due by week {dueWeek}.", { dueWeek: o.dueWeek })}
                   </p>
                 )}
 
@@ -146,7 +147,7 @@ export function MoneyPanel({
                       }
                       disabled={state.r.cash < 1000}
                     >
-                      Repay{" "}
+                      {tr("Repay")}{" "}
                       {money(
                         Math.min(o.outstanding, Math.max(0, state.r.cash)),
                       )}
@@ -160,15 +161,15 @@ export function MoneyPanel({
       )}
 
       <Panel
-        title="Raising money"
-        note="Every one of these costs something. The question is which cost you can carry."
+        title={tr("Raising money")}
+        note={tr("Every one of these costs something. The question is which cost you can carry.")}
         flush
       >
         <div className="divide-y divide-rule-soft">
           {offers.map((o) => (
             <ItemCard
               key={o.kind}
-              title={o.label}
+              title={trx(o.label)}
               blurb={o.blurb}
               price={o.blocked ? undefined : o.amount}
               cash={state.r.cash}
@@ -198,7 +199,7 @@ export function MoneyPanel({
                 onClick={() => dispatch("raiseFunds", o.kind)}
                 disabled={!!o.blocked || o.amount <= 0}
               >
-                Take it
+                {tr("Take it")}
               </ActionButton>
             </ItemCard>
           ))}

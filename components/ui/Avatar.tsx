@@ -82,7 +82,7 @@ export function Avatar({
 
   const organisation = handle ? isOrganisation(handle) : false;
   const portrait =
-    (handle ? portraitForSocialHandle(handle) : null) ??
+    (handle ? portraitForSocialHandle(handle, name) : null) ??
     (personId && !organisation ? portraitForPerson(personId) : null);
 
   const shape: AvatarShape = organisation ? "rounded" : "circle";

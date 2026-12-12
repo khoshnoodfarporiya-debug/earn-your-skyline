@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { EmptyState } from "../ui/EmptyState";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
@@ -34,8 +35,8 @@ export function StaffPanel({
     <div className="stack">
       {/* ----------------------------------------------------------- hire */}
       <Panel
-        title="Recruit"
-        note="Recruits arrive stronger when your reputation, qualifications and standing are higher."
+        title={tr("Recruit")}
+        note={tr("Recruits arrive stronger when your reputation, qualifications and standing are higher.")}
         flush
       >
         <div className="divide-y divide-rule-soft">
@@ -51,7 +52,7 @@ export function StaffPanel({
             return (
               <ItemCard
                 key={role.id}
-                title={role.label}
+                title={trx(role.label)}
                 suffix={
                   onPayroll > 0 ? (
                     <span className="num text-[12px] text-clinical">
@@ -93,7 +94,7 @@ export function StaffPanel({
               >
                 {role.specialised && (
                   <label className="flex items-center gap-2">
-                    <span className="sr-only">Specialty for {role.label}</span>
+                    <span className="sr-only">{tr("Specialty for")} {trx(role.label)}</span>
                     <select
                       value={chosen}
                       onChange={(e) =>
@@ -106,7 +107,7 @@ export function StaffPanel({
                     >
                       {m.departments.map((d) => (
                         <option key={d} value={d}>
-                          {SPECIALTY_BY_ID.get(d)?.label}
+                          {trx(SPECIALTY_BY_ID.get(d)?.label)}
                         </option>
                       ))}
                     </select>
@@ -116,7 +117,7 @@ export function StaffPanel({
                   onClick={() => dispatch("hire", arg)}
                   disabled={!affordable}
                 >
-                  Hire
+                  {tr("Hire")}
                 </ActionButton>
               </ItemCard>
             );
@@ -126,7 +127,7 @@ export function StaffPanel({
 
       {/* --------------------------------------------------------- roster */}
       <Panel
-        title="Your team"
+        title={tr("Your team")}
         aside={`${m.staff.length} people · ${money(payrollTotal)}/wk`}
         flush
       >
@@ -152,24 +153,24 @@ export function StaffPanel({
                 <div className="min-w-0 flex-1">
                   <p className="t-card text-ink">{s.name}</p>
                   <p className="num text-[12px] text-ink-soft">
-                    {STAFF_ROLES.find((r) => r.id === s.role)?.label}
+                    {trx(STAFF_ROLES.find((r) => r.id === s.role)?.label)}
                     {s.specialty &&
                       ` · ${SPECIALTY_BY_ID.get(s.specialty)?.label}`}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="num text-[13px] text-ink">skill {s.skill}</p>
+                  <p className="num text-[13px] text-ink">{tr("skill")} {s.skill}</p>
                   <p className="num text-[12px] text-ink-faint">
-                    {money(s.salary)}/wk
+                    {money(s.salary)}{tr("/wk")}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => dispatch("fire", s.id)}
-                  title={`Let go — costs ${money(s.salary * 2)} severance`}
+                  title={tr("Let go — costs {v0} severance", { v0: money(s.salary * 2) })}
                   className="btn btn-quiet btn-danger"
                 >
-                  Let go
+                  {tr("Let go")}
                 </button>
               </li>
             ))}

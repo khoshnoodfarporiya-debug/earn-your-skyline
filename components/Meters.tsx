@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import { formatResource } from "@/lib/game/format";
 
@@ -29,7 +30,7 @@ export function Meters({
     <div className={bare ? "" : "form"}>
       {!bare && (
         <h3 className="form-head sign px-5 py-2.5 text-[11.5px] text-ink-soft">
-          Observations
+          {tr("Observations")}
         </h3>
       )}
 
@@ -42,7 +43,7 @@ export function Meters({
           return (
             <div key={def.id} className="px-5 py-3.5">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-[14px] text-ink">{def.label}</span>
+                <span className="text-[14px] text-ink">{trx(def.label)}</span>
                 <span className={`num text-[15px] font-medium ${t.text}`}>
                   {formatResource(def, value)}
                 </span>
@@ -59,11 +60,11 @@ export function Meters({
                 aria-valuenow={Math.round(value)}
                 aria-valuemin={def.min ?? 0}
                 aria-valuemax={max}
-                aria-label={def.label}
+                aria-label={trx(def.label)}
               />
 
               <p className="mt-1.5 text-[12px] leading-snug text-ink-faint">
-                {def.hint}
+                {trx(def.hint)}
               </p>
             </div>
           );
@@ -73,7 +74,7 @@ export function Meters({
       <div className="grid grid-cols-2 gap-px border-t border-rule bg-rule-soft">
         {stats.map((def) => (
           <div key={def.id} className="bg-card px-5 py-3">
-            <p className="sign text-[11.5px] text-ink-faint">{def.label}</p>
+            <p className="sign text-[11.5px] text-ink-faint">{trx(def.label)}</p>
             <p className="num mt-0.5 text-base">
               {formatResource(def, state.r[def.id] ?? 0)}
             </p>

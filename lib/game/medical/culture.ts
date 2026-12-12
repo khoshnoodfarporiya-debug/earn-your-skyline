@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { Rng } from "../types";
 import type { MedicalState, StaffMember, StaffTrait } from "./types";
 import { ROLE_BY_ID } from "./data";
@@ -118,9 +119,9 @@ export function cultureScore(m: MedicalState, week: number): Culture {
       word: "No team yet",
       drivers: [
         {
-          label: "Nobody employed",
+          label: tr("Nobody employed"),
           effect: 0,
-          detail: "Culture starts existing when someone else does.",
+          detail: tr("Culture starts existing when someone else does."),
         },
       ],
     };
@@ -150,7 +151,7 @@ export function cultureScore(m: MedicalState, week: number): Culture {
   drivers.push({
     label: load > 70 ? "The rota is punishing" : "Workload is manageable",
     effect: loadEffect,
-    detail: `Average load ${Math.round(load)} of 100.`,
+    detail: tr("Average load {v0} of 100.", { v0: Math.round(load) }),
   });
 
   // --- morale ------------------------------------------------------------
@@ -160,7 +161,7 @@ export function cultureScore(m: MedicalState, week: number): Culture {
   drivers.push({
     label: morale >= 60 ? "People are in good spirits" : "Morale is low",
     effect: moraleEffect,
-    detail: `Average morale ${Math.round(morale)}.`,
+    detail: tr("Average morale {v0}.", { v0: Math.round(morale) }),
   });
 
   // --- stability ---------------------------------------------------------
@@ -171,9 +172,9 @@ export function cultureScore(m: MedicalState, week: number): Culture {
   score += tenureEffect;
   if (tenureEffect >= 3) {
     drivers.push({
-      label: "People stay",
+      label: tr("People stay"),
       effect: tenureEffect,
-      detail: `Average ${Math.round(tenure)} weeks on the team.`,
+      detail: tr("Average {v0} weeks on the team.", { v0: Math.round(tenure) }),
     });
   }
 
@@ -183,9 +184,9 @@ export function cultureScore(m: MedicalState, week: number): Culture {
     const effect = -Math.min(12, warned * 3);
     score += effect;
     drivers.push({
-      label: "Discipline is visible",
+      label: tr("Discipline is visible"),
       effect,
-      detail: `${warned} formal warning${warned === 1 ? "" : "s"} on the books.`,
+      detail: tr("{warned} formal warning{v1} on the books.", { warned: warned, v1: warned === 1 ? "" : "s" }),
     });
   }
 
@@ -198,7 +199,7 @@ export function cultureScore(m: MedicalState, week: number): Culture {
     drivers.push({
       label: mentors >= abrasive ? "People teach each other" : "There is friction",
       effect,
-      detail: `${mentors} mentor${mentors === 1 ? "" : "s"}, ${abrasive} difficult colleague${abrasive === 1 ? "" : "s"}.`,
+      detail: tr("{mentors} mentor{v1}, {abrasive} difficult colleague{v3}.", { mentors: mentors, v1: mentors === 1 ? "" : "s", abrasive: abrasive, v3: abrasive === 1 ? "" : "s" }),
     });
   }
 

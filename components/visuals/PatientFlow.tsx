@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import { useMemo, useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import { med } from "@/lib/game/careers/doctor";
@@ -56,11 +57,9 @@ export function PatientFlow({
   if (!flow.hasData) {
     return (
       <section className="form px-5 py-5">
-        <h3 className="t-card text-ink">Where your patients go</h3>
+        <h3 className="t-card text-ink">{tr("Where your patients go")}</h3>
         <p className="mt-1 text-[13px] text-ink-soft">
-          Nothing has resolved yet. Commit a week and every patient who arrives
-          is accounted for here — treated, referred, or turned away with the
-          reason.
+          {tr("Nothing has resolved yet. Commit a week and every patient who arrives is accounted for here — treated, referred, or turned away with the reason.")}
         </p>
       </section>
     );
@@ -72,10 +71,10 @@ export function PatientFlow({
     <section className="form" aria-labelledby="flow-title">
       <div className="form-head flex flex-wrap items-baseline justify-between gap-2 px-5 py-2.5">
         <h3 id="flow-title" className="sign text-[11.5px] text-ink-soft">
-          Where your patients went
+          {tr("Where your patients went")}
         </h3>
         <span className="num text-[12px] text-ink-soft">
-          {flow.treated} of {flow.arrived} treated
+          {flow.treated} {tr("of")} {flow.arrived} {tr("treated")}
         </span>
       </div>
 
@@ -83,14 +82,13 @@ export function PatientFlow({
           It is the fallback for anyone who cannot use the bars, and the
           summary everyone else reads before studying them. */}
       <p className="border-b border-rule-soft px-5 py-3 text-[13px] leading-relaxed text-ink-soft">
-        {flow.arrived} patients presented last week.{" "}
+        {flow.arrived} {tr("patients presented last week.")}{" "}
         {flow.treated > 0 && (
           <>
-            You treated <span className="text-ink">{flow.treated}</span>
+            {tr("You treated")} <span className="text-ink">{flow.treated}</span>
             {flow.failed > 0 ? (
               <>
-                , of which <span className="text-alarm">{flow.failed}</span> went
-                badly
+                {tr(", of which")} <span className="text-alarm">{flow.failed}</span> {tr("went badly")}
               </>
             ) : null}
             .{" "}
@@ -98,11 +96,10 @@ export function PatientFlow({
         )}
         {flow.turnedAway > 0 ? (
           <>
-            <span className="text-caution">{flow.turnedAway}</span> did not get
-            treated. Every one of them is accounted for below.
+            <span className="text-caution">{flow.turnedAway}</span> {tr("did not get treated. Every one of them is accounted for below.")}
           </>
         ) : (
-          <>Nobody was turned away.</>
+          <>{tr("Nobody was turned away.")}</>
         )}
       </p>
 
@@ -149,7 +146,7 @@ export function PatientFlow({
                             −{d.count}
                           </span>
                           <span className="min-w-0 flex-1 text-[12.5px] text-ink-soft">
-                            {d.label}
+                            {trx(d.label)}
                           </span>
                           <span aria-hidden className="text-[13px] text-ink-faint">
                             {isOpen ? "−" : "+"}
@@ -180,7 +177,7 @@ export function PatientFlow({
                                         />
                                       </span>
                                       <span className="flex-1 text-ink-soft">
-                                        {dept.label}
+                                        {trx(dept.label)}
                                       </span>
                                       <span className="num text-ink">
                                         {dept.count}
@@ -198,7 +195,7 @@ export function PatientFlow({
                               onClick={() => onNavigate(d.destination)}
                               className="btn btn-primary mt-2"
                             >
-                              Go there
+                              {tr("Go there")}
                             </button>
                           </div>
                         )}
@@ -212,7 +209,7 @@ export function PatientFlow({
               <div className="py-1.5">
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-[13px] font-semibold text-ink">
-                    {stage.label}
+                    {trx(stage.label)}
                   </p>
                   <p className={`num text-[15px] font-semibold ${TONE_TEXT[stage.tone]}`}>
                     {stage.count}
@@ -231,7 +228,7 @@ export function PatientFlow({
                   />
                 </div>
                 <p className="mt-1 text-[12px] leading-snug text-ink-faint">
-                  {stage.detail}
+                  {trx(stage.detail)}
                 </p>
               </div>
             </li>
@@ -243,15 +240,14 @@ export function PatientFlow({
           <li className="mt-1 border-t border-rule-soft pt-2.5">
             <div className="flex items-baseline justify-between gap-3">
               <p className="text-[13px] font-semibold text-alarm">
-                Poor outcome
+                {tr("Poor outcome")}
               </p>
               <p className="num text-[15px] font-semibold text-alarm">
                 {flow.failed}
               </p>
             </div>
             <p className="mt-1 text-[12px] leading-snug text-ink-faint">
-              Treated, and it did not go well. Drives malpractice risk and costs
-              credibility — the fix is skill and equipment, not capacity.
+              {tr("Treated, and it did not go well. Drives malpractice risk and costs credibility — the fix is skill and equipment, not capacity.")}
             </p>
           </li>
         )}
@@ -260,7 +256,7 @@ export function PatientFlow({
       {limits.length > 0 && (
         <div className="border-t border-rule bg-paper px-5 py-3">
           <h4 className="t-label text-ink-faint">
-            Two things the count cannot show
+            {tr("Two things the count cannot show")}
           </h4>
           <ul className="mt-1.5 space-y-2">
             {limits.map((l) => (
@@ -271,10 +267,10 @@ export function PatientFlow({
                   className="min-h-[44px] w-full rounded-form px-1 text-left transition hover:bg-card-high"
                 >
                   <span className="text-[12.5px] font-semibold text-ink">
-                    {l.label}
+                    {trx(l.label)}
                   </span>
                   <span className="block text-[12px] leading-snug text-ink-soft">
-                    {l.detail}
+                    {trx(l.detail)}
                   </span>
                 </button>
               </li>

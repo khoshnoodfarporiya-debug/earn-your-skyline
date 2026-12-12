@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { LOAN_RATE, med } from "../game/careers/doctor";
 import { payroll, weeklyUpkeep } from "../game/medical/sim";
@@ -80,7 +81,7 @@ export function weeklyFinance(state: RunState): WeeklyFinance {
   const income: FlowLine[] = [
     {
       id: "clinical",
-      label: "Clinical revenue",
+      label: tr("Clinical revenue"),
       amount: revenue,
       detail:
         sb.income < 1
@@ -102,58 +103,58 @@ export function weeklyFinance(state: RunState): WeeklyFinance {
   const costs: FlowLine[] = [
     {
       id: "payroll",
-      label: "Payroll",
+      label: tr("Payroll"),
       amount: -wages,
-      detail: `${m.staff.length} on staff, adjusted for what wages cost in the cities you operate in.`,
+      detail: tr("{length} on staff, adjusted for what wages cost in the cities you operate in.", { length: m.staff.length }),
       nature: "fixed",
       destination: "staff",
     },
     {
       id: "premises",
-      label: "Premises, departments & equipment",
+      label: tr("Premises, departments & equipment"),
       amount: -upkeep,
-      detail: `${m.facilities.length} site${m.facilities.length === 1 ? "" : "s"}, ${m.departments.length} department${m.departments.length === 1 ? "" : "s"}, ${m.equipment.length} machine${m.equipment.length === 1 ? "" : "s"}. Charged in a quiet week too.`,
+      detail: tr("{length} site{v1}, {v2} department{v3}, {v4} machine{v5}. Charged in a quiet week too.", { length: m.facilities.length, v1: m.facilities.length === 1 ? "" : "s", v2: m.departments.length, v3: m.departments.length === 1 ? "" : "s", v4: m.equipment.length, v5: m.equipment.length === 1 ? "" : "s" }),
       nature: "fixed",
       destination: "build",
     },
     {
       id: "supplies",
-      label: "Consumables",
+      label: tr("Consumables"),
       amount: -consumables,
       detail:
-        "Drawn from stock at the rate last week's treated cases burned. The only major cost that falls when you treat fewer people.",
+        tr("Drawn from stock at the rate last week's treated cases burned. The only major cost that falls when you treat fewer people."),
       nature: "variable",
       destination: "supplies",
     },
     {
       id: "student",
-      label: "Student loan interest",
+      label: tr("Student loan interest"),
       amount: -studentInterest,
-      detail: `${(LOAN_RATE * 5200).toFixed(1)}% a year on ${money0(state.r.debt)}. It compounds until the balance is cleared.`,
+      detail: tr("{v0}% a year on {v1}. It compounds until the balance is cleared.", { v0: (LOAN_RATE * 5200).toFixed(1), v1: money0(state.r.debt) }),
       nature: "fixed",
       destination: "money",
     },
     {
       id: "facilities",
-      label: "Borrowing",
+      label: tr("Borrowing"),
       amount: -facilityService,
-      detail: `Interest on ${money0(totalOutstanding(state))} of outstanding facilities.`,
+      detail: tr("Interest on {v0} of outstanding facilities.", { v0: money0(totalOutstanding(state)) }),
       nature: "fixed",
       destination: "money",
     },
     {
       id: "campaigns",
-      label: "Campaigns",
+      label: tr("Campaigns"),
       amount: -campaigns,
-      detail: "Marketing you are currently running. Stops the week you stop it.",
+      detail: tr("Marketing you are currently running. Stops the week you stop it."),
       nature: "variable",
       destination: "growth",
     },
     {
       id: "living",
-      label: "How you live",
+      label: tr("How you live"),
       amount: -living,
-      detail: "Homes, cars and everything else you have bought yourself.",
+      detail: tr("Homes, cars and everything else you have bought yourself."),
       nature: "variable",
       destination: "life",
     },
@@ -201,10 +202,10 @@ export function weeklyFinance(state: RunState): WeeklyFinance {
   const weeksTo = (cost: number) =>
     net > 0 ? Math.ceil(Math.max(0, cost - state.r.cash) / net) : Infinity;
   const affordability = [
-    { label: "A nurse", cost: 2_200 },
-    { label: "A community clinic", cost: 34_000 },
-    { label: "A medical centre", cost: 185_000 },
-    { label: "A regional hospital", cost: 520_000 },
+    { label: tr("A nurse"), cost: 2_200 },
+    { label: tr("A community clinic"), cost: 34_000 },
+    { label: tr("A medical centre"), cost: 185_000 },
+    { label: tr("A regional hospital"), cost: 520_000 },
   ].map((x) => ({ ...x, weeks: weeksTo(x.cost) }));
 
   return {

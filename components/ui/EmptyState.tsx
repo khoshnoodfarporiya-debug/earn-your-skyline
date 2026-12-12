@@ -1,5 +1,6 @@
 "use client";
 
+import { trx } from "@/lib/i18n/core";
 import type { ScreenId } from "@/lib/ui/navigation";
 import { MedIcon, type MedIconName } from "../visuals/MedIcon";
 
@@ -65,7 +66,7 @@ export function EmptyState({
             onClick={() => onNavigate(go.destination)}
             className="btn btn-secondary mt-2.5"
           >
-            {go.label}
+            {trx(go.label)}
           </button>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import {
   ISSUES,
@@ -39,11 +40,11 @@ export function politicianAlerts(state: RunState): Alert[] {
     out.push({
       id: "pol:out",
       severity: "critical",
-      title: "Out of office",
+      title: tr("Out of office"),
       detail:
-        "No seat, no allowance and no platform. Standing again starts the campaign from wherever your positions have left you.",
+        tr("No seat, no allowance and no platform. Standing again starts the campaign from wherever your positions have left you."),
       destination: "polling",
-      actionLabel: "Stand again",
+      actionLabel: tr("Stand again"),
     });
     return out;
   }
@@ -59,7 +60,7 @@ export function politicianAlerts(state: RunState): Alert[] {
       id: "pol:losing",
       severity: weeks <= 6 ? "critical" : "warning",
       title: weeks <= 6 ? "Losing, with the count in sight" : "Behind the bar",
-      detail: `${(share * 100).toFixed(1)}% against a bar of ${(need * 100).toFixed(1)}%, and ${weeks} week${weeks === 1 ? "" : "s"} to close it. Campaigning lifts support; only positions move where it settles.`,
+      detail: tr("{v0}% against a bar of {v1}%, and {weeks} week{v3} to close it. Campaigning lifts support; only positions move where it settles.", { v0: (share * 100).toFixed(1), v1: (need * 100).toFixed(1), weeks: weeks, v3: weeks === 1 ? "" : "s" }),
       destination: weeks <= 6 ? "blocs" : "positions",
       actionLabel: weeks <= 6 ? "See the blocs" : "Look at your positions",
     });
@@ -72,10 +73,10 @@ export function politicianAlerts(state: RunState): Alert[] {
     out.push({
       id: "pol:drift",
       severity: "warning",
-      title: "Ahead on borrowed support",
-      detail: `${worst.bloc.label} are ${Math.round(worst.gap)} points above where your positions leave them. Stop working and it drains back before the count.`,
+      title: tr("Ahead on borrowed support"),
+      detail: tr("{label} are {v1} points above where your positions leave them. Stop working and it drains back before the count.", { label: worst.bloc.label, v1: Math.round(worst.gap) }),
       destination: "blocs",
-      actionLabel: "See the drift",
+      actionLabel: tr("See the drift"),
     });
   }
 
@@ -85,11 +86,11 @@ export function politicianAlerts(state: RunState): Alert[] {
     out.push({
       id: "pol:silent",
       severity: "warning",
-      title: "You have not said anything",
+      title: tr("You have not said anything"),
       detail:
-        "No positions taken, so every bloc settles at the seat's opening figures. Campaigning against that is a treadmill.",
+        tr("No positions taken, so every bloc settles at the seat's opening figures. Campaigning against that is a treadmill."),
       destination: "positions",
-      actionLabel: "Take a position",
+      actionLabel: tr("Take a position"),
     });
   }
 
@@ -98,10 +99,10 @@ export function politicianAlerts(state: RunState): Alert[] {
     out.push({
       id: "pol:reversals",
       severity: "warning",
-      title: `${c.reversals.length} public reversal${c.reversals.length === 1 ? "" : "s"}`,
-      detail: `That is ${c.reversals.length * 6} points off every bloc in the seat, including the people who agreed with the new answer.`,
+      title: tr("{length} public reversal{v1}", { length: c.reversals.length, v1: c.reversals.length === 1 ? "" : "s" }),
+      detail: tr("That is {v0} points off every bloc in the seat, including the people who agreed with the new answer.", { v0: c.reversals.length * 6 }),
       destination: "positions",
-      actionLabel: "See where you stand",
+      actionLabel: tr("See where you stand"),
     });
   }
 
@@ -111,10 +112,10 @@ export function politicianAlerts(state: RunState): Alert[] {
     out.push({
       id: "pol:selection",
       severity: "info",
-      title: `The party would select you for ${next.label}`,
-      detail: `A ${Math.round(next.term / 52)}-year term at ${next.pay}× the allowance — and a new campaign, in a seat that is harder to hold.`,
+      title: tr("The party would select you for {label}", { label: next.label }),
+      detail: tr("A {v0}-year term at {pay}× the allowance — and a new campaign, in a seat that is harder to hold.", { v0: Math.round(next.term / 52), pay: next.pay }),
       destination: "office",
-      actionLabel: "Look at the ladder",
+      actionLabel: tr("Look at the ladder"),
     });
   }
 
@@ -132,11 +133,11 @@ export function politicianStep(
   if (c.outOfOffice) {
     return {
       id: "pol:stand-again",
-      title: "Put your name forward again",
+      title: tr("Put your name forward again"),
       detail:
-        "Nothing here is over. The campaign restarts from the positions you already hold, and the allowance comes back with the seat.",
+        tr("Nothing here is over. The campaign restarts from the positions you already hold, and the allowance comes back with the seat."),
       destination: "polling",
-      actionLabel: "Stand again",
+      actionLabel: tr("Stand again"),
     };
   }
 
@@ -150,11 +151,11 @@ export function politicianStep(
   if (answered === 0) {
     return {
       id: "pol:first-position",
-      title: "Answer one of the questions",
+      title: tr("Answer one of the questions"),
       detail:
-        "Until you take a position every bloc drifts to the seat's opening figures, and canvassing only rents you the difference.",
+        tr("Until you take a position every bloc drifts to the seat's opening figures, and canvassing only rents you the difference."),
       destination: "positions",
-      actionLabel: "Take a position",
+      actionLabel: tr("Take a position"),
     };
   }
 
@@ -162,10 +163,10 @@ export function politicianStep(
   if (!holding && weeks > 8) {
     return {
       id: "pol:reposition",
-      title: "You are short, and there is still time to move the line",
-      detail: `${(share * 100).toFixed(1)}% against ${(need * 100).toFixed(1)}%. Positions change where support settles; canvassing only lifts you above it for a while.`,
+      title: tr("You are short, and there is still time to move the line"),
+      detail: tr("{v0}% against {v1}%. Positions change where support settles; canvassing only lifts you above it for a while.", { v0: (share * 100).toFixed(1), v1: (need * 100).toFixed(1) }),
       destination: "positions",
-      actionLabel: "Look at your positions",
+      actionLabel: tr("Look at your positions"),
     };
   }
 
@@ -177,9 +178,9 @@ export function politicianStep(
     return {
       id: "pol:campaign",
       title: worst ? `Work the ${worst.bloc.label.toLowerCase()}` : "Get out and campaign",
-      detail: `${weeks} week${weeks === 1 ? "" : "s"} to the count — too late to change what you stand for, and campaigning is what lifts support before a vote.`,
+      detail: tr("{weeks} week{v1} to the count — too late to change what you stand for, and campaigning is what lifts support before a vote.", { weeks: weeks, v1: weeks === 1 ? "" : "s" }),
       destination: "blocs",
-      actionLabel: "Target a bloc",
+      actionLabel: tr("Target a bloc"),
     };
   }
 
@@ -188,11 +189,11 @@ export function politicianStep(
   if (owed.length > 0 && weeks > 4 && (alloc.canvass ?? 0) === 0) {
     return {
       id: "pol:hold",
-      title: "Keep working the seat you are ahead in",
+      title: tr("Keep working the seat you are ahead in"),
       detail:
-        "Everything above where your positions leave you is a loan. It drains every week you do not spend on it.",
+        tr("Everything above where your positions leave you is a loan. It drains every week you do not spend on it."),
       destination: "blocs",
-      actionLabel: "See the drift",
+      actionLabel: tr("See the drift"),
     };
   }
 
@@ -208,18 +209,18 @@ export function politicianStep(
     return blocked
       ? {
           id: "pol:party",
-          title: "Put a block into party work",
-          detail: `${blocked} Standing inside the party is what decides selection, and voters never see it.`,
+          title: tr("Put a block into party work"),
+          detail: tr("{blocked} Standing inside the party is what decides selection, and voters never see it.", { blocked: blocked }),
           destination: "office",
-          actionLabel: "See the ladder",
+          actionLabel: tr("See the ladder"),
         }
       : {
           id: "pol:climb",
-          title: `Ask to be selected for ${next.label}`,
+          title: tr("Ask to be selected for {label}", { label: next.label }),
           detail:
-            "You would hold what you have. The rung above pays more and buys a longer term to be unpopular in.",
+            tr("You would hold what you have. The rung above pays more and buys a longer term to be unpopular in."),
           destination: "office",
-          actionLabel: "Look at it",
+          actionLabel: tr("Look at it"),
         };
   }
 

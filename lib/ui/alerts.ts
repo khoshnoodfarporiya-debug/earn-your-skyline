@@ -1,3 +1,4 @@
+import { tr } from "@/lib/i18n/core";
 import type { RunState } from "../game/types";
 import { med, weeklyCosts } from "../game/careers/doctor";
 import { cityOf } from "../game/medical/cities";
@@ -82,7 +83,7 @@ export function deriveAlerts(state: RunState): Alert[] {
         ? `Contained, ${Math.ceil(active.weeksLeft)} weeks to run. Still costing reputation every week.`
         : `Unanswered. ${def.affects.length} departments surging, and it costs risk and reputation every week.`,
       destination: "outbreaks",
-      actionLabel: "Respond",
+      actionLabel: tr("Respond"),
     });
   }
 
@@ -91,21 +92,21 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "burnout:critical",
       severity: "critical",
-      title: "Burnout critical",
+      title: tr("Burnout critical"),
       detail:
-        "At 100 you are signed off — a setback you climb out of, not an ending, and an expensive one. Rest blocks are the only thing that bring it down.",
+        tr("At 100 you are signed off — a setback you climb out of, not an ending, and an expensive one. Rest blocks are the only thing that bring it down."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   } else if (state.r.burnout >= 68) {
     out.push({
       id: "burnout:high",
       severity: "warning",
-      title: "Burnout high",
+      title: tr("Burnout high"),
       detail:
-        "Above 65 your effective skill drops and reputation bleeds every week.",
+        tr("Above 65 your effective skill drops and reputation bleeds every week."),
       destination: "overview",
-      actionLabel: "Assign rest",
+      actionLabel: tr("Assign rest"),
     });
   }
 
@@ -113,21 +114,21 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "strikes",
       severity: "critical",
-      title: "One claim from losing your licence",
+      title: tr("One claim from losing your licence"),
       detail:
-        "A third upheld claim suspends your right to practise until you earn it back. Paperwork and admin staff bring malpractice risk down.",
+        tr("A third upheld claim suspends your right to practise until you earn it back. Paperwork and admin staff bring malpractice risk down."),
       destination: "staff",
-      actionLabel: "Hire admin",
+      actionLabel: tr("Hire admin"),
     });
   } else if (state.r.risk >= 55) {
     out.push({
       id: "risk",
       severity: "warning",
-      title: "Malpractice risk high",
+      title: tr("Malpractice risk high"),
       detail:
-        "Claims get more likely and more expensive. Admin staff and charting reduce it.",
+        tr("Claims get more likely and more expensive. Admin staff and charting reduce it."),
       destination: "staff",
-      actionLabel: "Hire admin",
+      actionLabel: tr("Hire admin"),
     });
   }
 
@@ -137,19 +138,19 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "cash:negative",
       severity: "critical",
-      title: "Overdrawn",
-      detail: `${money(state.r.cash)} on hand. Below −$60,000 the practice goes into administration — a setback you trade your way out of, not an ending, and an expensive one.`,
+      title: tr("Overdrawn"),
+      detail: tr("{v0} on hand. Below −$60,000 the practice goes into administration — a setback you trade your way out of, not an ending, and an expensive one.", { v0: money(state.r.cash) }),
       destination: "staff",
-      actionLabel: "Cut payroll",
+      actionLabel: tr("Cut payroll"),
     });
   } else if (burn > 0 && state.r.cash < burn * 2) {
     out.push({
       id: "cash:thin",
       severity: "warning",
-      title: "Under two weeks of cover",
-      detail: `${money(state.r.cash)} against ${money(burn)} a week in fixed costs.`,
+      title: tr("Under two weeks of cover"),
+      detail: tr("{v0} against {v1} a week in fixed costs.", { v0: money(state.r.cash), v1: money(burn) }),
       destination: "staff",
-      actionLabel: "Review costs",
+      actionLabel: tr("Review costs"),
     });
   }
 
@@ -166,22 +167,22 @@ export function deriveAlerts(state: RunState): Alert[] {
     const [reason, count] = topGap;
     const copy = {
       department: {
-        detail: `${count} patients referred out because you have no department for them.`,
+        detail: tr("{count} patients referred out because you have no department for them.", { count: count }),
         destination: "build" as ScreenId,
         action: "Open a department",
       },
       equipment: {
-        detail: `${count} patients referred out for want of equipment you do not own.`,
+        detail: tr("{count} patients referred out for want of equipment you do not own.", { count: count }),
         destination: "build" as ScreenId,
         action: "Buy equipment",
       },
       staff: {
-        detail: `${count} patients referred out because nobody qualified was on the rota.`,
+        detail: tr("{count} patients referred out because nobody qualified was on the rota.", { count: count }),
         destination: "staff" as ScreenId,
         action: "Hire a specialist",
       },
       capacity: {
-        detail: `${count} patients turned away — you ran out of room or hours.`,
+        detail: tr("{count} patients turned away — you ran out of room or hours.", { count: count }),
         destination: "build" as ScreenId,
         action: "Add capacity",
       },
@@ -189,7 +190,7 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: `gap:${reason}`,
       severity: "warning",
-      title: "Turning patients away",
+      title: tr("Turning patients away"),
       detail: copy.detail,
       destination: copy.destination,
       actionLabel: copy.action,
@@ -217,10 +218,10 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: `cover:${worst.id}`,
       severity: "warning",
-      title: `${worst.label} is open but under-staffed`,
-      detail: `It can take severity ${coverageFor(m, worst.id)} of ${worst.maxSeverity}. The harder cases in that field are referred out while you pay its upkeep.`,
+      title: tr("{label} is open but under-staffed", { label: worst.label }),
+      detail: tr("It can take severity {v0} of {maxSeverity}. The harder cases in that field are referred out while you pay its upkeep.", { v0: coverageFor(m, worst.id), maxSeverity: worst.maxSeverity }),
       destination: "team",
-      actionLabel: "See the cover",
+      actionLabel: tr("See the cover"),
     });
   }
 
@@ -230,11 +231,11 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "technicians",
       severity: "warning",
-      title: "Short of technicians",
+      title: tr("Short of technicians"),
       detail:
-        "Every machine-dependent case is being turned away until someone can run the equipment.",
+        tr("Every machine-dependent case is being turned away until someone can run the equipment."),
       destination: "staff",
-      actionLabel: "Hire a technician",
+      actionLabel: tr("Hire a technician"),
     });
   }
 
@@ -251,10 +252,10 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "debt:pressure",
       severity: totalOutstanding(state) > state.r.cash ? "critical" : "warning",
-      title: "Borrowing is eating the week",
-      detail: `${money(service)} a week goes on servicing ${money(totalOutstanding(state))} of debt — that is ${Math.round((service / burn) * 100)}% of everything the practice spends.`,
+      title: tr("Borrowing is eating the week"),
+      detail: tr("{v0} a week goes on servicing {v1} of debt — that is {v2}% of everything the practice spends.", { v0: money(service), v1: money(totalOutstanding(state)), v2: Math.round((service / burn) * 100) }),
       destination: "money",
-      actionLabel: "Look at the money",
+      actionLabel: tr("Look at the money"),
     });
   }
 
@@ -263,20 +264,20 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: "supplies:out",
       severity: "critical",
-      title: "Stocked out of consumables",
+      title: tr("Stocked out of consumables"),
       detail:
-        "Capacity is cut until you restock. Auto-order would have covered this at full price.",
+        tr("Capacity is cut until you restock. Auto-order would have covered this at full price."),
       destination: "supplies",
-      actionLabel: "Restock",
+      actionLabel: tr("Restock"),
     });
   } else if (!m.supplies.autoOrder && weeksOfCover(m) < 2) {
     out.push({
       id: "supplies:low",
       severity: "warning",
-      title: "Consumables running low",
-      detail: `Under two weeks of cover, and auto-order is off. Run dry and the practice throttles.`,
+      title: tr("Consumables running low"),
+      detail: tr("Under two weeks of cover, and auto-order is off. Run dry and the practice throttles."),
       destination: "supplies",
-      actionLabel: "Order stock",
+      actionLabel: tr("Order stock"),
     });
   }
 
@@ -294,20 +295,20 @@ export function deriveAlerts(state: RunState): Alert[] {
     out.push({
       id: `standing:${recentFall.id}`,
       severity: "warning",
-      title: `${REP_BY_ID.get(recentFall.id)?.label ?? "Standing"} fell`,
-      detail: `${recentFall.delta.toFixed(1)} in week ${recentFall.week} — ${recentFall.why}.`,
+      title: tr("{v0} fell", { v0: REP_BY_ID.get(recentFall.id)?.label ?? "Standing" }),
+      detail: tr("{v0} in week {week} — {why}.", { v0: recentFall.delta.toFixed(1), week: recentFall.week, why: recentFall.why }),
       destination: "standing",
-      actionLabel: "See your standing",
+      actionLabel: tr("See your standing"),
     });
   } else if (state.r.reputation < 32) {
     out.push({
       id: "reputation",
       severity: "warning",
-      title: "Credibility low",
+      title: tr("Credibility low"),
       detail:
-        "It sets how many local patients you can attract and how many of your own list turn up. Good outcomes on harder cases are what raise it.",
+        tr("It sets how many local patients you can attract and how many of your own list turn up. Good outcomes on harder cases are what raise it."),
       destination: "caseload",
-      actionLabel: "See outcomes",
+      actionLabel: tr("See outcomes"),
     });
   }
 

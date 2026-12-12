@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { Alert } from "@/lib/ui/alerts";
 import type { Step } from "@/lib/ui/guidance";
 import type { ScreenId } from "@/lib/ui/navigation";
@@ -49,13 +50,13 @@ export function NeedsYou({
         id="needs-you-title"
         className="sign px-4 pb-1 pt-3 text-[11.5px] text-ink-faint"
       >
-        Needs you
+        {tr("Needs you")}
       </h2>
 
       {alerts.length > 0 && (
         /* A named region of its own, so the alerts can be found apart from
            the next step: the guidance tests count its buttons. */
-        <section aria-label="Needs attention">
+        <section aria-label={tr("Needs attention")}>
         <ul>
           {alerts.map((alert, i) => {
             const s = STYLE[alert.severity];
@@ -76,16 +77,16 @@ export function NeedsYou({
                     <span className="sr-only">: </span>
                   </p>
                   <p className="text-[15px] font-semibold leading-snug text-ink">
-                    {alert.title}
+                    {trx(alert.title)}
                   </p>
                   <p className="mt-0.5 text-[13.5px] leading-snug text-ink-soft">
-                    {alert.detail}
+                    {trx(alert.detail)}
                   </p>
                   <button
                     onClick={() => onNavigate(alert.destination)}
                     className="btn btn-sm btn-secondary mt-2.5"
                   >
-                    {alert.actionLabel}
+                    {trx(alert.actionLabel)}
                   </button>
                 </div>
               </li>
@@ -97,7 +98,7 @@ export function NeedsYou({
 
       {shownStep && (
         <aside
-          aria-label="Suggested next step"
+          aria-label={tr("Suggested next step")}
           className={`flex items-start gap-3 px-4 py-3 ${alerts.length > 0 ? "border-t border-rule-soft" : ""}`}
         >
           <span
@@ -107,12 +108,12 @@ export function NeedsYou({
             →
           </span>
           <div className="min-w-0 flex-1">
-            <p className="sign text-[11px] text-clinical">Next step</p>
+            <p className="sign text-[11px] text-clinical">{tr("Next step")}</p>
             <p className="text-[15px] font-semibold leading-snug text-ink">
-              {shownStep.title}
+              {trx(shownStep.title)}
             </p>
             <p className="mt-0.5 text-[13.5px] leading-snug text-ink-soft">
-              {shownStep.detail}
+              {trx(shownStep.detail)}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">
               {shownStep.destination && shownStep.actionLabel && (
@@ -120,14 +121,14 @@ export function NeedsYou({
                   onClick={() => onNavigate(shownStep.destination!)}
                   className="btn btn-sm btn-primary"
                 >
-                  {shownStep.actionLabel}
+                  {trx(shownStep.actionLabel)}
                 </button>
               )}
               <button
                 onClick={() => onDismissStep(shownStep.id)}
                 className="btn btn-sm btn-quiet"
               >
-                Got it
+                {tr("Got it")}
               </button>
             </div>
           </div>
@@ -138,9 +139,8 @@ export function NeedsYou({
           between a shortened list and a list that looks broken. */}
       {remaining > 0 && (
         <p className="border-t border-rule-soft px-4 py-2.5 text-[12.5px] text-ink-faint">
-          {remaining} more thing{remaining === 1 ? "" : "s"} need
-          {remaining === 1 ? "s" : ""} attention. The badges on the navigation
-          say where.
+          {remaining} {tr("more thing")}{remaining === 1 ? "" : "s"} {tr("need")}
+          {remaining === 1 ? "s" : ""} {tr("attention. The badges on the navigation say where.")}
         </p>
       )}
     </section>

@@ -1,7 +1,7 @@
 "use client";
 
+import { tr } from "@/lib/i18n/core";
 import { Tick } from "../ui/Tick";
-import { sfx } from "@/lib/ui/sound";
 
 /**
  * The primary action, pinned within thumb reach on mobile.
@@ -33,17 +33,11 @@ export function CommitBar({
   const remaining = budget - spent;
   const ready = spent > 0;
 
-  const handleCommit = () => {
-    if (!ready) return;
-    sfx.commit();
-    onCommit();
-  };
-
   return (
     <div
       /* Hides at the same breakpoint the bottom nav does, or it would float
          above empty space on tablet. */
-      className="fixed inset-x-0 bottom-[56px] z-30 border-t border-rule bg-[#0d1729]/95 px-4 py-2.5 backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-[56px] z-30 border-t border-rule bg-paper/95 px-4 py-2.5 backdrop-blur lg:hidden"
       style={{ marginBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
@@ -54,17 +48,13 @@ export function CommitBar({
                 {Array.from({ length: budget }, (_, i) => (
                   <span
                     key={i}
-                    className={`time-dot h-2 w-2 rounded-full ${
-                      i < spent ? "bg-clinical" : "bg-rule"
-                    }`}
+                    className={`time-dot h-2 w-2 rounded-full ${i < remaining ? "bg-clinical" : "bg-rule"}`}
                   />
                 ))}
               </span>
             )}
             <p className="sign text-[11.5px] text-ink-faint">
-              {remaining === 0
-                ? "Week planned"
-                : `${remaining} of ${budget} free`}
+              {remaining === 0 ? tr("Week planned") : tr("{remaining} of {budget} free", { remaining: remaining, budget: budget })}
             </p>
           </div>
           {headline && (
@@ -79,18 +69,18 @@ export function CommitBar({
             >
               <Tick value={headline.value} />
               <span className="ml-1.5 text-[12px] font-normal text-ink-faint">
-                {headline.label.toLowerCase()}
+                {tr(headline.label).toLowerCase()}
               </span>
             </p>
           )}
         </div>
         <button
-          onClick={handleCommit}
+          onClick={onCommit}
           data-tour="commit"
           disabled={!ready}
           className="btn btn-primary btn-lg shrink-0"
         >
-          {ready ? "Commit week" : "Assign time"}
+          {ready ? tr("Commit week") : tr("Assign time")}
         </button>
       </div>
     </div>

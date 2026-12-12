@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
 import type { Alert } from "@/lib/ui/alerts";
@@ -55,7 +56,7 @@ export function WeeklyPlanRail({
 
   return (
     <aside
-      aria-label="Weekly plan"
+      aria-label={tr("Weekly plan")}
       className="sticky top-6 hidden max-h-[calc(100vh-3rem)] flex-col gap-3 self-start overflow-y-auto lg:flex"
     >
       {/* What this week is measured in — the career's own scoreboard —
@@ -63,13 +64,13 @@ export function WeeklyPlanRail({
       <div className="form px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
           <div className="min-w-0">
-            <p className="sign text-[11.5px] text-ink-faint">{score.label}</p>
+            <p className="sign text-[11.5px] text-ink-faint">{trx(score.label)}</p>
             <p className="num truncate text-[17px] font-semibold text-ink">
               {score.value}
             </p>
           </div>
           <p className="sign shrink-0 text-[11.5px] text-ink-faint">
-            Week {state.week}
+            {tr("Week")} {state.week}
           </p>
         </div>
         <p className="num mt-1.5 text-[12.5px] leading-snug">
@@ -85,7 +86,7 @@ export function WeeklyPlanRail({
             {money(state.r.cash)}
           </span>
           {burn !== null && burn > 0 && (
-            <span className="text-ink-faint"> · {money(burn)}/wk out</span>
+            <span className="text-ink-faint"> · {money(burn)}{tr("/wk out")}</span>
           )}
         </p>
       </div>
@@ -101,11 +102,11 @@ export function WeeklyPlanRail({
           <span aria-hidden className="mt-1 h-2 w-2 shrink-0 rounded-full bg-alarm" />
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold leading-snug text-ink">
-              {urgent[0].title}
+              {trx(urgent[0].title)}
             </span>
             {urgent.length > 1 && (
               <span className="mt-0.5 block text-[12px] text-ink-soft">
-                and {urgent.length - 1} more on the Week screen
+                {tr("and")} {urgent.length - 1} {tr("more on the Week screen")}
               </span>
             )}
           </span>
@@ -115,11 +116,11 @@ export function WeeklyPlanRail({
       {/* The plan itself: the same board the Week screen edits. */}
       <div className="form overflow-hidden">
         <div className="form-head flex items-baseline justify-between px-4 py-2.5">
-          <h2 className="sign text-[11.5px] text-ink-soft">This week</h2>
+          <h2 className="sign text-[11.5px] text-ink-soft">{tr("This week")}</h2>
           <p className="num text-[12px] text-ink-faint">
             {remaining === 0
-              ? "fully planned"
-              : `${remaining} block${remaining === 1 ? "" : "s"} free`}
+              ? tr("fully planned")
+              : tr("{remaining} block{v1} free", { remaining: remaining, v1: remaining === 1 ? "" : "s" })}
           </p>
         </div>
         <ActionBoard
@@ -140,10 +141,10 @@ export function WeeklyPlanRail({
         className="btn btn-primary btn-lg w-full"
       >
         {spent === 0
-          ? "Assign your time first"
+          ? tr("Assign your time first")
           : remaining > 0
-            ? `Commit week — ${remaining} unused`
-            : "Commit week"}
+            ? tr("Commit week — {remaining} unused", { remaining: remaining })
+            : tr("Commit week")}
       </button>
     </aside>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import {
@@ -75,14 +76,13 @@ export function BrigadePanel({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="stations-h" className="text-sm font-semibold text-ink">
-          The sections
+          {tr("The sections")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          What each part of the kitchen can move in a quarter of an hour, for a{" "}
-          {sv.label.toLowerCase()}. The smallest number is the one that decides
-          your night.
+          {tr("What each part of the kitchen can move in a quarter of an hour, for a")}{" "}
+          {sv.label.toLowerCase()}{tr(". The smallest number is the one that decides your night.")}
           {!menuIsOn &&
-            " Nothing is on the menu yet, so tickets are not being cooked — put a dish on and these start to bite."}
+            tr(" Nothing is on the menu yet, so tickets are not being cooked — put a dish on and these start to bite.")}
         </p>
         <ul className="mt-3 space-y-2">
           {loads.map((load) => {
@@ -97,9 +97,9 @@ export function BrigadePanel({
                 }`}
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-ink">{station?.label}</span>
+                  <span className="font-medium text-ink">{trx(station?.label)}</span>
                   <span className={thin ? "text-chef" : "text-ink-faint"}>
-                    {load.capacity} tickets a quarter-hour
+                    {load.capacity} {tr("tickets a quarter-hour")}
                   </span>
                 </div>
                 <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-rule">
@@ -122,16 +122,16 @@ export function BrigadePanel({
           className="rounded-lg border border-chef/45 bg-card p-4"
         >
           <h2 id="warn-h" className="text-sm font-semibold text-ink">
-            Where this kitchen will fail first
+            {tr("Where this kitchen will fail first")}
           </h2>
           <ul className="mt-2 space-y-2">
             {warnings.map((w) => (
               <li key={w.station} className="text-xs">
                 <p className="text-ink">
                   <span className="font-medium">
-                    {STATION_BY_ID.get(w.station)?.label}
+                    {trx(STATION_BY_ID.get(w.station)?.label)}
                   </span>{" "}
-                  — {w.why}
+                  — {trx(w.why)}
                 </p>
                 <p className="mt-0.5 text-ink-faint">{w.fix}</p>
               </li>
@@ -146,18 +146,15 @@ export function BrigadePanel({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="people-h" className="text-sm font-semibold text-ink">
-          Your people
+          {tr("Your people")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Skill is what they can do, morale how much of it they want to give,
-          and fatigue how much of it is left. A week off clears the third and
-          costs you the week.
+          {tr("Skill is what they can do, morale how much of it they want to give, and fatigue how much of it is left. A week off clears the third and costs you the week.")}
         </p>
 
         {k.staff.length === 0 ? (
           <p className="mt-3 rounded border border-dashed border-rule px-3 py-4 text-center text-xs text-ink-faint">
-            Nobody but you — every station is yours, and the pass is where you
-            will fall behind first.
+            {tr("Nobody but you — every station is yours, and the pass is where you will fall behind first.")}
           </p>
         ) : (
           <ul className="mt-3 space-y-2">
@@ -183,20 +180,20 @@ export function BrigadePanel({
                     <span className="font-medium text-ink">
                       {person.name}
                       {resting && (
-                        <span className="ml-2 text-ink-faint">— off this week</span>
+                        <span className="ml-2 text-ink-faint">{tr("— off this week")}</span>
                       )}
                     </span>
                     <span className="text-ink-faint">
-                      {role?.label ?? person.role} · {money(person.salary)}/wk
+                      {role?.label ?? person.role} · {money(person.salary)}{tr("/wk")}
                     </span>
                   </div>
 
                   <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-ink-faint">
                     <span>
-                      Skill <span className="text-ink">{currentSkill(person)}</span>
+                      {tr("Skill")} <span className="text-ink">{currentSkill(person)}</span>
                     </span>
                     <span>
-                      Morale{" "}
+                      {tr("Morale")}{" "}
                       <span
                         className={moraleOf(person) < 40 ? "text-alarm" : "text-ink"}
                       >
@@ -204,7 +201,7 @@ export function BrigadePanel({
                       </span>
                     </span>
                     <span>
-                      Loyalty{" "}
+                      {tr("Loyalty")}{" "}
                       <span
                         className={loyaltyOf(person) < 35 ? "text-alarm" : "text-ink"}
                       >
@@ -212,10 +209,10 @@ export function BrigadePanel({
                       </span>
                     </span>
                     <span>
-                      Fatigue <span className={tired.cls}>{tired.word}</span>
+                      {tr("Fatigue")} <span className={tired.cls}>{tired.word}</span>
                     </span>
                     <span>
-                      Turning up{" "}
+                      {tr("Turning up")}{" "}
                       <span className="text-ink">
                         {Math.round(readyOf(person) * 100)}%
                       </span>
@@ -229,7 +226,7 @@ export function BrigadePanel({
                           key={t.id}
                           className={t.good ? "text-ink-soft" : "text-caution"}
                         >
-                          <span className="font-medium">{t.label}</span> —{" "}
+                          <span className="font-medium">{trx(t.label)}</span> —{" "}
                           {t.effect}
                         </li>
                       ))}
@@ -237,16 +234,15 @@ export function BrigadePanel({
                   )}
 
                   <p className="mt-1 text-ink-faint">
-                    {experienceOf(person)} services worked
+                    {experienceOf(person)} {tr("services worked")}
                     {trainingOf(person) > 0
-                      ? ` · ${trainingOf(person)}% towards the next skill point`
+                      ? tr(" · {v0}% towards the next skill point", { v0: trainingOf(person) })
                       : ""}
                   </p>
 
                   {isBurntOut(person) && !resting && (
                     <p className="mt-1 text-alarm">
-                      Running on empty. They will start making mistakes, and
-                      then they will start looking elsewhere.
+                      {tr("Running on empty. They will start making mistakes, and then they will start looking elsewhere.")}
                     </p>
                   )}
 
@@ -257,7 +253,7 @@ export function BrigadePanel({
                       onClick={() => onCommand("restStaff", person.id)}
                       className="btn btn-sm btn-secondary"
                     >
-                      {resting ? "Off this week" : "Give them the week"}
+                      {resting ? tr("Off this week") : tr("Give them the week")}
                     </button>
                     <button
                       type="button"
@@ -265,7 +261,7 @@ export function BrigadePanel({
                       onClick={() => onCommand("trainStaff", person.id)}
                       className="btn btn-sm btn-quiet"
                     >
-                      Train · {money(train)}
+                      {tr("Train ·")} {money(train)}
                     </button>
                     {up && (
                       <button
@@ -273,14 +269,13 @@ export function BrigadePanel({
                         onClick={() => onCommand("promoteStaff", person.id)}
                         className="btn btn-sm btn-secondary"
                       >
-                        Make them {up.label.toLowerCase()}
+                        {tr("Make them")} {up.label.toLowerCase()}
                       </button>
                     )}
                   </div>
                   {up && (
                     <p className="mt-1 text-ink-faint">
-                      Earned it: {experienceOf(person)} services on the line.
-                      The wage goes to {money(localSum(state, up.salary))} a week.
+                      {tr("Earned it:")} {experienceOf(person)} {tr("services on the line. The wage goes to")} {money(localSum(state, up.salary))} {tr("a week.")}
                     </p>
                   )}
                 </li>
@@ -293,8 +288,7 @@ export function BrigadePanel({
           {money(
             k.staff.reduce((n, x) => n + x.salary, 0),
           )}{" "}
-          a week in wages · room seats {Math.round(premisesOf(k).capacity / 2)} a
-          service
+          {tr("a week in wages · room seats")} {Math.round(premisesOf(k).capacity / 2)} {tr("a service")}
         </p>
       </section>
     </div>

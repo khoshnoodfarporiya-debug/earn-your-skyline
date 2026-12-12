@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -54,39 +55,35 @@ export function CellarPanel({
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="cellar-h" className="text-sm font-semibold text-ink">
-          The cellar
+          {tr("The cellar")}
         </h2>
         <p className="text-xs text-ink-faint">
-          {held} of {capacity} bottles
+          {held} {tr("of")} {capacity} {tr("bottles")}
           {value > 0 && (
             <>
               {" · "}
               <span className={value > cost ? "text-good" : "text-ink-faint"}>
                 {money(value)}
               </span>{" "}
-              against {money(Math.round(cost))} paid
+              {tr("against")} {money(Math.round(cost))} {tr("paid")}
             </>
           )}
         </p>
       </div>
       <p className="mt-1 text-xs text-ink-faint">
-        Everything else in this building rots. Wine climbs — money you take off
-        the floor and put in a rack, worth more every week you leave it and
-        worth nothing at all if you needed it on Tuesday.
+        {tr("Everything else in this building rots. Wine climbs — money you take off the floor and put in a rack, worth more every week you leave it and worth nothing at all if you needed it on Tuesday.")}
       </p>
 
       {!hasStore && (
         <p className="mt-2 rounded border border-caution/50 px-3 py-1.5 text-xs text-caution">
-          Without the wine store you have a rack behind the bar: {capacity}{" "}
-          bottles, and nothing you would age. Buy the store on the room screen.
+          {tr("Without the wine store you have a rack behind the bar:")} {capacity}{" "}
+          {tr("bottles, and nothing you would age. Buy the store on the room screen.")}
         </p>
       )}
       {lots.length > 0 && !somm && (
         <p className="mt-2 rounded border border-rule-soft px-3 py-1.5 text-xs text-ink-faint">
-          Nobody is selling it. A sommelier sells about half again as much wine
-          as a room without one, and sells it from the top of the list rather
-          than the bottom. Currently pouring for{" "}
-          {Math.round(pourRate(k, somm) * 100)}% of the room.
+          {tr("Nobody is selling it. A sommelier sells about half again as much wine as a room without one, and sells it from the top of the list rather than the bottom. Currently pouring for")}{" "}
+          {Math.round(pourRate(k, somm) * 100)}{tr("% of the room.")}
         </p>
       )}
 
@@ -106,10 +103,10 @@ export function CellarPanel({
                 className="rounded border border-rule-soft px-3 py-2 text-xs"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="font-medium text-ink">{wine.label}</span>
+                  <span className="font-medium text-ink">{trx(wine.label)}</span>
                   <span className="text-ink-faint">
-                    {lot.bottles} bottle{lot.bottles === 1 ? "" : "s"} · held{" "}
-                    {age} week{age === 1 ? "" : "s"}
+                    {lot.bottles} {tr("bottle")}{lot.bottles === 1 ? "" : "s"} {tr("· held")}{" "}
+                    {age} {tr("week")}{age === 1 ? "" : "s"}
                   </span>
                 </div>
                 <p className="mt-0.5 text-ink-soft">
@@ -118,7 +115,7 @@ export function CellarPanel({
                     {money(now)}
                   </span>{" "}
                   <span className="text-ink-faint">
-                    against {money(paid)} paid
+                    {tr("against")} {money(paid)} {tr("paid")}
                   </span>
                 </p>
                 <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
@@ -127,11 +124,10 @@ export function CellarPanel({
                     onClick={() => onCommand("sellWine", lot.id)}
                     className="btn btn-sm btn-secondary"
                   >
-                    Sell for {money(sellPrice(k, lot, state.week))}
+                    {tr("Sell for")} {money(sellPrice(k, lot, state.week))}
                   </button>
                   <span className="text-ink-faint">
-                    A merchant pays less than a diner. Pouring it is always
-                    worth more.
+                    {tr("A merchant pays less than a diner. Pouring it is always worth more.")}
                   </span>
                 </div>
               </li>
@@ -142,10 +138,10 @@ export function CellarPanel({
 
       {/* ------------------------------------------------------------ the list */}
       <h3 className="mt-4 sign text-[11.5px] text-ink-soft">
-        Buy by the case
+        {tr("Buy by the case")}
         {prestige > 0 && (
           <span className="ml-2 font-normal normal-case tracking-normal text-ink-faint">
-            your list reads {Math.round(prestige)} out of 100
+            {tr("your list reads")} {Math.round(prestige)} {tr("out of 100")}
           </span>
         )}
       </h3>
@@ -158,17 +154,15 @@ export function CellarPanel({
               className="flex flex-col justify-between gap-2 rounded border border-rule-soft p-3 text-xs"
             >
               <div>
-                <p className="font-medium text-ink">{wine.label}</p>
+                <p className="font-medium text-ink">{trx(wine.label)}</p>
                 <p className="mt-0.5 text-ink-faint">
-                  {wine.region} · {wine.style} · {wine.caseSize} bottles
+                  {wine.region} · {wine.style} · {wine.caseSize} {tr("bottles")}
                 </p>
-                <p className="mt-1 text-ink-faint">{wine.blurb}</p>
+                <p className="mt-1 text-ink-faint">{trx(wine.blurb)}</p>
                 <p className="mt-1 text-ink-soft">
-                  At its best in about {Math.round(wine.peak / 52)} year
-                  {Math.round(wine.peak / 52) === 1 ? "" : "s"}, when it is worth
-                  roughly{" "}
-                  {Math.round(maturityOf(wine, wine.peak) * 100)}% of what you
-                  paid.
+                  {tr("At its best in about")} {Math.round(wine.peak / 52)} {tr("year")}
+                  {Math.round(wine.peak / 52) === 1 ? "" : "s"}{tr(", when it is worth roughly")}{" "}
+                  {Math.round(maturityOf(wine, wine.peak) * 100)}{tr("% of what you paid.")}
                 </p>
               </div>
               <div className="flex flex-wrap items-baseline gap-x-2">

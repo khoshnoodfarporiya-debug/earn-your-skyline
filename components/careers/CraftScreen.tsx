@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { kitchen, localSum } from "@/lib/game/careers/chef";
@@ -51,22 +52,18 @@ export function CraftScreen({
       {/* ------------------------------------------------------- the standing */}
       <ChefScene
         art={BRIGADE_ART}
-        kicker="In the trade"
-        title={rank.label}
-        note={rank.blurb}
+        kicker={tr("In the trade")}
+        title={trx(rank.label)}
+        note={trx(rank.blurb)}
         tone={rankAt >= 3 ? "live" : "quiet"}
       >
         <div className="space-y-2 text-xs">
           <p className="text-ink-soft">
-            This is not a title you buy. It is computed from what you have
-            actually done — techniques learned, stars held, the room you run and
-            whether the city has a dish it associates with you — and it decides
-            who will come and work for you, which kitchens will have you for a
-            stage, and what you get offered.
+            {tr("This is not a title you buy. It is computed from what you have actually done — techniques learned, stars held, the room you run and whether the city has a dish it associates with you — and it decides who will come and work for you, which kitchens will have you for a stage, and what you get offered.")}
           </p>
           {next && (
             <p className="text-ink-faint">
-              {next.short} points from{" "}
+              {trx(next.short)} {tr("points from")}{" "}
               <span className="text-ink">{next.rank.label.toLowerCase()}</span>.
             </p>
           )}
@@ -82,7 +79,7 @@ export function CraftScreen({
                       : "border-rule-soft text-ink-faint/60"
                 }`}
               >
-                {r.label}
+                {trx(r.label)}
               </li>
             ))}
           </ol>
@@ -95,17 +92,14 @@ export function CraftScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="tech-h" className="text-sm font-semibold text-ink">
-          What you can do
+          {tr("What you can do")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Fourteen techniques across five disciplines. Every one is learned by
-          doing the work — a block of practice, a week in somebody else&rsquo;s
-          kitchen, or twenty weeks of cooking it — and every one does a stated
-          thing rather than adding to a score.
+          {tr("Fourteen techniques across five disciplines. Every one is learned by doing the work — a block of practice, a week in somebody else’s kitchen, or twenty weeks of cooking it — and every one does a stated thing rather than adding to a score.")}
           {chosen && (
             <>
               {" "}
-              Practice blocks are currently going into{" "}
+              {tr("Practice blocks are currently going into")}{" "}
               <span className="text-ink">
                 {TECHNIQUES.find((t) => t.id === chosen)?.label.toLowerCase()}
               </span>
@@ -120,9 +114,9 @@ export function CraftScreen({
             return (
               <div key={discipline.id}>
                 <h3 className="sign text-[11.5px] text-ink-soft">
-                  {discipline.label}
+                  {trx(discipline.label)}
                 </h3>
-                <p className="text-xs text-ink-faint">{discipline.blurb}</p>
+                <p className="text-xs text-ink-faint">{trx(discipline.blurb)}</p>
                 <ul className="mt-2 space-y-2">
                   {list.map((t) => {
                     const held = progress[t.id] ?? 0;
@@ -144,10 +138,10 @@ export function CraftScreen({
                           <span
                             className={`font-medium ${known ? "text-good" : "text-ink"}`}
                           >
-                            {t.label}
+                            {trx(t.label)}
                           </span>
                           <span className="text-ink-faint">
-                            {known ? "Learned" : `${held} of ${t.cost}`}
+                            {known ? tr("Learned") : tr("{held} of {cost}", { held: held, cost: t.cost })}
                           </span>
                         </div>
                         {!known && (
@@ -160,7 +154,7 @@ export function CraftScreen({
                             />
                           </span>
                         )}
-                        <p className="mt-1 text-ink-faint">{t.blurb}</p>
+                        <p className="mt-1 text-ink-faint">{trx(t.blurb)}</p>
                         <p className="mt-0.5 text-ink-soft">{t.effect}</p>
                         {!known && (
                           <div className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
@@ -170,7 +164,7 @@ export function CraftScreen({
                                 refuses to ship. */}
                             {chosen === t.id ? (
                               <span className="rounded border border-chef/50 px-2.5 py-1 text-chef">
-                                Practising this
+                                {tr("Practising this")}
                               </span>
                             ) : (
                               <button
@@ -179,7 +173,7 @@ export function CraftScreen({
                                 onClick={() => onCommand("setPractice", t.id)}
                                 className="btn btn-sm btn-secondary"
                               >
-                                Practise this
+                                {tr("Practise this")}
                               </button>
                             )}
                             {locked && (
@@ -203,16 +197,14 @@ export function CraftScreen({
         className="rounded-lg border border-rule bg-card p-4"
       >
         <h2 id="stage-h" className="text-sm font-semibold text-ink">
-          A week in somebody else&rsquo;s kitchen
+          {tr("A week in somebody else’s kitchen")}
         </h2>
         <p className="mt-1 text-xs text-ink-faint">
-          Unpaid, exhausting, and the fastest way to learn anything. You pay for
-          the travel and you lose most of the week — the services you were going
-          to open are services you do not open, and the rent arrives anyway.
+          {tr("Unpaid, exhausting, and the fastest way to learn anything. You pay for the travel and you lose most of the week — the services you were going to open are services you do not open, and the rent arrives anyway.")}
         </p>
         {staging && (
           <p className="mt-2 rounded border border-chef/45 px-3 py-1.5 text-xs text-chef">
-            You are away this week. Your own kitchen is running without you.
+            {tr("You are away this week. Your own kitchen is running without you.")}
           </p>
         )}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -226,14 +218,13 @@ export function CraftScreen({
                 className="flex flex-col justify-between gap-2 rounded border border-rule-soft p-3 text-xs"
               >
                 <div>
-                  <p className="font-medium text-ink">{stage.label}</p>
+                  <p className="font-medium text-ink">{trx(stage.label)}</p>
                   <p className="mt-0.5 text-ink-faint">
                     {stage.city} · {stage.discipline}
                   </p>
-                  <p className="mt-1 text-ink-faint">{stage.blurb}</p>
+                  <p className="mt-1 text-ink-faint">{trx(stage.blurb)}</p>
                   <p className="mt-1 text-ink-soft">
-                    {stage.points} points, +{stage.burnout} burnout, and most of
-                    a week you will not trade in.
+                    {stage.points} {tr("points, +")}{stage.burnout} {tr("burnout, and most of a week you will not trade in.")}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-baseline gap-x-2">
@@ -247,7 +238,7 @@ export function CraftScreen({
                   </button>
                   {(why || poor || staging) && (
                     <span className="text-ink-faint">
-                      {why ?? (poor ? "Costs more than you have" : "Not yet — you are away this week")}
+                      {why ?? (poor ? tr("Costs more than you have") : tr("Not yet — you are away this week"))}
                     </span>
                   )}
                 </div>

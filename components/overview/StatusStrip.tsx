@@ -1,5 +1,6 @@
 "use client";
 
+import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { cashTone, weeklyBurnFor } from "@/lib/ui/constraint";
@@ -25,7 +26,7 @@ export function StatusStrip({
   state: RunState;
   /** The career's objective progress, 0–1. */
   goal: number;
-  /** Optional projected cash impact from the current week's plan (e.g. "+$1,200"). */
+  /** Optional projected cash impact from the current week's plan. */
   projectedCash?: { value: string; tone: "good" | "bad" | "neutral" };
 }) {
   /* Career-dispatched: the Chef's rent and wages, the Solicitor's chambers
@@ -50,7 +51,7 @@ export function StatusStrip({
          the burn is genuinely zero — a Physician before the first lease. */
       sub:
         burn > 0
-          ? `${money(burn)}/wk out`
+          ? tr("{v0}/wk out", { v0: money(burn) })
           : weeklyBurnFor(state) === 0
             ? "no fixed costs"
             : "",
@@ -74,7 +75,7 @@ export function StatusStrip({
       <dl className="grid grid-cols-3 gap-px bg-rule-soft">
         {cells.map((c) => (
           <div key={c.label} className="min-w-0 bg-card px-3 py-2.5 sm:px-4">
-            <dt className="sign text-[11.5px] text-ink-faint">{c.label}</dt>
+            <dt className="sign text-[11.5px] text-ink-faint">{trx(c.label)}</dt>
             <dd
               aria-label={`${c.label}: ${c.value} ${c.sub}`}
               className={`num mt-0.5 truncate text-[18px] font-semibold leading-tight tracking-tight sm:text-[22px] ${toneClass[c.tone]}`}
@@ -82,7 +83,7 @@ export function StatusStrip({
               <AnimatedNumber value={c.raw} format={(n) => money(Math.round(n))} />
             </dd>
             <dd aria-hidden className="mt-0.5 flex items-center gap-1.5 truncate text-[12px] leading-none text-ink-faint">
-              <span className="truncate">{c.sub}</span>
+              <span className="truncate">{trx(c.sub)}</span>
               {c.preview && (
                 <span
                   className={`num shrink-0 rounded px-1 py-0.5 text-[10.5px] font-semibold ${
@@ -102,9 +103,9 @@ export function StatusStrip({
         <div className="min-w-0 bg-card px-3 py-2.5 sm:px-4">
           <div className="flex items-start justify-between gap-1">
             <div className="min-w-0">
-              <dt className="sign text-[11.5px] text-ink-faint">Goal</dt>
+              <dt className="sign text-[11.5px] text-ink-faint">{tr("Goal")}</dt>
               <dd
-                aria-label={`Goal: ${pct}% of the way`}
+                aria-label={tr("Goal: {pct}% of the way", { pct: pct })}
                 className="num mt-0.5 text-[18px] font-semibold leading-tight tracking-tight text-clinical sm:text-[22px]"
               >
                 <AnimatedNumber value={pct} format={(n) => `${Math.round(n)}%`} />

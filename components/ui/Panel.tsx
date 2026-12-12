@@ -1,3 +1,4 @@
+import { trx } from "@/lib/i18n/core";
 import type { ReactNode } from "react";
 
 /**
@@ -65,12 +66,12 @@ export function StatRow({
     <div className="grid grid-cols-2 gap-px bg-rule-soft sm:grid-cols-4">
       {stats.map((s) => (
         <div key={s.label} className="bg-card px-5 py-3.5">
-          <p className="t-label text-ink-faint">{s.label}</p>
+          <p className="t-label text-ink-faint">{trx(s.label)}</p>
           <p className={`t-value mt-1 ${s.tone ? TONE_TEXT[s.tone] : "text-ink"}`}>
             {s.value}
           </p>
           {s.note ? (
-            <p className="mt-0.5 text-[12px] text-ink-faint">{s.note}</p>
+            <p className="mt-0.5 text-[12px] text-ink-faint">{trx(s.note)}</p>
           ) : null}
         </div>
       ))}
