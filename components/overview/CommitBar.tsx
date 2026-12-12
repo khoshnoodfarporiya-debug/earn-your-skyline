@@ -1,6 +1,7 @@
 "use client";
 
 import { Tick } from "../ui/Tick";
+import { sfx } from "@/lib/ui/sound";
 
 /**
  * The primary action, pinned within thumb reach on mobile.
@@ -32,6 +33,12 @@ export function CommitBar({
   const remaining = budget - spent;
   const ready = spent > 0;
 
+  const handleCommit = () => {
+    if (!ready) return;
+    sfx.commit();
+    onCommit();
+  };
+
   return (
     <div
       /* Hides at the same breakpoint the bottom nav does, or it would float
@@ -47,13 +54,17 @@ export function CommitBar({
                 {Array.from({ length: budget }, (_, i) => (
                   <span
                     key={i}
-                    className={`time-dot h-2 w-2 rounded-full ${i < remaining ? "bg-clinical" : "bg-rule"}`}
+                    className={`time-dot h-2 w-2 rounded-full ${
+                      i < spent ? "bg-clinical" : "bg-rule"
+                    }`}
                   />
                 ))}
               </span>
             )}
             <p className="sign text-[11.5px] text-ink-faint">
-              {remaining === 0 ? "Week planned" : `${remaining} of ${budget} free`}
+              {remaining === 0
+                ? "Week planned"
+                : `${remaining} of ${budget} free`}
             </p>
           </div>
           {headline && (
@@ -74,7 +85,7 @@ export function CommitBar({
           )}
         </div>
         <button
-          onClick={onCommit}
+          onClick={handleCommit}
           data-tour="commit"
           disabled={!ready}
           className="btn btn-primary btn-lg shrink-0"

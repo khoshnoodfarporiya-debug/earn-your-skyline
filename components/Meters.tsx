@@ -7,8 +7,8 @@ import { formatResource } from "@/lib/game/format";
 function tone(polarity: string, value: number, max: number) {
   const pct = value / max;
   const bad = polarity === "lower-better" ? pct : 1 - pct;
-  if (bad > 0.75) return { bar: "#FF6B6B", text: "text-alarm" };
-  if (bad > 0.5) return { bar: "#FFB020", text: "text-caution" };
+  if (bad > 0.75) return { bar: "#EF6461", text: "text-alarm" };
+  if (bad > 0.5) return { bar: "#F59E55", text: "text-caution" };
   return { bar: "rgb(var(--accent))", text: "text-ink" };
 }
 

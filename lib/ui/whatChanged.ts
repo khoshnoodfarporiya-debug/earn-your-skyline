@@ -303,3 +303,29 @@ export const changeGroups = (
     { title: "You and your team", items: c.people },
     { title: "New", items: c.opportunities },
   ].filter((g) => g.items.length > 0);
+
+/**
+ * The week in one plain sentence, for every career: how it went, and the
+ * biggest money line behind it. Read from the ledger only, so it never says
+ * anything the lines below do not show.
+ */
+export function weekVerdict(ledger: LedgerLine[]): string {
+  const net = ledger.reduce((n, l) => n + (l.amount ?? 0), 0);
+  const lines = ledger.filter((l) => (l.amount ?? 0) !== 0);
+  if (lines.length === 0) return "A quiet week: no money came in or went out.";
+  const income = lines
+    .filter((l) => (l.amount ?? 0) > 0)
+    .sort((a, b) => (b.amount ?? 0) - (a.amount ?? 0))[0];
+  const cost = lines
+    .filter((l) => (l.amount ?? 0) < 0)
+    .sort((a, b) => (a.amount ?? 0) - (b.amount ?? 0))[0];
+  if (Math.abs(net) < 1) return "You broke even this week.";
+  if (net > 0) {
+    return income
+      ? `A good week: you made ${money(net)}, most of it from ${income.label.toLowerCase()}.`
+      : `A good week: you made ${money(net)}.`;
+  }
+  return cost
+    ? `A hard week: you lost ${money(-net)}. The biggest cost was ${cost.label.toLowerCase()}.`
+    : `A hard week: you lost ${money(-net)}.`;
+}

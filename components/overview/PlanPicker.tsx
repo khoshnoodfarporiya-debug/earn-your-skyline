@@ -10,6 +10,7 @@ import {
 } from "@/lib/ui/recommend";
 import { clampPlan } from "./QuickPlan";
 import { ActionBoard } from "../ActionBoard";
+import { sfx } from "@/lib/ui/sound";
 
 /**
  * YOUR PLAN THIS WEEK
@@ -76,6 +77,39 @@ export function PlanPicker({
   const burnout = state.r.burnout ?? 0;
   const restless = (a: Allocation) => burnout >= 68 && (a.rest ?? 0) === 0;
 
+  /* Colour-coded visual blocks for the week: Work (accent), Growth/Study (gold),
+     Rest (good), Free (rule). Lets players see the shape of their week at a glance. */
+  const blockSegments = (() => {
+    const segs: { id: string; label: string; kind: "rest" | "growth" | "work" }[] = [];
+    for (const action of career.actions) {
+      const units = alloc[action.id] ?? 0;
+      if (units <= 0) continue;
+      const blocks = units * action.timeCost;
+      const kind =
+        action.id === "rest" || /rest|recover|sleep|off/i.test(action.id)
+          ? "rest"
+          : /study|train|research|cpd|develop|test|design|prep|canvas|fund|pitch/i.test(action.id)
+            ? "growth"
+            : "work";
+      for (let i = 0; i < blocks; i++) {
+        segs.push({ id: `${action.id}-${i}`, label: action.label, kind });
+      }
+    }
+    return segs;
+  })();
+
+  /* Quick micro-impact hint per plan pill so players can compare strategies
+     without tapping blindly and scrolling down to the forecast. */
+  const pillHint = (a: Allocation): { text: string; tone: "good" | "bad" | "neutral" } | null => {
+    const b = career.briefing(state, a);
+    const pick =
+      b.find((x) => /\b(net|cash|takings|margin|profit)\b/i.test(x.label)) ??
+      b.find((x) => /^[+\-−]?\$/.test(x.value.trim())) ??
+      b[0];
+    if (!pick) return null;
+    return { text: pick.value, tone: pick.tone };
+  };
+
   const title = current
     ? current.label
     : isRepeat
@@ -107,8 +141,33 @@ export function PlanPicker({
         <h3 className="display mt-1 text-[20px] leading-tight text-ink">
           {title}
         </h3>
+        {budget > 0 && budget <= 12 && (
+          <div
+            aria-hidden
+            className="mt-2.5 flex h-2 w-full gap-1"
+            title={`${spent} of ${budget} blocks assigned`}
+          >
+            {Array.from({ length: budget }, (_, i) => {
+              const seg = blockSegments[i];
+              const color = !seg
+                ? "bg-rule/60"
+                : seg.kind === "rest"
+                  ? "bg-good"
+                  : seg.kind === "growth"
+                    ? "bg-gold"
+                    : "bg-clinical";
+              return (
+                <span
+                  key={i}
+                  title={seg ? seg.label : "Free block"}
+                  className={`h-full flex-1 rounded-full transition-colors duration-200 ${color}`}
+                />
+              );
+            })}
+          </div>
+        )}
         {spent > 0 && (
-          <p className="num mt-1 text-[13.5px] font-semibold text-ink">
+          <p className="num mt-2 text-[13.5px] font-semibold text-ink">
             {describePlan(career, alloc)}
           </p>
         )}
@@ -123,20 +182,40 @@ export function PlanPicker({
           {choices.map((c, i) => {
             const on = samePlan(c.alloc, alloc);
             const warn = restless(c.alloc);
+            const hint = pillHint(c.alloc);
             return (
               <button
                 key={c.kind}
                 type="button"
                 aria-pressed={on}
-                onClick={() => onAllocate(() => c.alloc)}
+                onClick={() => {
+                  sfx.select();
+                  onAllocate(() => c.alloc);
+                }}
                 title={describePlan(career, c.alloc)}
                 className={`choice ${on ? "is-on" : ""} ${warn ? "border-caution/50" : ""}`}
               >
-                {c.label}
+                <span>{c.label}</span>
+                {hint && (
+                  <span
+                    aria-hidden
+                    className={`num text-[11px] font-medium ${
+                      on
+                        ? "opacity-90"
+                        : hint.tone === "good"
+                          ? "text-good/90"
+                          : hint.tone === "bad"
+                            ? "text-alarm/90"
+                            : "text-ink-faint"
+                    }`}
+                  >
+                    {hint.text}
+                  </span>
+                )}
                 {i === 0 && <span className="sr-only"> (recommended)</span>}
                 {warn && (
                   <>
-                    <span aria-hidden className="ml-1.5 text-caution">⚠</span>
+                    <span aria-hidden className="ml-0.5 text-caution">⚠</span>
                     <span className="sr-only">
                       {" "}
                       — burnout is {Math.round(burnout)} and this week has no rest in it
@@ -150,7 +229,10 @@ export function PlanPicker({
             <button
               type="button"
               aria-pressed={isRepeat}
-              onClick={() => onAllocate(() => repeat)}
+              onClick={() => {
+                sfx.select();
+                onAllocate(() => repeat);
+              }}
               title={describePlan(career, repeat)}
               className={`choice ${isRepeat ? "is-on" : ""}`}
             >

@@ -227,12 +227,9 @@ Suggestions, highest value first:
   - On week 1 the "Learning the ropes" card still pushes it to 882px, just
     below the fold, until that card is hidden.
   - Phones keep their CommitBar unchanged.
-- [ ] **Build screen as a shop, not a gallery.**
-  - Filters: Can buy now, Owned, Later.
-  - Collapsible groups.
-  - Compact rows with thumbnails on phones instead of full image cards.
-  - Default to what is affordable now; locked items collapse into one "Saving
-    toward" line.
+- [x] **Build screen as a shop, not a gallery.** (Completed 12 Dec 2026: compact
+      rows landed in beta.12; smart filter pills `All / Can buy / Owned / Later`
+      and progress-to-afford bars added to `PurchaseShelf` and `PurchaseCard`.)
 - [x] **One status source.** Keep the sticky strip. Drop the duplicated figures
       from the hero, or shrink the hero to a slim title bar after week 1.
       (Done with the Week screen build, section 8 step 5.)

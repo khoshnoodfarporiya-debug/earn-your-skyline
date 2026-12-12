@@ -180,32 +180,34 @@ function RoomScreen({
 
       <section
         aria-labelledby="kit-h"
-        className="rounded-lg border border-rule bg-card p-4"
+        className="form overflow-hidden"
       >
-        <h2 id="kit-h" className="text-sm font-semibold text-ink">
-          What is installed
-        </h2>
-        <p className="mt-1 text-xs text-ink-faint">
-          {installed.length === 0
-            ? "Nothing but the room and what you carry in."
-            : `${money(kitUpkeep(k))} a week in power and servicing, running whether you cook or not.${
-                extraShelfLife(k) > 0
-                  ? ` Everything in the larder keeps ${extraShelfLife(k)} week${extraShelfLife(k) === 1 ? "" : "s"} longer than it would bare.`
-                  : ""
-              }`}
-        </p>
+        <div className="form-head px-4 py-3 sm:px-5">
+          <h2 id="kit-h" className="t-card text-ink">
+            What is installed
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-ink-soft">
+            {installed.length === 0
+              ? "Nothing but the room and what you carry in."
+              : `${money(kitUpkeep(k))} a week in power and servicing, running whether you cook or not.${
+                  extraShelfLife(k) > 0
+                    ? ` Everything in the larder keeps ${extraShelfLife(k)} week${extraShelfLife(k) === 1 ? "" : "s"} longer than it would bare.`
+                    : ""
+                }`}
+          </p>
+        </div>
         {installed.length > 0 && (
-          <ul className="mt-3 space-y-2">
+          <ul className="divide-y divide-rule-soft">
             {installed.map((x) => (
               <li
                 key={x.id}
-                className="flex flex-wrap items-baseline justify-between gap-x-3 rounded border border-rule-soft px-3 py-2 text-xs"
+                className="flex flex-wrap items-baseline justify-between gap-x-3 px-4 py-2.5 text-xs sm:px-5"
               >
-                <span className="font-medium text-ink">{x.label}</span>
-                <span className="text-ink-faint">
+                <span className="text-[13.5px] font-medium text-ink">{x.label}</span>
+                <span className="text-ink-soft">
                   {kitEffects(x).join(" · ") || "—"}
                 </span>
-                <span className="w-full text-ink-faint">
+                <span className="num w-full text-ink-faint">
                   {money(Math.round(x.upkeep * capitalIndex(k)))}/wk upkeep
                 </span>
               </li>

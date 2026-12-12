@@ -495,6 +495,17 @@ body {
   --accent-tint: 36 40 20;
 }
 
+/* Career-tinted ambient room light: each profession subtly warms the top
+   edge of the canvas in its own quiet lamplight hue. */
+[data-career] {
+  background-image: radial-gradient(
+    90% 420px at 50% -120px,
+    rgb(var(--accent) / 0.065),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
+}
+
 /* Credential badge — your post-nominals, lit. */
 .stamp {
   border: 1px solid rgb(var(--accent) / 0.4);
@@ -729,6 +740,84 @@ details[open] > .fold-body {
   animation: tick 420ms ease-out both;
 }
 
+.tick-soft {
+  animation: tick 360ms ease-out both;
+}
+
+/* Choreographed staggered entrance for week results and cards. */
+@keyframes stagger-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.stagger-1 {
+  animation: stagger-rise 220ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+.stagger-2 {
+  animation: stagger-rise 240ms cubic-bezier(0.22, 1, 0.36, 1) 110ms both;
+}
+.stagger-3 {
+  animation: stagger-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+/* Subtle architectural drift on hero & event photography so scenes breathe. */
+@keyframes art-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.045);
+  }
+}
+.art-drift {
+  animation: art-drift 18s ease-out both;
+  will-change: transform;
+}
+
+/* Time-block dots sweep briskly when committing a week. */
+@keyframes commit-dot {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  45% {
+    transform: scale(1.45);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.75);
+    opacity: 0.25;
+  }
+}
+.commit-dot-sweep {
+  animation: commit-dot 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Living skyline windows illuminate smoothly as objective progress climbs. */
+.skyline-window {
+  transition:
+    fill 450ms ease,
+    opacity 450ms ease;
+}
+
+/* Active choice pill subtle tactile settle. */
+@keyframes pill-settle {
+  0% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.choice.is-on {
+  animation: pill-settle 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* The week's time, one dot per block: it lights and dims rather than
    blinking between states. */
 .time-dot {
@@ -935,6 +1024,13 @@ details[open] > .fold-body {
   .swap-in,
   .sheet-in,
   .tick,
+  .tick-soft,
+  .stagger-1,
+  .stagger-2,
+  .stagger-3,
+  .art-drift,
+  .commit-dot-sweep,
+  .choice.is-on,
   details[open] > .fold-body,
   .route-draw,
   .route-flow,
@@ -970,6 +1066,7 @@ details[open] > .fold-body {
   }
   .gauge::before,
   .time-dot,
+  .skyline-window,
   .tour-spot,
   .tour-bubble {
     transition: none;

@@ -1668,3 +1668,55 @@ so the PR was merged directly with a merge commit, `66dfd9d`. Tag
 beta.15 were not made: those versions reached `main` together, inside this
 one release. Vercel's production deploy of `66dfd9d` was started.
 
+### 12 Dec 2026 — Antigravity: motion, clarity and design mastery pass (Phases 1–3)
+
+Branch `feature/practice-week` (uncommitted, per standing rule). Full 3-phase
+UX, motion and visual consistency upgrade requested by the owner:
+
+- **Phase 1 (Motion & core turn loop):**
+  - `components/ui/AnimatedNumber.tsx`: rolling tabular-num interpolation
+    (ease-out quart, reduced-motion safe) wired into `StatusStrip` (Cash, Debt,
+    Goal %) and `WeekReview` (rolling Net hero figure).
+  - `components/ui/SkylineProgress.tsx`: living architectural SVG skyline
+    whose windows illuminate progressively as objective progress rises from 0%
+    to 100%, shown in `OverviewHero` (sm+) and `StatusStrip` (mobile).
+  - `app/globals.css`: career-tinted ambient room glow on `[data-career]`,
+    staggered reveal utilities (`.stagger-1..3`), subtle hero/event Ken Burns
+    drift (`.art-drift`), commit-week dot sweep (`.commit-dot-sweep`), and
+    tactile pill settle (`.choice.is-on`), all switched off under
+    `prefers-reduced-motion: reduce`.
+  - `components/overview/StatusStrip.tsx` & `Overview.tsx`: live projected cash
+    delta pill right in the sticky status strip while planning.
+  - `components/overview/CommitBar.tsx` & `Overview.tsx`: 240ms sequential
+    time-block sweep beat when committing a week.
+  - `components/WeekReview.tsx`: Verdict + rolling Net at the top, full
+    line-by-line ledger collapsed inside `<details>` when an event or key
+    changes are present so urgent decisions never sit below a long table.
+- **Phase 2 (Easiness & zero-confusion UX):**
+  - `components/overview/PlanPicker.tsx`: colour-coded segmented time-block bar
+    (Work / Growth / Rest / Free) + live micro-impact preview on each one-tap
+    plan pill.
+  - `components/nav/SectionNav.tsx` & `components/Game.tsx`: per-screen alert
+    dots routed straight to the sub-tab that needs attention.
+  - `components/onboarding/GuidedTour.tsx`: slim top progress bar across all
+    11 practice-week steps.
+  - `components/purchase/PurchaseShelf.tsx` & `PurchaseCard.tsx`: smart shop
+    filter pills (`All` / `Can buy` / `Owned` / `Later`) and progress-to-afford
+    bars on unaffordable items.
+- **Phase 3 (Visual unity & tactile foley):**
+  - `lib/ui/sound.ts` & `components/Game.tsx`: zero-asset synthesised Web Audio
+    late-night foley (block tick, plan select, week close, purchase/profit
+    chime, warning note) with a one-tap mute toggle in the header.
+  - Unified legacy bordered panels in `Shelf.tsx`, `ChefScreens.tsx`,
+    `AccountGate.tsx`, and semantic palette tokens in `Meters.tsx` and
+    `Overview.tsx`.
+- **Verified:** `npm run typecheck` (pass), `npx eslint app components lib scripts`
+  (0 errors, 0 warnings; note pre-existing untracked `eys-fix-news-repeats/`
+  folder fails global `eslint .`), `npm run check` (all ~2,100+ engine checks
+  pass), `npx tsx scripts/cities.ts 12` (all balance contracts hold), `npm run
+  build` (pass, all 7 static routes built), and full Playwright suite (`npm run
+  e2e`: 420 passed on first run + 17 failures fixed and re-verified — removed
+  commit `setTimeout` race and ensured practice week always pre-fills its
+  recommended plan — all 437 active tests passing, 1 skipped).
+
+

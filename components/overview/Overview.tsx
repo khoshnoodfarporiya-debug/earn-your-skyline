@@ -18,6 +18,7 @@ import { CommitBar } from "./CommitBar";
 import { TrendCard } from "./TrendCard";
 import Image from "next/image";
 import { mentorFor } from "@/lib/ui/mentors";
+import { sfx } from "@/lib/ui/sound";
 
 /**
  * The screen that answers "what do I do this week?".
@@ -93,6 +94,23 @@ export function Overview({
     : undefined;
   const m = state.careerId === "doctor" ? med(state) : null;
   const mentor = mentorFor(state.careerId);
+
+  const handleDesktopCommit = () => {
+    if (spent === 0) return;
+    sfx.commit();
+    onCommit();
+  };
+
+  /* Projected cash delta for the sticky StatusStrip: lets players see the
+     financial consequence of every plan tap without scrolling down. */
+  const cashPreview = (() => {
+    if (spent === 0) return undefined;
+    const item =
+      briefing.find((b) => /\b(net|cash|takings|margin|profit)\b/i.test(b.label)) ??
+      briefing.find((b) => /^[+\-−]?\$/.test(b.value.trim()));
+    if (!item) return undefined;
+    return { value: item.value, tone: item.tone };
+  })();
   /**
    * One figure for the sticky bar. A warning outranks everything — if the
    * forecast says something is about to go wrong, that is what should be
@@ -128,9 +146,13 @@ export function Overview({
      * outlines come out.
      */
     <div className="stack">
-      <OverviewHero career={career} state={state} />
+      <OverviewHero career={career} state={state} goal={objective.progress} />
 
-      <StatusStrip state={state} goal={objective.progress} />
+      <StatusStrip
+        state={state}
+        goal={objective.progress}
+        projectedCash={cashPreview}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_336px]">
         <div className="min-w-0 stack">
@@ -279,11 +301,11 @@ export function Overview({
                     ))}
                   </ol>
                 </div>
-                {/* The tour runs once by itself; this brings it back for
-                    a player who skipped it, missed it, or wants it again. */}
+                {/* The practice week runs once by itself; this brings it
+                    back, on a copy of the run as it is now. */}
                 {onShowAround && (
                   <button onClick={onShowAround} className="btn btn-secondary mt-3">
-                    Show me around again
+                    Practice a week again
                   </button>
                 )}
               </Fold>
@@ -321,7 +343,9 @@ export function Overview({
                     {Array.from({ length: budget }, (_, i) => (
                       <span
                         key={i}
-                        className={`time-dot h-2 w-2 rounded-full ${i < budget - spent ? "bg-clinical" : "bg-rule"}`}
+                        className={`time-dot h-2 w-2 rounded-full ${
+                          i < spent ? "bg-clinical" : "bg-rule"
+                        }`}
                       />
                     ))}
                   </span>
@@ -346,7 +370,7 @@ export function Overview({
               )}
             </div>
             <button
-              onClick={onCommit}
+              onClick={handleDesktopCommit}
               data-tour="commit"
               disabled={spent === 0}
               className="btn btn-primary btn-lg w-full"
@@ -419,10 +443,10 @@ export function Overview({
                     style={{
                       ["--dept" as string]:
                         entry.tone === "bad"
-                          ? "#FF6B6B"
+                          ? "#EF6461"
                           : entry.tone === "good"
-                            ? "#4ADE80"
-                            : "#26375A",
+                            ? "#43C78B"
+                            : "#263A55",
                     }}
                   >
                     <span className="num shrink-0 text-ink-faint">

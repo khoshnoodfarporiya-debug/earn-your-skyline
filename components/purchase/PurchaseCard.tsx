@@ -193,6 +193,19 @@ export function PurchaseCard({
         {status && (
           <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-snug">{status}</p>
         )}
+        {!item.owned && item.shortfall > 0 && item.price > 0 && (
+          <div
+            aria-hidden
+            className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-rule-soft"
+          >
+            <span
+              className="block h-full rounded-full bg-caution/75 transition-[width] duration-300"
+              style={{
+                width: `${Math.max(4, Math.min(96, Math.round(((item.price - item.shortfall) / item.price) * 100)))}%`,
+              }}
+            />
+          </div>
+        )}
 
         <div className="mt-2 flex gap-2">
           <Action item={item} onBuy={onBuy} busy={busy} />
