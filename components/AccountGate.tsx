@@ -115,7 +115,7 @@ export function AccountGate({
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-void px-4 py-10">
-      <div className="w-full max-w-md">
+      <div className="rise w-full max-w-md">
         {/* ------------------------------------------------------ the name */}
         <header className="text-center">
           <div className="flex justify-center text-left">
@@ -132,7 +132,7 @@ export function AccountGate({
 
         <InstallHint className="mt-5" />
 
-        <div className="mt-6 rounded-lg border border-rule bg-card p-5">
+        <div className="form mt-6 p-5">
           {/* --------------------------------------------------- unlocking */}
           {unlocking ? (
             <form onSubmit={submitUnlock}>

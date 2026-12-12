@@ -1,5 +1,7 @@
+import { chefMilestones } from "./chefWeek";
 import { tr } from "@/lib/i18n/core";
 import type { LedgerLine, RunState } from "../game/types";
+import { kitchen } from "../game/careers/chef";
 import { med } from "../game/careers/doctor";
 import { REP_BY_ID, recentRepChanges } from "../game/reputation";
 import { cultureScore } from "../game/medical/culture";
@@ -73,6 +75,30 @@ export function whatChanged(
     risks: [],
     opportunities: [],
   };
+  if (after.careerId === "chef") {
+    const service = kitchen(after).lastService;
+    if (service?.shortOfFood) {
+      out.risks.push({
+        label: tr("Food ran short"),
+        value: tr("{count} customers", { count: service.shortOfFood }),
+        because: tr("There was not enough usable food for these customers. Order stock before the next service."),
+        tone: "bad",
+        go: { label: tr("Check the Larder"), destination: "larder" },
+      });
+    }
+    const previous = chefMilestones(before);
+    for (const [index, milestone] of chefMilestones(after).entries()) {
+      if (milestone.done && !previous[index].done) {
+        out.opportunities.push({
+          label: milestone.title,
+          value: tr("Milestone reached"),
+          because: tr("You reached another step towards a sustainable kitchen."),
+          tone: "good",
+          go: { label: tr("Back to your week"), destination: "overview" },
+        });
+      }
+    }
+  }
   if (after.careerId !== "doctor") return out;
   const m = med(after);
 

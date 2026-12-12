@@ -7,6 +7,7 @@ import type { CareerDef, RunState } from "@/lib/game/types";
 import type { Allocation } from "@/lib/game/engine";
 import { money } from "@/lib/game/format";
 import { ActionIcon } from "./Icons";
+import { play } from "@/lib/ui/sound";
 
 /*
  * COMPACT BY DEFAULT.
@@ -91,6 +92,7 @@ export function ActionBoard({
    * would silently discard everything allocated before it.
    */
   const set = (id: string, delta: number) => {
+    play("tap");
     onChange((prev) => {
       const action = career.actions.find((a) => a.id === id);
       if (!action) return prev;

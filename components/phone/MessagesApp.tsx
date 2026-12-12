@@ -1,6 +1,8 @@
 "use client";
 
 import { tr, trx } from "@/lib/i18n/core";
+import Image from "next/image";
+import { lifeMessageScene } from "@/lib/ui/lifeArt";
 import { useState } from "react";
 import type { RunState } from "@/lib/game/types";
 import type { PostEffect } from "@/lib/game/medical/types";
@@ -38,6 +40,7 @@ interface Row {
   tag: string;
   body: string;
   read: boolean;
+  scene?: string;
   replies?: { label: string; detail?: string; reply: string; chips: EffectChip[]; afford?: boolean }[];
   answered?: number;
   /** The command and the id that answer it. */
@@ -91,6 +94,7 @@ export function MessagesApp({
       const name = msg.from === "world" ? (msg.sender ?? "Someone") : (who?.name ?? "Your family");
       return {
         key: `l-${msg.id}`,
+        scene: lifeMessageScene(msg.id),
         week: msg.week,
         from: name,
         handle: msg.from === "world" ? `life-world-${name}` : `life-${msg.from}`,
@@ -171,6 +175,12 @@ export function MessagesApp({
                 </div>
 
                 <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">{trx(msg.body)}</p>
+
+                {msg.scene && (
+                  <Image src={msg.scene} alt="" width={720} height={480}
+                    sizes="(max-width: 640px) 75vw, 320px"
+                    className="mt-2 aspect-[21/9] w-full rounded-form object-cover" />
+                )}
 
                 {pending && (
                   <div className="mt-3 space-y-2">

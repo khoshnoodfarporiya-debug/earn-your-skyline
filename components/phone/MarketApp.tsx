@@ -1,5 +1,7 @@
 "use client";
 
+import { MERCHANT_ART } from "@/lib/ui/chefArt";
+import { CataloguePhoto } from "../careers/ChefScene";
 import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -93,6 +95,7 @@ export function MarketApp({
           const odds = arrivalOdds(sup, standing);
           return (
             <li key={sup.id} className="px-4 py-3.5">
+              <CataloguePhoto art={MERCHANT_ART[sup.id]} />
               <div className="flex items-baseline justify-between gap-3">
                 <span className="text-[14.5px] font-semibold text-ink">
                   {trx(sup.label)}

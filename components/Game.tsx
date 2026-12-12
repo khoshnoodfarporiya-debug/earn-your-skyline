@@ -27,6 +27,7 @@ import { glossaryFor } from "@/lib/ui/glossary";
 import { LessonCard } from "./onboarding/LessonCard";
 import { GuidedTour, type TourStep } from "./onboarding/GuidedTour";
 import { sectionsFor } from "@/lib/ui/navigation";
+import { kitchen } from "@/lib/game/careers/chef";
 import { planChoices, samePlan } from "@/lib/ui/recommend";
 import { mentorFor, mentorLessonId } from "@/lib/ui/mentors";
 import { Glossary } from "./onboarding/Glossary";
@@ -334,7 +335,7 @@ function GameScreen({
   const budget = career.timeBudget(state);
   const spent = timeSpent(career, alloc);
   useEffect(() => {
-    if (autoplan !== true || state.outcome) return;
+    if ((!practice && autoplan !== true) || state.outcome) return;
     if (filledWeek.current === state.week) return;
     filledWeek.current = state.week;
     if (spent > 0) return;
@@ -345,7 +346,7 @@ function GameScreen({
     }
     // Once per week, on arrival: deliberately not on every change of state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoplan, state.week]);
+  }, [autoplan, practice, state.week]);
   /* Between arrival and commit the run can change (a purchase, a hire). While
      the week is still exactly the plan the game filled in, follow the new
      recommendation; once the player has changed it, it is theirs. */
@@ -429,7 +430,40 @@ function GameScreen({
       return `${n} × ${tr(label)}`;
     });
   const tourSteps: TourStep[] = mentor
-    ? [
+    ? state.careerId === "chef"
+      ? [
+          {
+            title: tr("Let's open your kitchen"),
+            text: tr("Nothing you do here counts. Try one service week, then your real week 1 starts with your cash untouched."),
+          },
+          {
+            target: "chef-ready",
+            screen: "overview",
+            title: tr("Stock the kitchen"),
+            text: tr("Press Order portions below. It buys a standard crate for the price shown. Prep improves capacity; it does not buy food."),
+          },
+          {
+            target: "plan",
+            title: tr("Work, prep and rest"),
+            text: tr("The steady plan opens two services and leaves time for prep and rest. The brigade's capacity is shared by all services; adding services does not add cooks."),
+          },
+          {
+            target: "commit",
+            title: tr("Play the week"),
+            text: tr("Check your stock, then commit. You'll see takings, costs and the kitchen's operating result."),
+            waitFor: "Tap Commit week",
+          },
+          {
+            title: tr("Read your result"),
+            text: tr("Operating profit includes the food used and wasted. Cash also changes when you buy stock or equipment. Your next milestone stays on the Week screen."),
+          },
+          {
+            screen: "overview",
+            title: tr("Now for real"),
+            text: tr("Start with your first customers. Learn the menu, hiring and the city as you grow. You can explore every tab whenever you like."),
+          },
+        ]
+      : [
         {
           title: tr("Hi, I'm {name}", { name: mentor.name }),
           text: tr("I've done this job. Let's play a practice week together, one thing at a time."),
@@ -614,7 +648,10 @@ function GameScreen({
       return (ph ? unreadTotalIn(ph) : 0) + unreadLife(x);
     };
     play("commit");
-    play((result.state.r.cash ?? 0) >= (state.r.cash ?? 0) ? "good" : "bad");
+    const improved = state.careerId === "chef"
+      ? (kitchen(result.state).opening?.lastProfit ?? 0) >= 0
+      : (result.state.r.cash ?? 0) >= (state.r.cash ?? 0);
+    play(improved ? "good" : "bad");
     if (result.event) play("event");
     else if (unreadOf(result.state) > unreadOf(state)) play("message");
     setState(result.state);
@@ -700,6 +737,12 @@ function GameScreen({
       { severity: "critical" | "warning" | "info"; count: number }
     >
   > = {};
+  const screenBadges: Partial<
+    Record<
+      ScreenId,
+      { severity: "critical" | "warning" | "info"; count: number }
+    >
+  > = {};
   for (const alert of alerts) {
     const target = sectionOf(alert.destination, state.careerId).id;
     const existing = badges[target];
@@ -708,6 +751,13 @@ function GameScreen({
     } else {
       existing.count += 1;
       if (alert.severity === "critical") existing.severity = "critical";
+    }
+    const existingScreen = screenBadges[alert.destination];
+    if (!existingScreen) {
+      screenBadges[alert.destination] = { severity: alert.severity, count: 1 };
+    } else {
+      existingScreen.count += 1;
+      if (alert.severity === "critical") existingScreen.severity = "critical";
     }
   }
 
@@ -874,6 +924,7 @@ function GameScreen({
           active={screen}
           careerId={state.careerId}
           onNavigate={setScreen}
+          badges={screenBadges}
         />
       )}
 
@@ -950,6 +1001,8 @@ function GameScreen({
             onNavigate={setScreen}
             onDismissStep={(id) => setDismissed((d) => [...d, id])}
             onPayLoan={() => dispatch("payLoan", "")}
+            dispatch={dispatch}
+            onFindCook={() => openPhoneOn("agency")}
             onShowAround={practice ? undefined : onPractice}
           />
         )}

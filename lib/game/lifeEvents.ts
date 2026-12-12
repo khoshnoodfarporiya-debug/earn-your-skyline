@@ -45,7 +45,7 @@ export const CELEBRITIES: readonly { name: string; what: string; where: string }
   { name: "Yara Haddad", what: "the tech founder", where: "her foundation's gala" },
 ];
 
-const PARTNER_NAMES = ["Alex", "Noor", "Jamie", "Elena", "Kofi", "Mira", "Luca", "Sasha", "Ren", "Camille"];
+export const PARTNER_NAMES = ["Alex", "Noor", "Jamie", "Elena", "Kofi", "Mira", "Luca", "Sasha", "Ren", "Camille"];
 
 /** The name your partner would have, fixed by the seed. */
 export const partnerNameFor = (s: RunState) =>

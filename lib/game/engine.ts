@@ -348,7 +348,7 @@ export function advanceWeek(
   clampResources(career, s);
 
   // 2. The world's weekly maths.
-  const ledger = career.resolveWeek(s, rng);
+  const ledger = career.resolveWeek(s, rng, actionCash);
   if (actionCash > 0) {
     ledger.unshift({
       label: tr("Week's outlay"),

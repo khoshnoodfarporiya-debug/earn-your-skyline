@@ -10,6 +10,7 @@ import {
   sectionVisual,
 } from "@/lib/ui/visuals";
 import { ArtFrame } from "../visuals/ArtFrame";
+import { SkylineProgress } from "../ui/SkylineProgress";
 
 /**
  * THE OVERVIEW HERO
@@ -31,9 +32,12 @@ import { ArtFrame } from "../visuals/ArtFrame";
 export function OverviewHero({
   career,
   state,
+  goal,
 }: {
   career: CareerDef;
   state: RunState;
+  /** Objective progress 0–1, used to light the skyline silhouette. */
+  goal?: number;
 }) {
   const m = state.careerId === "doctor" ? med(state) : null;
   const stage = m ? practiceStageIndex(m) : -1;
@@ -95,21 +99,35 @@ export function OverviewHero({
         ratio="h-[150px] w-full sm:h-[200px]"
         scrim="full"
         sizes="(min-width: 1152px) 1104px, 100vw"
+        imageClassName="art-drift"
         priority
       >
-        <div className="absolute inset-0 flex flex-col justify-end p-4 sm:p-5">
-          <p className="sign text-[11.5px] text-clinical drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.9)]">
-            {trx(career.label)}
-          </p>
-          <h1
-            id="overview-hero-title"
-            className="display mt-0.5 text-[26px] leading-none text-ink drop-shadow-[0_2px_10px_rgb(var(--c-halo)/0.95)] sm:text-4xl"
-          >
-            {trx(stageLabel)}
-          </h1>
-          <p className="mt-1.5 text-[13.5px] leading-snug text-ink-soft drop-shadow-[0_1px_5px_rgb(var(--c-halo)/0.95)]">
-            {line}
-          </p>
+        <div className="absolute inset-0 flex items-end justify-between gap-4 p-4 sm:p-5">
+          <div className="min-w-0">
+            <p className="sign text-[11.5px] text-clinical drop-shadow-[0_1px_4px_rgb(var(--c-halo)/0.9)]">
+              {trx(career.label)}
+            </p>
+            <h1
+              id="overview-hero-title"
+              className="display mt-0.5 text-[26px] leading-none text-ink drop-shadow-[0_2px_10px_rgb(var(--c-halo)/0.95)] sm:text-4xl"
+            >
+              {trx(stageLabel)}
+            </h1>
+            <p className="mt-1.5 text-[13.5px] leading-snug text-ink-soft drop-shadow-[0_1px_5px_rgb(var(--c-halo)/0.95)]">
+              {line}
+            </p>
+          </div>
+          {goal !== undefined && (
+            <div
+              aria-hidden
+              className="hidden shrink-0 flex-col items-end rounded-form bg-[#070E19]/65 px-2.5 py-2 backdrop-blur-sm sm:flex"
+            >
+              <SkylineProgress progress={goal} />
+              <span className="num mt-1 text-[10.5px] tracking-wider text-clinical">
+                {Math.round(Math.max(0, Math.min(1, goal)) * 100)}% SKYLINE
+              </span>
+            </div>
+          )}
         </div>
       </ArtFrame>
     </section>

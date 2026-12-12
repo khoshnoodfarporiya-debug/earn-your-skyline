@@ -1,12 +1,14 @@
 "use client";
 
 import { tr, trx } from "@/lib/i18n/core";
+import { kitchen } from "@/lib/game/careers/chef";
 import { weekVerdict } from "@/lib/ui/whatChanged";
 import { lifeOf } from "@/lib/game/life";
 import { useEffect, useRef } from "react";
 import type { GameEventDef, LedgerLine, RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
 import { EventVisual } from "./visuals/EventVisual";
+import { AnimatedNumber } from "./ui/AnimatedNumber";
 import type { ScreenId } from "@/lib/ui/navigation";
 import {
   changeGroups,
@@ -50,6 +52,7 @@ export function WeekReview({
   returnFocusTo?: React.RefObject<HTMLElement | null>;
 }) {
   const net = ledger.reduce((sum, l) => sum + (l.amount ?? 0), 0);
+  const opening = state.careerId === "chef" ? kitchen(state).opening : undefined;
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = "week-review-title";
 
@@ -123,12 +126,37 @@ export function WeekReview({
           <p className="num text-[11.5px] text-ink-faint">{tr("RESULTS")}</p>
         </div>
 
-        {/* The week in one plain sentence, first (owner, 29 Nov 2026: make
-            it feel human). */}
-        <div className="border-b border-rule px-5 py-3">
-          <p className="text-[15px] font-semibold leading-snug text-ink">
-            {weekVerdict(ledger)}
-          </p>
+        {/* The week in one plain sentence + rolling net figure right at the
+            top, so the player gets the verdict in one glance. */}
+        <div className="stagger-1 border-b border-rule px-5 py-4">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="min-w-0 flex-1 text-[15px] font-semibold leading-snug text-ink">
+              {opening
+                ? tr("Kitchen operating result: {profit}.", { profit: money(opening.lastProfit) })
+                : weekVerdict(ledger)}
+            </p>
+            <div className="shrink-0 text-right">
+              <span className="t-label block text-ink-faint">{tr("Net")}</span>
+              <span
+                className={`num text-[22px] font-semibold leading-tight tracking-tight ${
+                  net > 0 ? "text-good" : net < 0 ? "text-alarm" : "text-ink"
+                }`}
+              >
+                <AnimatedNumber
+                  value={net}
+                  fromZero
+                  duration={440}
+                  format={(n) => {
+                    const rounded = Math.round(n);
+                    return rounded > 0 ? `+${money(rounded)}` : money(rounded);
+                  }}
+                />
+              </span>
+            </div>
+          </div>
+          {opening && <p className="mt-1 text-[13px] leading-snug text-ink-soft">
+            {tr("After food used and wasted, rent, wages, upkeep, loan interest and planned work. Food used and wasted cost {food}.", { food: money(opening.lastFoodCost) })}
+          </p>}
           {(() => {
             /* Your name, when it moved this week (lib/game/life.ts). */
             const moved = lifeOf(state).log[0];
@@ -139,7 +167,7 @@ export function WeekReview({
             ) : null;
           })()}
           {practice && (
-            <p className="mt-1 text-[13px] text-gold">
+            <p className="mt-1.5 text-[13px] text-gold">
               {tr("Practice week: none of this counts. Your real week 1 is waiting.")}
             </p>
           )}
@@ -147,15 +175,9 @@ export function WeekReview({
 
         {/*
          * What changed, and why, above the ledger.
-         *
-         * The ledger below is complete and correct and answers none of the
-         * questions a player actually has after a week: it says "Patient trust
-         * −4" without saying that a third of arrivals were referred away. Each
-         * line here carries the reason the simulation recorded at the time,
-         * and a way to the screen that does something about it.
          */}
         {!isQuiet(changes) && (
-          <div className="border-b border-rule px-5 py-4">
+          <div className="stagger-2 border-b border-rule px-5 py-4">
             {changeGroups(changes).map((group) => (
               <section key={group.title} className="mb-4 last:mb-0">
                 <h3 className="t-label text-ink-faint">{trx(group.title)}</h3>
@@ -177,59 +199,86 @@ export function WeekReview({
           </div>
         )}
 
-        <div className="px-5 py-4">
-          <h3 className="t-label mb-2 text-ink-faint">{tr("Every line")}</h3>
-          <table className="w-full">
-            <caption className="sr-only">
-              {tr("Income and expenses for week")} {week}
-            </caption>
-            <tbody>
-              {ledger.map((line, i) => (
-                <tr key={i} className="border-b border-rule-soft last:border-0">
-                  <td className="py-2.5 pr-3 align-top">
-                    <span className="text-[14.5px] text-ink">{trx(line.label)}</span>
-                    {line.note && (
-                      <span className="num block text-[12.5px] text-ink-soft">
-                        {trx(line.note)}
-                      </span>
-                    )}
+        {/* Line-by-line ledger: collapsed by default when an event or key
+            changes are already demanding attention, so urgent decisions never
+            sit below a long table. */}
+        <details
+          open={!event && isQuiet(changes)}
+          className="stagger-3 group border-b border-rule"
+        >
+          <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 transition hover:bg-card-high [&::-webkit-details-marker]:hidden">
+            <span className="t-label text-ink-soft">
+              {tr("Every line")} · {ledger.length}
+            </span>
+            <span className="flex items-center gap-2">
+              <span
+                className={`num text-[13px] font-semibold ${
+                  net >= 0 ? "text-good" : "text-alarm"
+                }`}
+              >
+                {money(net)}
+              </span>
+              <span
+                aria-hidden
+                className="text-[18px] leading-none text-ink-faint transition-transform duration-150 group-open:rotate-90 motion-reduce:transition-none"
+              >
+                ›
+              </span>
+            </span>
+          </summary>
+          <div className="fold-body px-5 pb-4">
+            <table className="w-full">
+              <caption className="sr-only">
+                {tr("Income and expenses for week")} {week}
+              </caption>
+              <tbody>
+                {ledger.map((line, i) => (
+                  <tr key={i} className="border-b border-rule-soft last:border-0">
+                    <td className="py-2 pr-3 align-top">
+                      <span className="text-[14px] text-ink">{trx(line.label)}</span>
+                      {line.note && (
+                        <span className="num block text-[12px] text-ink-soft">
+                          {trx(line.note)}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-2 text-right align-top">
+                      {line.amount !== undefined && (
+                        <span
+                          className={`num text-[14px] ${
+                            line.amount >= 0 ? "text-good" : "text-ink"
+                          }`}
+                        >
+                          {money(line.amount)}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-rule">
+                  <td className="pt-2.5 text-[13.5px] font-semibold">
+                    {state.careerId === "chef" ? tr("Weekly ledger total") : tr("Net for the week")}
                   </td>
-                  <td className="py-2.5 text-right align-top">
-                    {line.amount !== undefined && (
-                      <span
-                        className={`num text-[14.5px] ${
-                          line.amount >= 0 ? "text-good" : "text-ink"
-                        }`}
-                      >
-                        {money(line.amount)}
-                      </span>
-                    )}
+                  <td className="pt-2.5 text-right">
+                    <span
+                      className={`num text-lg font-semibold ${
+                        net >= 0 ? "text-good" : "text-alarm"
+                      }`}
+                    >
+                      {money(net)}
+                    </span>
                   </td>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-rule">
-                <td className="pt-3 text-[14px] font-semibold">
-                  {tr("Net for the week")}
-                </td>
-                <td className="pt-3 text-right">
-                  <span
-                    className={`num text-xl font-semibold ${
-                      net >= 0 ? "text-good" : "text-alarm"
-                    }`}
-                  >
-                    {money(net)}
-                  </span>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+              </tfoot>
+            </table>
+          </div>
+        </details>
 
         {event ? (
           <div
-            className="spine border-t border-rule bg-paper"
+            className="stagger-2 spine bg-paper"
             /* Tokens, not the pre-redesign hexes that were left behind here —
                #FF6B6B / #4ADE80 / #FFB020 are a palette the rest of the game
                no longer uses. */
@@ -315,7 +364,7 @@ export function WeekReview({
                 It used to say "nothing went wrong" underneath a list of the
                 things that had gone wrong. */}
             <p className="text-[14.5px] leading-relaxed text-ink-soft">
-              {isQuiet(changes)
+              {isQuiet(changes) && !opening
                 ? tr("A quiet week. Nothing went wrong, which is its own kind of result.")
                 : tr("No event to decide this week. Everything above happened on its own.")}
             </p>

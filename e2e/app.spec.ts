@@ -6785,6 +6785,53 @@ test.describe("the solicitor", () => {
  * a player actually meets them.
  */
 test.describe("guidance in every career", () => {
+
+  test("the Chef can play ten weeks from the Week screen", async ({ page }) => {
+    test.setTimeout(120_000);
+    const problems = watchConsole(page);
+    await page.goto("/");
+    await page.evaluate(() => {
+      window.localStorage.setItem("career-tycoon:autoplan:v1", "1");
+      window.localStorage.setItem("career-tycoon:planner-open:v1", "0");
+    });
+    await page.reload();
+    const card = page.getByRole("button", { name: /^open\s*chef/i }).first();
+    await card.click();
+    await card.click();
+    await page.getByRole("button", { name: /^Begin in Lyon$/ }).click();
+    const ready = page.getByRole("region", { name: "Ready for service" });
+    await expect(ready).toContainText("Serve your first customers");
+    for (let week = 1; week <= 10; week++) {
+      const order = ready.getByRole("button", { name: /^Order 95 portions/ });
+      for (let attempt = 0; attempt < 3 && await order.count(); attempt++) {
+        if (!await order.isEnabled()) break;
+        await order.click();
+      }
+      await expectNoPageOverflow(page);
+      await commitButton(page).click();
+      const review = page.locator('[role="dialog"]:not(.tour-bubble)');
+      await expect(review).toContainText("Kitchen operating result");
+      if (week === 1) await expect(review).toContainText("Milestone reached");
+      await dismissReview(page);
+      await expect(page.locator("header")).toContainText("Week " + (week + 1));
+    }
+    const result = await page.evaluate((id) => {
+      const save = JSON.parse(window.localStorage.getItem(`career-tycoon:p.${id}:save:v11`)!);
+      return { cash: save.r.cash, burnout: save.r.burnout, opening: save.data.kitchen.opening };
+    }, TEST_PLAYER_ID);
+    expect(result.cash).toBeGreaterThan(0);
+    expect(result.burnout).toBeLessThanOrEqual(78);
+    expect(result.opening.serviceWeeks).toBe(10);
+    expect(result.opening.profitableWeeks).toBeGreaterThanOrEqual(3);
+    await page.reload();
+    await page.getByRole("button", { name: /continue your run/i }).click();
+    await expect(ready).toContainText("Hire your first cook");
+    await ready.getByRole("button", { name: "Find a cook" }).click();
+    await expect(page.getByRole("dialog")).toContainText("Brigade staffing");
+    expect(problems).toEqual([]);
+  });
+
+
   const CAREERS = [
     {
       card: /^open\s*chef/i,
@@ -6925,55 +6972,26 @@ test.describe("guidance in every career", () => {
     await expect(lesson).toHaveCount(0);
 
     const next = bubble.getByRole("button", { name: /^Next$/ });
-    /* It teaches, in order: the goal, the numbers, the week, the plans, the
-       career's rule, and what to focus on, before the commit. */
-    const seen: string[] = [];
-    for (let n = 2; n <= 8; n++) {
-      await next.click();
-      await expect(bubble).toContainText(new RegExp(`${n} of \\d+`));
-      seen.push((await bubble.textContent()) ?? "");
-    }
-    const all = seen.join(" ");
-    expect(all).toMatch(/What you're playing for/);
-    expect(all).toMatch(/A week is (6|six) blocks of your time/i);
-    expect(all).toMatch(/constraint is spoilage/i);
-    expect(all).toMatch(/What to focus on/);
-    expect(all).toMatch(/Prep/);
-    /* Back re-reads the step before. */
+    await expect(bubble).toContainText("1 of 6");
+    await next.click();
+    await expect(bubble).toContainText("Stock the kitchen");
+    const ready = page.getByRole("region", { name: "Ready for service" });
+    await ready.getByRole("button", { name: /^Order 95 portions/ }).click();
+    await expect(ready).toContainText("95 portions in stock");
+    await next.click();
+    await expect(bubble).toContainText("Work, prep and rest");
     await bubble.getByRole("button", { name: /^Back$/ }).click();
-    await expect(bubble).toContainText(/7 of \d+/);
+    await expect(bubble).toContainText("Stock the kitchen");
     await next.click();
-    /* One real task first (30 Nov 2026): the larder is empty, so the tour
-       takes the Chef there, then back to the week. */
-    await expect(bubble).toContainText(/Before you play: one thing/);
-    await expect(bubble).toContainText(/Nothing in the larder/);
     await next.click();
-    await expect(bubble).toContainText(/Here: Order produce/);
-    await expect(page.getByRole("main")).toContainText(/Larder|larder/);
-    await next.click();
-    await expect(bubble).toContainText(/Back to your week/);
-    await next.click();
-    /* The commit step has no Next: it waits for the commit. */
     await expect(bubble.getByRole("button", { name: /^Next$/ })).toHaveCount(0);
     await commitButton(page).click();
-    /* The review opens on one plain sentence, and says it was practice. */
     const review = page.locator('[role="dialog"]:not(.tour-bubble)');
-    await expect(review).toContainText(/^.*A (good|hard|quiet) week|You broke even/);
+    await expect(review).toContainText(/Kitchen operating result/);
     await expect(review).toContainText(/none of this counts/);
     await dismissReview(page);
-    await expect(bubble).toContainText(/That was your practice week/);
-    /* Then every tab, each opened while the mentor talks about it. */
-    const visited: string[] = [];
-    for (let i = 0; i < 12; i++) {
-      await next.click();
-      const text = (await bubble.textContent()) ?? "";
-      visited.push(text);
-      if (/Now for real/.test(text)) break;
-    }
-    const tour = visited.join(" ");
-    for (const tab of [/Work: where the job happens/, /World: the city around you/, /Career: you, rather than the business/, /Life: what the money is for/, /Your phone: the people/]) {
-      expect(tour).toMatch(tab);
-    }
+    await expect(bubble).toContainText("Read your result");
+    await next.click();
     await expect(bubble).toContainText(/Now for real/);
     await bubble.getByRole("button", { name: /^Start for real$/ }).click();
     await expect(bubble).toHaveCount(0);

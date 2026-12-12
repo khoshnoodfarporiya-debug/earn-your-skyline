@@ -1794,6 +1794,14 @@ export interface ServiceResult {
 }
 
 export interface KitchenState {
+  /** Opening milestones and the latest kitchen operating result. Older saves start counting next week. */
+  opening?: {
+    serviceWeeks: number;
+    profitableWeeks: number;
+    lastProfit: number;
+    lastFoodCost: number;
+    hired: boolean;
+  };
   premises: string;
   /**
    * Where the kitchen is. Chosen at week one and never changed.

@@ -18,6 +18,7 @@ import { PlanPicker } from "./PlanPicker";
 import { CommitBar } from "./CommitBar";
 import { TrendCard } from "./TrendCard";
 import { LifeCard } from "./LifeCard";
+import { ChefWeek } from "./ChefWeek";
 import Image from "next/image";
 import { mentorFor } from "@/lib/ui/mentors";
 
@@ -68,6 +69,8 @@ export function Overview({
   onDismissStep,
   onPayLoan,
   onShowAround,
+  dispatch,
+  onFindCook,
 }: {
   career: CareerDef;
   state: RunState;
@@ -84,6 +87,8 @@ export function Overview({
   onNavigate: (screen: ScreenId) => void;
   onDismissStep: (id: string) => void;
   onPayLoan: () => void;
+  dispatch: (command: string, arg: string) => void;
+  onFindCook: () => void;
   /** Start the mentor's first-run tour again, from its first step. */
   onShowAround?: () => void;
 }) {
@@ -95,6 +100,17 @@ export function Overview({
     : undefined;
   const m = state.careerId === "doctor" ? med(state) : null;
   const mentor = mentorFor(state.careerId);
+
+  /* Projected cash delta for the sticky StatusStrip: lets players see the
+     financial consequence of every plan tap without scrolling down. */
+  const cashPreview = (() => {
+    if (spent === 0) return undefined;
+    const item =
+      briefing.find((b) => /\b(net|cash|takings|margin|profit)\b/i.test(b.label)) ??
+      briefing.find((b) => /^[+\-−]?\$/.test(b.value.trim()));
+    if (!item) return undefined;
+    return { value: item.value, tone: item.tone };
+  })();
   /**
    * One figure for the sticky bar. A warning outranks everything — if the
    * forecast says something is about to go wrong, that is what should be
@@ -130,9 +146,13 @@ export function Overview({
      * outlines come out.
      */
     <div className="stack">
-      <OverviewHero career={career} state={state} />
+      <OverviewHero career={career} state={state} goal={objective.progress} />
 
-      <StatusStrip state={state} goal={objective.progress} />
+      <StatusStrip
+        state={state}
+        goal={objective.progress}
+        projectedCash={cashPreview}
+      />
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_336px]">
         <div className="min-w-0 stack">
@@ -141,6 +161,9 @@ export function Overview({
               `topAlerts`. Inside the left column rather than above the grid,
               so the pinned commit card beside it starts level with them
               instead of a screen further down. */}
+          {state.careerId === "chef" && (
+            <ChefWeek state={state} alloc={alloc} dispatch={dispatch} onNavigate={onNavigate} onFindCook={onFindCook} />
+          )}
           <NeedsYou
             alerts={topAlerts(alerts)}
             remaining={Math.max(0, alerts.length - topAlerts(alerts).length)}

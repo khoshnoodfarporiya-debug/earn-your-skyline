@@ -2,8 +2,6 @@ import { tr } from "@/lib/i18n/core";
 import type { CareerDef, RunState } from "../game/types";
 import type { Allocation } from "../game/engine";
 import { weeklyBurnFor } from "./constraint";
-import { kitchen } from "../game/careers/chef";
-import { larderCovers } from "../game/careers/kitchen";
 
 /**
  * PLAN IT FOR ME
@@ -14,10 +12,9 @@ import { larderCovers } from "../game/careers/kitchen";
  * The player can commit it as it stands, pick one of three other plans in
  * one tap, or change it block by block.
  *
- * The plans come from the balance harness's bots (`scripts/cities.ts`), which
- * play every career to its goal on allocations like these, so "Steady" is a
- * week that has been shown to work rather than a guess. Only the weekly time
- * is planned: what to buy, hire or take on stays the player's decision.
+ * These are weekly time allocations. Purchases, hiring and other decisions
+ * remain the player's. The Chef's opening plan includes rest, and its stock
+ * requirements are shown beside the plan on the Week screen.
  */
 
 export type PlanKind = "steady" | "earn" | "grow" | "rest";
@@ -53,9 +50,6 @@ const DEFAULT_LABELS: Record<PlanKind, string> = {
 const first = (has: (id: string) => boolean, ...ids: string[]) =>
   ids.find((id) => has(id));
 
-/** The Chef's main service, or none while the larder is empty. */
-const service = (s: RunState, has: (id: string) => boolean, ...ids: string[]) =>
-  larderCovers(kitchen(s)) > 0 ? first(has, ...ids) : undefined;
 
 const PLANS: Record<string, CareerPlans> = {
   doctor: {
@@ -70,15 +64,7 @@ const PLANS: Record<string, CareerPlans> = {
   chef: {
     steady: (s, has) => {
       const main = first(has, "dinner", "counter", "lunch");
-      const second = first(has, "lunch", "counter");
-      /* An empty larder cannot serve anybody: booking services against it
-         is booking empty rooms. Say what unblocks it instead. */
-      if (main && larderCovers(kitchen(s)) <= 0) {
-        return {
-          w: { prep: 2, develop: 2, room: 2 },
-          why: tr("The larder is empty, so no service can run yet. Buy produce on the Larder screen and this plan switches to services."),
-        };
-      }
+
       if (!main) {
         return {
           w: { prep: 2, develop: 2, room: 2 },
@@ -86,24 +72,22 @@ const PLANS: Record<string, CareerPlans> = {
         };
       }
       return {
-        w: { [main]: 3, ...(second && second !== main ? { [second]: 1 } : {}), prep: 1, room: 1 },
-        why: tr("Cook the stock before it spoils: three main services, prep to supply them, and time front of house."),
+        w: { [main]: 2, prep: 1, rest: 2, room: 1 },
+        why: tr("Two services, prep and two blocks of rest. Check your stock before starting; the brigade shares its capacity across the whole week."),
       };
     },
     earn: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
-      /* Nothing pays with an empty larder: the same week as Steady, which
-         the list then drops as a duplicate rather than offer "Prep ×6". */
+      const main = first(has, "dinner", "counter", "lunch");
+      /* The stock checklist shows what needs ordering before service. */
       if (!main) return { prep: 2, develop: 2, room: 2 };
-      const second = service(s, has, "lunch", "counter", "catering");
-      return { [main]: 4, ...(second && second !== main ? { [second]: 1 } : {}), prep: 1 };
+      return { [main]: 3, prep: 1, rest: 1, room: 1 };
     },
-    grow: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
-      return { develop: 2, practise: 1, ...(main ? { [main]: 2 } : {}), prep: 1 };
+    grow: (_s, has) => {
+      const main = first(has, "dinner", "counter", "lunch");
+      return { rest: 2, ...(main ? { [main]: 1 } : {}), prep: 1, develop: 1, practise: 1 };
     },
-    rest: (s, has) => {
-      const main = service(s, has, "dinner", "counter", "lunch");
+    rest: (_s, has) => {
+      const main = first(has, "dinner", "counter", "lunch");
       return { rest: 3, ...(main ? { [main]: 2 } : { room: 2 }), prep: 1 };
     },
   },
@@ -247,6 +231,9 @@ export function planChoices(
     },
   ];
 
+  if (career.id === "chef" && budget < 5) {
+    all[0].reason = tr("You have fewer time blocks this week. Check the planned work and stock before starting.");
+  }
   let pick: PlanKind = "steady";
   if (burnout >= REST_AT) {
     pick = "rest";

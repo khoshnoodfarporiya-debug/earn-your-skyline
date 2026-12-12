@@ -1,5 +1,7 @@
 "use client";
 
+import { MERCHANT_ART } from "@/lib/ui/chefArt";
+import { CataloguePhoto } from "./ChefScene";
 import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { money } from "@/lib/game/format";
@@ -214,6 +216,7 @@ export function PantryPanel({
 
             return (
               <li key={sup.id} className="rounded border border-rule-soft p-3 text-xs">
+                <CataloguePhoto art={MERCHANT_ART[sup.id]} />
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="font-medium text-ink">{trx(sup.label)}</span>
                   <span className="text-ink-faint">

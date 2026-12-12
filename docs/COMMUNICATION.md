@@ -154,12 +154,16 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (29 Nov 2026)
+## 6. Where the work stands (2 Dec 2026)
 
-- **The beta.18 batch is under way** (WORKING_PLAN.md, "The beta.18
-  batch"): the front door explains the game, French for both open careers,
-  prompts for their missing pictures (session-log entry "beta.18: purpose,
-  French, prompts"). Not released yet.
+- Production is beta.18. PR #18 and tag v0.9.0-beta.18 point to merge commit c5a38ba.
+- Beta.19 includes the art and bot work through PR #19 at 9dac6aa.
+- The Chef playability pass is on `feature/chef-first-ten-weeks`, in the same beta.19 batch. The latest session below records the first-ten-week flow and the spoilage accounting fix.
+
+- **Beta.18 was verified** at `8ced6ee`. It includes a clearer front
+  door, expanded French for both open careers, art prompts, sound effects
+  and optional music. The full local browser suite passed with 453 tests
+  and one planned skip. See the latest session entry for the audio checks.
 - **`main` = v0.9.0-beta.17, released 30 Nov 2026** (PR 17, merge
   commit `f99ff3a`; session-log entry "release 0.9.0-beta.17"). The first
   release under rule 10 (one beta per batch). It brought the pieces below.
@@ -286,12 +290,11 @@ touched. Run the browser tests when you change a screen.
 ### What to pick up next
 
 In priority order (details in [`WORKING_PLAN.md`](WORKING_PLAN.md)):
-1. Give the Solicitor and Engineer bots a strategy that reaches the objective
-   somewhere.
-2. Explain the Founder's Berlin-vs-everywhere-else gap.
-3. Fix the victory screen, which shows the Physician's hospital for every
-   career. The images are specified in [`VISUALS.md`](VISUALS.md), batch 1.
-4. Human playtests: one full run per career, with notes. For the Chef, watch
+1. Play the Chef opening on a real phone with a new player. Watch whether they understand the stock order, rest and operating result without help. Record where they hesitate.
+2. Apply what that test teaches to the Physician’s opening.
+3. Investigate the Founder bot’s Berlin advantage using the same seeds and horizon across cities.
+4. Play the new Chef and Life screens on an iPhone. Check the picture crops and audio together.
+5. Human playtests: one full run per career, with notes. For the Chef, watch
    whether a human who moves up from the stall early finds it too easy.
 
 ---
@@ -2102,4 +2105,68 @@ Branch `feature/sound`, same batch (0.9.0-beta.18). The owner picked
 - **Where it plays:** `commit()` and `dispatch()` in `components/Game.tsx`.
 - **Checks:** typecheck, lint, engine checks; checked in the browser
   (toggles save, a week commits with sound on, no console errors).
+
+### 1 Dec 2026 — Codex verifies beta.18
+
+Verified `beta` at `8ced6ee` from the active checkout documented in the
+practice-week entry. The older checkout still held the earlier practice
+changes. Its five affected game files match `add7917`. The merged spec
+also enables automatic planning before the practice replay.
+
+- The earlier clinical ladder and glossary failures both passed on mobile
+  and desktop in a focused retry and in the full suite. The earlier log
+  named the tests, so the cause of those failures is still unknown.
+- Typecheck, lint, engine checks, production build and the 12-seed city
+  balance checks passed. The full Playwright run finished with 453 passed
+  and one planned desktop skip for the phone-only commit bar (11.6 min).
+- A separate Chromium check at 375px and 1440px confirmed the week cue
+  starts on a running Web Audio context, mute suppresses cues, music
+  starts and stops scheduling notes, and preferences survive a reload.
+  Listening on a physical iPhone remains open.
+- The handoff notes are on `docs/beta18-verification`. The remote beta is
+  still at `8ced6ee` and the production branch is at beta.17.
+
+### 2 Dec 2026 — Codex integrates the November art and improves the bots
+
+Beta.18 reached main through PR #18 after its GitHub checks passed. Beta.19 merged into beta through PR #19 at 9dac6aa after all GitHub checks passed.
+
+- All 105 originals from the November 30 Artwork pack (batches 4–10) are in art-source/visuals. Git LFS tracks the PNG masters. The app serves 210 WebPs totalling 8,678,188 bytes. Rebuild with npm run build:art. The engine IDs for linked events differ from the filenames, so keep the explicit mappings in lib/ui/visuals.ts.
+- Every Physician and Chef decision event has art. Chef dishes, equipment, hiring roles, suppliers, critics and Chef Renard use the new pictures. Life uses the first-flat picture, seven illustrated message types, ten partner portraits and eight celebrity portraits. Saved message IDs and names select the pictures in existing runs.
+- Physician contacts answer a visit in their own voice in English and French. The inbox remembers which interaction prompted a reply so another eligible contact can get a turn.
+- The settlement Solicitor prepares files, settles and pays down the loan from surplus. It reached its goal in 240/240 runs across six cities. The disciplined Engineer starts with an affordable product and reinvests in a controller. It reached its goal in 160/160 runs across four cities. The plain control bots won zero of those 400 runs. Each city ran 40 seeds for 120 weeks. Only the simulated strategies changed.
+- Local production build, typecheck during build, lint, engine checks and the two 40-seed bot runs passed. The full local browser suite reported 453 passed and one intentional desktop skip in 11.7 minutes. GitHub verification passed in 20m9s, balance in 1m54s, and the Vercel preview deployed. All 210 WebPs were checked against their source dimensions. Menu and equipment images loaded at 375px and 1440px without horizontal overflow.
+- Claude can start with the Founder city comparison. Check the new art crops and audio on a physical iPhone during the next playtest.
+
+### 2 Dec 2026 — Codex makes the Chef’s first ten weeks easier to follow
+
+The owner found the game difficult and confusing and agreed to a Chef-first playability pass. Branch `feature/chef-first-ten-weeks`, within beta.19.
+
+- The Chef’s practice has six steps. It teaches ordering food, sharing the brigade’s capacity across services, keeping rest in the plan, and reading the result. Advanced tabs stay available for exploration.
+- A Week-screen card contains the next milestone, stock available versus planned kitchen workload, a priced standard-crate order, weekly fixed costs and estimated burnout after the planned work. The next goals are serving customers, earning an operating profit, three profitable weeks and a first hire. Find a cook opens the existing agency.
+- The steady Chef week has two service blocks, prep, two rest blocks and time front of house. More work uses the same brigade capacity. Existing time-budget limits still apply. The card calculates stock requirements without mutating the save. Named menus can still need specific pantry ingredients.
+- Each kitchen now optionally records `opening` counters and its latest operating result. Older saves load as before and begin counting profit milestones on their next week. Operating profit subtracts food and drink used, wasted stock, rent, wages, upkeep, accrued loan interest and the action outlay the engine already charged. Purchases, loan repayments and personal spending still have their own cash effects. The Week screen, review and Books screen show the result consistently.
+- Found and fixed a double charge. A crate was paid for when ordered and then charged again when it spoiled. Discarding it now records the asset loss and hygiene consequence, without another cash payment, matching the existing pantry rule. A regression check compares a quiet week with and without expired stock.
+- The Chef review names food shortages and celebrates newly reached milestones. Its sound follows the operating result. New player-facing text has French translations.
+- Engine opening checks use 12 seeds in each of the seven cities, ten weeks each. All 84 runs reached three profitable weeks with cash left and burnout below the lost-time threshold. The existing Chef balance contracts held at 40 seeds per city.
+- Next for Claude is a human playtest of those ten weeks, especially on an iPhone. Check that the player can explain the difference between cash and operating profit. Use those findings before applying the same approach to the Physician.
+- Verification completed locally. Production build and TypeScript, lint and engine checks passed. The full browser run passed 455 tests with one intentional desktop skip (7.1 min). After the final review and agency refinements, 62 focused browser tests passed (1.3 min). The 40-seed Chef balance run held every contract. English and French layouts were inspected at 375px, and English at 1440px.
+- The working changes are local on feature/chef-first-ten-weeks. The production preview is available at http://localhost:3500 while the local server is running.
+
+### 12 Dec 2026 — Antigravity: motion, clarity and design mastery upgrades (Phases 1–3)
+
+Branch `feature/practice-week` (PR #21, rebased/merged cleanly on top of `origin/beta` at `e3ab5c2`, preserving all beta.17–beta.19 work including French i18n, Settings audio/music, tour art, Life layer, and Chef opening improvements):
+
+- **Phase 1 (Motion & core turn loop):**
+  - `components/ui/AnimatedNumber.tsx`: rolling tabular-num interpolation (ease-out quart, reduced-motion safe) wired into `StatusStrip` (Cash, Debt, Goal %) and `WeekReview` (rolling Net hero figure).
+  - `components/ui/SkylineProgress.tsx`: living architectural SVG skyline whose windows illuminate progressively from 0% to 100% Goal progress, shown in `OverviewHero` (sm+) and `StatusStrip` (mobile).
+  - `app/globals.css`: career-tinted ambient room glow on `[data-career]`, staggered reveals (`.stagger-1..3`), subtle hero/event Ken Burns drift (`.art-drift`), and tactile pill settle (`.choice.is-on`), all disabled under `prefers-reduced-motion: reduce`.
+  - `components/overview/StatusStrip.tsx` & `Overview.tsx`: live projected cash delta pill in the sticky strip while planning.
+  - `components/WeekReview.tsx`: leads with the 1-sentence verdict + rolling Net figure, collapses `Every line` inside `<details>` when an event or key changes are present so urgent decisions never sit below a long table.
+- **Phase 2 (Easiness & clarity):**
+  - `components/overview/PlanPicker.tsx`: colour-coded segmented time-block bar (Work / Growth / Rest / Free) + live micro-impact preview on each one-tap plan pill, wired to `lib/ui/sound.ts` (`play("tap")`).
+  - `components/nav/SectionNav.tsx` & `components/Game.tsx`: per-screen alert dots routed straight to the sub-tab that needs attention; practice week always pre-fills its demo plan.
+  - `components/onboarding/GuidedTour.tsx`: slim top progress bar across all tour steps.
+  - `components/purchase/PurchaseShelf.tsx` & `PurchaseCard.tsx`: smart shop filter pills (`All` / `Can buy` / `Owned` / `Later`) and progress-to-afford bars on unaffordable items.
+- **Phase 3 (Visual unity):**
+  - Unified legacy bordered panels in `Shelf.tsx`, `AccountGate.tsx`, and semantic palette tokens in `Meters.tsx`.
 

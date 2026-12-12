@@ -3,6 +3,7 @@
 import { tr } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { closenessWord, lifeOf, nameTitle } from "@/lib/game/life";
+import { Avatar } from "../ui/Avatar";
 import { Fold } from "../ui/Fold";
 
 /**
@@ -52,7 +53,8 @@ export function LifeCard({ state }: { state: RunState }) {
             {life.circle.map((p) => (
               <li key={p.id}>
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="text-[14px] text-ink">
+                  <p className="flex flex-wrap items-center gap-x-1.5 text-[14px] text-ink">
+                    {p.id === "partner" && <Avatar name={p.name} handle="life-partner" size={32} />}
                     {p.name}
                     {p.id === "partner" && (
                       <span className="ml-1.5 text-[12.5px] text-ink-soft">
@@ -81,7 +83,12 @@ export function LifeCard({ state }: { state: RunState }) {
           {(life.met ?? []).length > 0 && (
             <p className="text-[13px] leading-snug text-ink-soft">
               <span className="t-label mr-1.5 text-ink-faint">{tr("People you've met")}</span>
-              {(life.met ?? []).join(", ")}
+              {(life.met ?? []).map((name) => (
+                <span key={name} className="mr-3 inline-flex items-center gap-1.5">
+                  <Avatar name={name} handle={`life-world-${name}`} size={28} />
+                  {name}
+                </span>
+              ))}
             </p>
           )}
           <p className="text-[12.5px] leading-snug text-ink-faint">

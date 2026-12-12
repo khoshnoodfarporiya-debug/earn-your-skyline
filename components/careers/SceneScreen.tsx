@@ -1,5 +1,6 @@
 "use client";
 
+import { Avatar } from "../ui/Avatar";
 import { tr, trx } from "@/lib/i18n/core";
 import type { RunState } from "@/lib/game/types";
 import { kitchen } from "@/lib/game/careers/chef";
@@ -228,7 +229,10 @@ export function SceneScreen({ state }: { state: RunState }) {
               className="rounded border border-rule-soft px-3 py-2 text-xs"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="font-medium text-ink">{critic.name}</span>
+                <span className="inline-flex items-center gap-2 font-medium text-ink">
+                  <Avatar name={critic.name} personId={`critic-${critic.id}`} size={42} />
+                  {critic.name}
+                </span>
                 <span className="text-ink-faint">{critic.outlet}</span>
               </div>
               <p className="mt-0.5 text-ink-faint">{trx(critic.blurb)}</p>

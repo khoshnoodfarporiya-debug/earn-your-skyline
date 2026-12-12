@@ -1,5 +1,15 @@
 # Working plan
 
+## Current focus — making the first ten weeks playable
+
+- [x] Chef milestones, stock ordering and cost/burnout guidance on the Week screen.
+- [x] A six-step Chef practice week and a recommended plan with rest.
+- [x] Operating results that include food used, with save validation and French text.
+- [x] Stop charging a second cash payment for prepaid crates that spoil.
+- [x] Check ten guided weeks across all seven Chef cities and retain the balance contracts.
+- [ ] Watch new players play those ten weeks on a physical phone and record what still confuses them.
+- [ ] Apply the findings to the Physician’s opening.
+
 Started 23 Nov 2026 on branch `docs/review-and-plan`. This is the live to-do
 list for the next stretch of work. Tick items off as they land; move anything
 abandoned to "Dropped" with a one-line reason instead of deleting it.
@@ -107,7 +117,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
       the meter is meaningless rather than harmful. Worth a design look
 - [ ] The Chef bots never leave the market stall until late, and cap the brigade at 3.
       A human who moves up sooner may find the Chef easier than these numbers say
-- [ ] Give the Solicitor and Engineer a bot strategy that reaches the objective somewhere
+- [x] Give the Solicitor and Engineer winning strategies (beta.19). At 40 seeds per city, the settlement Solicitor won 240/240 runs and the disciplined Engineer won 160/160.
 - [ ] Look into the Founder's gap between cities (Berlin 100%, London 0%)
 - [ ] Rerun at 40+ seeds before calling anything fixed
 
@@ -227,12 +237,9 @@ Suggestions, highest value first:
   - On week 1 the "Learning the ropes" card still pushes it to 882px, just
     below the fold, until that card is hidden.
   - Phones keep their CommitBar unchanged.
-- [ ] **Build screen as a shop, not a gallery.**
-  - Filters: Can buy now, Owned, Later.
-  - Collapsible groups.
-  - Compact rows with thumbnails on phones instead of full image cards.
-  - Default to what is affordable now; locked items collapse into one "Saving
-    toward" line.
+- [x] **Build screen as a shop, not a gallery.** (Completed 12 Dec 2026: compact
+      rows landed in beta.12; smart filter pills `All / Can buy / Owned / Later`
+      and progress-to-afford bars added to `PurchaseShelf` and `PurchaseCard`.)
 - [x] **One status source.** Keep the sticky strip. Drop the duplicated figures
       from the hero, or shrink the hero to a slim title bar after week 1.
       (Done with the Week screen build, section 8 step 5.)
@@ -609,9 +616,7 @@ screen at a time:
        every reply shows what it changes; a card per person; messages from
        your family and friend in every career. Not done: "what they want"
        on the card (needs authored wants per cast member).
-     - [ ] **Found, not fixed:** several different senders (a competitor
-       among them) send the same line, "Just so you know — you made time for
-       them. It was noticed…" (seen in a Physician run, weeks 2-5).
+     - [x] Physician contacts answer visits in their own voice (beta.19).
      - [x] **The Life tab, part one** (branch `feature/life-tab`): every
        career has Life, with homes (a rented room, then a first flat to a
        country estate), cars, comforts and collectibles, from the
@@ -641,15 +646,19 @@ screen at a time:
        (VISUALS.md, Batches 6–10).
      - [x] Sound (the owner's first pick from the "more alive" ideas):
        `lib/ui/sound.ts`, toggles in Settings.
+     - [x] Verify beta.18 at `8ced6ee` (1 Dec 2026). Build, engine and
+       balance checks passed. Playwright reported 453 passed and one
+       planned skip. Chromium confirmed the week cue, mute, music and
+       saved settings at mobile and desktop widths.
+     - [ ] Listen to beta.18 audio on a physical iPhone.
      - [ ] Next "more alive" ideas: animated moments, weekly goals, a
-       mentor line after each week, the VISUALS pictures wired in.
+       mentor line after each week.
      - [x] **Visuals, part one** (branch `feature/visuals`): a picture in
        every tour stop from existing art (`lib/ui/tourArt.ts`); prompts for
        Life (Batch 4: the first flat and seven life moments) and faces for
        Life (Batch 5: ten partners, eight invented celebrities) in
        [VISUALS.md](VISUALS.md).
-     - [ ] **Visuals, the owner's step:** make Batches 4 and 5 with ChatGPT;
-       then wire them in (steps under each batch in VISUALS.md).
+     - [x] Integrate the 105 generated images from Batches 4–10 (beta.19).
    - [x] **Unfinished careers locked as "Coming soon"** (branch
      `feature/lock-careers`, 29 Nov 2026): Solicitor, Founder, Politician,
      Architect, Engineer. Each opens again when it reaches the Physician's
