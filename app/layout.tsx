@@ -123,7 +123,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   /* Dark by default; the theme script and `applyTheme` change both for a
      player who picks light (lib/ui/theme.ts). */
-  themeColor: "#08111F",
+  themeColor: "#0B0C0F",
   colorScheme: "dark light",
 };
 

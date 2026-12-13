@@ -2170,3 +2170,27 @@ Branch `feature/practice-week` (PR #21, rebased/merged cleanly on top of `origin
 - **Phase 3 (Visual unity):**
   - Unified legacy bordered panels in `Shelf.tsx`, `AccountGate.tsx`, and semantic palette tokens in `Meters.tsx`.
 
+### 13 Dec 2026 — Antigravity: Obsidian & Champagne palette, Ascent logo everywhere, and editorial landing page
+
+- **Obsidian & Champagne palette (owner chose Option B):**
+  - `app/globals.css` (`:root, .keep-dark`): shifted dark ground from navy to
+    neutral architectural obsidian (`#0B0C0F` → `#121419` → `#181B22` →
+    `#222630`) with warm alabaster ink (`#F4F4F2`) and champagne gold
+    (`#E6B86A`). Light theme (`[data-theme="light"]`) unchanged.
+  - `lib/ui/logo.ts`, `scripts/build-brand.ts`, `app/layout.tsx`: updated
+    **Ascent** tile, champagne gradient, and `themeColor` (`#0B0C0F`), and
+    rebuilt all brand assets via `npm run build:brand`.
+- **Ascent logo unified across the app:**
+  - `AccountGate.tsx` (`size="lg"`), `StartCityPicker.tsx`, `Outcome.tsx`, and
+    `README.md` (removed leftover `lit-window-mark.svg` links).
+- **Authentic editorial landing page:**
+  - `AccountGate.tsx` & `HowItWorks.tsx`: balanced 2-column desktop stage
+    (brand + real night photography of the Physician & Chef + 3-step loop on
+    the left, elevated champagne-rimmed front-door card on the right; clean
+    thumb-first stack on mobile). Preserves all honest privacy disclosures and
+    account contracts.
+- **Verified:** `npm run build:brand`, `npm run typecheck`,
+  `npx eslint app components lib scripts`, `npm run build`, and
+  `npx playwright test e2e/account.spec.ts` (18/18 passed, mobile + desktop).
+
+

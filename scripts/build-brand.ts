@@ -57,7 +57,7 @@ async function main() {
     .toBuffer();
   const sky = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
 <defs>
-<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1E38"/><stop offset="1" stop-color="#060D18"/></linearGradient>
+<linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161922"/><stop offset="1" stop-color="#0B0C0F"/></linearGradient>
 <radialGradient id="g" cx="0.5" cy="1" r="0.7"><stop offset="0" stop-color="#F4B860" stop-opacity="0.28"/><stop offset="1" stop-color="#F4B860" stop-opacity="0"/></radialGradient>
 </defs>
 <rect width="1200" height="630" fill="url(#s)"/>

@@ -1,7 +1,7 @@
 # Earn Your Skyline
 
 <p align="center">
-  <img src="art-source/branding/lit-window-mark.svg" width="96" alt="The Earn Your Skyline mark: one lit window in a tower at dusk">
+  <img src="art-source/branding/ascent-mark.svg" width="96" alt="The Earn Your Skyline mark: five towers stepping up, the tallest gold and lit">
 </p>
 
 <p align="center">
@@ -128,7 +128,7 @@ are in [`lib/version.ts`](lib/version.ts), shown in the game behind the
 | `app/` | Next.js app, the iPhone manifest and icons |
 | `scripts/` | Engine checks, the balance harness and the art build |
 | `e2e/` | Browser tests and saved-game fixtures |
-| `art-source/` | Image masters, including the logo (`branding/lit-window-mark.svg`) |
+| `art-source/` | Image masters, including the logo (`branding/ascent-mark.svg`) |
 | `public/` | The WebP images and icons the game serves |
 
 ## Documentation
