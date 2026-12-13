@@ -114,26 +114,43 @@ export function AccountGate({
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-void px-4 py-10">
-      <div className="rise w-full max-w-md">
-        {/* ------------------------------------------------------ the name */}
-        <header className="text-center">
-          <div className="flex justify-center text-left">
-            <BrandLockup size="md" />
-          </div>
-          <p className="mt-3 text-[13.5px] leading-snug text-ink-soft">
-            {tr("A career sim, one week at a time. Pick a name, then pick a life.")}
-          </p>
-        </header>
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-void px-4 py-10 sm:px-6 lg:py-14">
+      {/* Subtle architectural champagne horizon glow behind the front door. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[420px] bg-[radial-gradient(85%_65%_at_50%_-10%,rgba(230,184,106,0.10),transparent_70%)]"
+      />
 
-        {/* Before the account, on purpose: an iPhone player who installs
-            the game first never has progress stranded in Safari. */}
-        <HowItWorks className="mt-5" />
+      <div className="rise relative mx-auto grid w-full max-w-5xl items-start gap-7 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,420px)] lg:gap-10">
+        {/* ----------------------------------------- left: brand & the world */}
+        <div className="flex flex-col">
+          <header className="text-center lg:text-left">
+            <div className="flex justify-center text-left lg:justify-start">
+              <BrandLockup size="lg" />
+            </div>
+            <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft lg:mx-0">
+              {tr("A career sim, one week at a time. Pick a name, then pick a life.")}
+            </p>
+          </header>
 
-        <InstallHint className="mt-5" />
+          {/* Desktop shows the visual showcase beside the door; mobile shows it
+              cleanly below the door so returning players can tap in at once. */}
+          <HowItWorks className="mt-6 hidden lg:block" />
+        </div>
 
-        <div className="form mt-6 p-5">
-          {/* --------------------------------------------------- unlocking */}
+        {/* -------------------------------------------- right: the front door */}
+        <div className="w-full">
+          {/* Before the account, on purpose: an iPhone player who installs
+              the game first never has progress stranded in Safari. */}
+          <InstallHint className="mb-4" />
+
+          <div className="form-high relative overflow-hidden p-5 sm:p-6">
+            {/* Hairline champagne top accent — quiet watch-dial craft. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-clinical/60 to-transparent"
+            />
+            {/* --------------------------------------------------- unlocking */}
           {unlocking ? (
             <form onSubmit={submitUnlock}>
               <h2 className="text-sm font-semibold text-ink">
@@ -302,11 +319,15 @@ export function AccountGate({
           The sentence that keeps this screen honest. See the note at the top
           of the file before shortening it.
         */}
-        <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink-faint">
-          {tr("This account lives in this browser and nowhere else; nothing is sent anywhere. The passcode only keeps a housemate out of your save, so do not reuse a password from somewhere that matters.")}
-        </p>
-        <div className="mt-2 flex justify-center">
-          <MoveProgress label={tr("Playing on another device? Bring your progress")} />
+          <p className="mt-4 text-center text-[11.5px] leading-relaxed text-ink-faint">
+            {tr("This account lives in this browser and nowhere else; nothing is sent anywhere. The passcode only keeps a housemate out of your save, so do not reuse a password from somewhere that matters.")}
+          </p>
+          <div className="mt-2 flex justify-center">
+            <MoveProgress label={tr("Playing on another device? Bring your progress")} />
+          </div>
+
+          {/* Mobile placement for the visual showcase & rules. */}
+          <HowItWorks className="mt-6 lg:hidden" />
         </div>
       </div>
     </main>

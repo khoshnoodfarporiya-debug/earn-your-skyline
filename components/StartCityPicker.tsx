@@ -9,6 +9,7 @@ import { CITY_POSITIONS } from "@/lib/ui/worldmap.generated";
 import { cityVisual } from "@/lib/ui/visuals";
 import { MapSurface } from "@/components/visuals/map/MapSurface";
 import { ArtFrame } from "@/components/visuals/ArtFrame";
+import { BrandLockup } from "./BrandLockup";
 
 /**
  * WHERE DO YOU START?
@@ -113,6 +114,9 @@ export function StartCityPicker({
   return (
     <main className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 pb-4 pt-5 sm:px-8 sm:pt-10">
       <header className="rise">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <BrandLockup size="sm" as="p" />
+        </div>
         <div className="flex items-center gap-3">
           <span className="sign text-[11.5px] text-clinical">{careerLabel}</span>
           <span className="h-px flex-1 bg-rule" />

@@ -29,10 +29,10 @@ const BASE = 404;
 const HEIGHTS = [96, 142, 196, 254, 318];
 const DIM = [0.28, 0.42, 0.56, 0.72];
 
-export const TILE = { size: 512, radius: 112, top: "#14284A", bottom: "#08111F" };
-export const GOLD = { top: "#FFD58A", bottom: "#E0A043" };
-export const DIM_FILL = "#DCE6F2";
-export const WINDOW_FILL = "#08111F";
+export const TILE = { size: 512, radius: 112, top: "#1C1F27", bottom: "#0B0C0F" };
+export const GOLD = { top: "#F5D79E", bottom: "#D19E4B" };
+export const DIM_FILL = "#E2E4E9";
+export const WINDOW_FILL = "#0B0C0F";
 
 export function logoRects(): LogoRect[] {
   const x0 = 256 - (5 * W + 4 * GAP) / 2;
