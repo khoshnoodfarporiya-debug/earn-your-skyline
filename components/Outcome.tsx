@@ -6,6 +6,7 @@ import { formatResource } from "@/lib/game/format";
 import { careerGoalMet } from "@/lib/game/retirement";
 import { victoryVisual } from "@/lib/ui/visuals";
 import { ArtFrame } from "./visuals/ArtFrame";
+import { BrandLockup } from "./BrandLockup";
 
 export function Outcome({
   career,
@@ -32,6 +33,9 @@ export function Outcome({
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center px-5 py-14 sm:px-8">
+      <div className="rise mb-6">
+        <BrandLockup size="sm" as="p" />
+      </div>
       {/*
        * The milestone artwork is shown for a run that met its goal and
        * nothing else — see `victory` above. Anything short of that gets the

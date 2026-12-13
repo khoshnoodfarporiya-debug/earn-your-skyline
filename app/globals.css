@@ -17,29 +17,32 @@
  */
 :root,
 .keep-dark {
-  --c-void: 8 17 31;
-  --c-paper: 13 25 42;
-  --c-card: 18 33 55;
-  --c-card-high: 24 42 67;
-  --c-rule: 38 58 85;
-  --c-rule-soft: 27 42 64;
-  --c-ink: 244 247 251;
-  --c-ink-soft: 167 180 200;
-  --c-ink-faint: 113 130 155;
-  --c-on-accent: 20 17 12;
+  /* Obsidian & Champagne (chosen by the owner, 13 Dec 2026). Neutral deep
+     charcoal surfaces let every career's accent and night photography pop
+     without a blue cast fighting warm lamplight. */
+  --c-void: 11 12 15;
+  --c-paper: 18 20 25;
+  --c-card: 24 27 34;
+  --c-card-high: 34 38 48;
+  --c-rule: 49 54 67;
+  --c-rule-soft: 35 39 49;
+  --c-ink: 244 244 242;
+  --c-ink-soft: 173 177 186;
+  --c-ink-faint: 120 125 138;
+  --c-on-accent: 18 15 10;
   --c-on-alarm: 42 8 8;
-  --c-gold: 244 184 96;
-  --c-gold-tint: 46 36 21;
+  --c-gold: 230 184 106;
+  --c-gold-tint: 40 33 21;
   --c-chef: 208 138 74;
-  --c-chef-tint: 42 27 16;
+  --c-chef-tint: 40 27 18;
   --c-good: 67 199 139;
-  --c-good-tint: 16 44 34;
-  --c-caution: 245 158 85;
-  --c-caution-tint: 46 34 22;
-  --c-alarm: 239 100 97;
-  --c-alarm-tint: 46 23 25;
-  --c-info: 98 168 245;
-  --c-info-tint: 18 38 61;
+  --c-good-tint: 17 38 30;
+  --c-caution: 240 158 84;
+  --c-caution-tint: 44 33 21;
+  --c-alarm: 238 98 96;
+  --c-alarm-tint: 44 22 24;
+  --c-info: 110 168 238;
+  --c-info-tint: 20 32 48;
   --c-halo: 0 0 0;
   color-scheme: dark;
 }
@@ -97,7 +100,7 @@ body {
     /* One warm lamplight glow from above, so the top of the screen has somewhere to
        come from. Deliberately weak — the old version tinted the whole page
        teal, which made every accent fight the background. */
-    radial-gradient(130% 78% at 50% -22%, rgba(244, 184, 96, 0.06), transparent 60%),
+    radial-gradient(130% 78% at 50% -22%, rgba(230, 184, 106, 0.065), transparent 60%),
     /* Depth at the bottom edge. */
     radial-gradient(120% 90% at 50% 46%, transparent 52%, rgb(0 0 0 / var(--vignette, 0.5)));
   background-size: 100% 100%, 100% 100%;
@@ -532,9 +535,9 @@ body {
  * are semantic and never vary by career.
  */
 :root {
-  --accent-d: 244 184 96;
-  --accent-hover-d: 248 203 133;
-  --accent-tint-d: 46 36 21;
+  --accent-d: 230 184 106;
+  --accent-hover-d: 242 204 136;
+  --accent-tint-d: 40 33 21;
   --accent-l: 150 100 25;
   --accent-hover-l: 122 80 16;
   --accent-tint-l: 248 236 212;
