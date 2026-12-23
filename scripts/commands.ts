@@ -18057,6 +18057,11 @@ function tickLifeOnly(s: import("../lib/game/types").RunState, rest: number): nu
     const s0 = { ...startRun(chefC, 31), r: { ...startRun(chefC, 31).r, cash: 100_000 } };
     const w12 = at(s0, 12);
     const setup = msgOf(w12, "setup12");
+    const joinFor = (seed: number) => msgOf(at({ ...s0, seed }, 12), "setup12")?.choices[0].effect.join;
+    check(
+      "whoever your friend suggests has a name, however large the seed",
+      [0, 31, 2 ** 31 - 1, 2 ** 31 + 8, 2736513825, 2 ** 32 - 1].every((seed) => !!joinFor(seed)),
+    );
     check("week 12, single: your friend offers to set you up", !!setup && setup.from === "friend");
     const dating = runCommand(chefC, w12, "answerLife", `${setup!.id}|0`);
     const partner = dating.life!.circle.find((p) => p.id === "partner");
