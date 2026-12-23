@@ -154,8 +154,9 @@ touched. Run the browser tests when you change a screen.
 
 ---
 
-## 6. Where the work stands (2 Dec 2026)
+## 6. Where the work stands (23 Dec 2026)
 
+- Security update on `chore/security-updates`, not released: Next.js 16.3.0 to 16.5.3. One browser test already fails on `main`; see the 23 Dec session entry.
 - Production is beta.18. PR #18 and tag v0.9.0-beta.18 point to merge commit c5a38ba.
 - Beta.19 includes the art and bot work through PR #19 at 9dac6aa.
 - The Chef playability pass is on `feature/chef-first-ten-weeks`, in the same beta.19 batch. The latest session below records the first-ten-week flow and the spoilage accounting fix.
@@ -2193,4 +2194,18 @@ Branch `feature/practice-week` (PR #21, rebased/merged cleanly on top of `origin
   `npx eslint app components lib scripts`, `npm run build`, and
   `npx playwright test e2e/account.spec.ts` (18/18 passed, mobile + desktop).
 
+### 23 Dec 2026 — Claude (Claude Code): security updates
 
+- **Found:** `npm audit` flagged Next.js 16.3.0 (critical), `sharp` and
+  `source-map-js` (high), and one moderate package.
+- **Changed:** `next` to `^16.5.3`, plus `npm audit fix`. Only `package.json`
+  and `package-lock.json` changed, on `chore/security-updates` from `main`.
+  `npm audit` now reports 0. No game code changed.
+- **Verified:** type check, lint, engine checks and build pass. Browser suite:
+  452 passed, 1 skipped, 3 failed. One failure was a timeout on a busy machine
+  and passed on a rerun.
+- **Still failing, not caused by the update:** "a friend can set you up, and a
+  partner joins your people" fails on mobile and desktop, and fails the same way
+  on 16.3.0. It expects "Start seeing <name>"; the button says "Close to <name>".
+- **Not done:** the balance harness (no game code changed), a version bump or
+  release.
