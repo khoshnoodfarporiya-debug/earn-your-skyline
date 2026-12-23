@@ -47,9 +47,9 @@ export const CELEBRITIES: readonly { name: string; what: string; where: string }
 
 export const PARTNER_NAMES = ["Alex", "Noor", "Jamie", "Elena", "Kofi", "Mira", "Luca", "Sasha", "Ren", "Camille"];
 
-/** The name your partner would have, fixed by the seed. */
+/** The name your partner would have, fixed by the seed. `>>>`, because `>>` turns seeds from 2^31 up negative. */
 export const partnerNameFor = (s: RunState) =>
-  PARTNER_NAMES[(Math.abs(s.seed) >> 3) % PARTNER_NAMES.length];
+  PARTNER_NAMES[(Math.abs(s.seed) >>> 3) % PARTNER_NAMES.length];
 
 /** First week your friend offers to set you up, then every 12 while single. */
 const SETUP_FROM = 12;

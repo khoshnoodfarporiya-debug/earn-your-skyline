@@ -122,7 +122,7 @@ Balance snapshot (4 seeds, 120 weeks, so treat this as a signal, not a verdict):
 - [ ] Rerun at 40+ seeds before calling anything fixed
 
 ### 1b. Bugs
-- [ ] Browser test "a friend can set you up, and a partner joins your people" fails on `main`: it expects "Start seeing <name>" but the button says "Close to <name>". Decide which is right (found 23 Dec 2026)
+- [x] The friend's set-up arrived with no name and brought no partner, in runs whose seed is 2^31 or more (found and fixed 23 Dec 2026, engine check added)
 - [x] **The phone's news repeated itself** (branch `fix/news-repeats`, merged into
       local `beta` 26 Nov 2026, pushed).
       A beta save showed The Pass's sous chef survey at weeks 4, 5 and 6, each
